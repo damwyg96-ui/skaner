@@ -13,7 +13,7 @@ $MaxWierszBazy = 3000     # ile wierszy arkusza Baza przeszukiwac
 # --------------------------------------------------
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
-$Host.UI.RawUI.WindowTitle = "Odbiornik skanera do Excela"
+try { $Host.UI.RawUI.WindowTitle = "Odbiornik skanera do Excela" } catch { }
 Add-Type -AssemblyName System.Windows.Forms
 
 Add-Type @"
@@ -186,6 +186,107 @@ function Clear-Scan {
 
 function Stamp { return (Get-Date -Format "HH:mm:ss") }
 
+# Obsluga jednej wiadomosci z telefonu. Zwraca @{ Reply = tekst odpowiedzi; Tekst = co wpisac klawiatura albo $null }.
+function Handle-Line([string]$line) {
+    $out = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null }
+
+    if ([string]::IsNullOrEmpty($line)) {
+        $out.Reply = "ERR`tPusta wiadomość."
+        return $out
+    }
+
+    $parts = $line.Split([char[]]@('|'), 3)
+    if ($parts.Count -lt 2) {
+        $out.Reply = "ERR`tZły format wiadomości."
+        return $out
+    }
+
+    $pin = $parts[0]
+    $cmd = $parts[1]
+    $payload = ""
+    if ($parts.Count -ge 3) { $payload = $parts[2].Trim() }
+
+    if ($pin -cne $Haslo) {
+        $out.Reply = "ERR`tZły PIN."
+        Write-Host ((Stamp) + "  odrzucono: zly PIN") -ForegroundColor Yellow
+        return $out
+    }
+
+    if ($cmd -ceq "PING") {
+        $ctx = Get-Context ""
+        if ($ctx.Status -eq "NOCOM") { $out.Reply = "OK`tPING`tNOCOM" } else { $out.Reply = "OK`tPING`tCOM" }
+        Write-Host ((Stamp) + "  test polaczenia z telefonu: " + $ctx.Status) -ForegroundColor Green
+        return $out
+    }
+
+    if ($cmd -ceq "SCAN") {
+        if ($payload -notmatch '^[0-9A-Za-z .\-_/]{1,64}$') {
+            $out.Reply = "ERR`tKod zawiera niedozwolone znaki."
+            Write-Host ((Stamp) + "  odrzucono kod z niedozwolonymi znakami") -ForegroundColor Yellow
+            return $out
+        }
+        $ctx = Get-Context $payload
+        $tekst = $null
+        switch ($ctx.Status) {
+            "BUSY"     { $out.Reply = "BUSY`tEXCEL";   Write-Host ((Stamp) + "  Excel zajety - nie wpisano: " + $payload) -ForegroundColor Yellow }
+            "WAITING"  { $out.Reply = "BUSY`tWAITING"; Write-Host ((Stamp) + "  kursor czeka w polu Ilosc - nie wpisano: " + $payload) -ForegroundColor Yellow }
+            "FOCUS"    { $out.Reply = "BUSY`tFOCUS";   Write-Host ((Stamp) + "  aktywne inne okno niz Excel - nie wpisano: " + $payload) -ForegroundColor Yellow }
+            "FOUND"    {
+                $out.Reply = "OK`tFOUND`t" + $ctx.Mode + "`t" + $ctx.Name + "`t" + $ctx.Stock + "`t" + $ctx.Unit + "`t" + $ctx.Price + "`t" + $ctx.Vat
+                $tekst = $ctx.Code
+                Write-Host ((Stamp) + "  znaleziono: " + $ctx.Name + "  (stan " + $ctx.Stock + " " + $ctx.Unit + ")")
+            }
+            "NOTFOUND" {
+                $out.Reply = "OK`tNOTFOUND`t" + $ctx.Mode
+                $tekst = $payload
+                Write-Host ((Stamp) + "  nie ma w bazie: " + $payload) -ForegroundColor Yellow
+            }
+            default    {
+                $out.Reply = "OK`tTYPED"
+                $tekst = $payload
+                Write-Host ((Stamp) + "  wpisuje (bez podgladu produktu): " + $payload)
+            }
+        }
+        if ($null -ne $tekst -and $DodajEnter) { $tekst = $tekst + "{ENTER}" }
+        $out.Tekst = $tekst
+        return $out
+    }
+
+    if ($cmd -ceq "QTY") {
+        $q = 0.0
+        $okNum = [double]::TryParse($payload, [System.Globalization.NumberStyles]::Float, $Inv, [ref]$q)
+        if ((-not $okNum) -or $q -le 0) {
+            $out.Reply = "ERR`tNieprawidłowa ilość."
+            return $out
+        }
+        $res = Set-Quantity $q
+        if ($res.Ok) {
+            $out.Reply = "OK`tDONE`t" + $res.Text
+            Write-Host ((Stamp) + "  ilosc z telefonu: " + $q + "  ->  " + $res.Text) -ForegroundColor Green
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+            Write-Host ((Stamp) + "  Excel zajety - nie wstawiono ilosci") -ForegroundColor Yellow
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+            Write-Host ((Stamp) + "  ilosc nie przyjeta: " + $res.Text) -ForegroundColor Yellow
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "CANCEL") {
+        Clear-Scan
+        $out.Reply = "OK`tCANCELED"
+        Write-Host ((Stamp) + "  anulowano oczekujacy kod")
+        return $out
+    }
+
+    $out.Reply = "ERR`tNieznane polecenie."
+    return $out
+}
+
+# Testy automatyczne wczytuja tylko funkcje (bez uruchamiania nasluchu).
+if ($env:SKANER_NOLOOP -eq "1") { return }
+
 # ---------- start ----------
 
 $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Any, $Port)
@@ -228,8 +329,7 @@ while ($true) {
 
     $client = $listener.AcceptTcpClient()
     $stream = $null
-    $reply  = "ERR`tBłąd odbiornika."
-    $tekst  = $null
+    $res    = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null }
 
     try {
         $client.ReceiveTimeout = 2000
@@ -237,86 +337,7 @@ while ($true) {
         $stream = $client.GetStream()
         $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
         $line   = $reader.ReadLine()
-
-        if ($null -eq $line) {
-            $reply = "ERR`tPusta wiadomość."
-        } else {
-            $parts = $line.Split([char[]]@('|'), 3)
-            if ($parts.Count -lt 2) {
-                $reply = "ERR`tZły format wiadomości."
-            } else {
-                $pin = $parts[0]
-                $cmd = $parts[1]
-                $payload = ""
-                if ($parts.Count -ge 3) { $payload = $parts[2].Trim() }
-
-                if ($pin -cne $Haslo) {
-                    $reply = "ERR`tZły PIN."
-                    Write-Host ((Stamp) + "  odrzucono: zly PIN") -ForegroundColor Yellow
-
-                } elseif ($cmd -ceq "PING") {
-                    $ctx = Get-Context ""
-                    if ($ctx.Status -eq "NOCOM") { $reply = "OK`tPING`tNOCOM" } else { $reply = "OK`tPING`tCOM" }
-                    Write-Host ((Stamp) + "  test polaczenia z telefonu: " + $ctx.Status) -ForegroundColor Green
-
-                } elseif ($cmd -ceq "SCAN") {
-                    if ($payload -notmatch '^[0-9A-Za-z .\-_/]{1,64}$') {
-                        $reply = "ERR`tKod zawiera niedozwolone znaki."
-                        Write-Host ((Stamp) + "  odrzucono kod z niedozwolonymi znakami") -ForegroundColor Yellow
-                    } else {
-                        $ctx = Get-Context $payload
-                        switch ($ctx.Status) {
-                            "BUSY"     { $reply = "BUSY`tEXCEL";   Write-Host ((Stamp) + "  Excel zajety - nie wpisano: " + $payload) -ForegroundColor Yellow }
-                            "WAITING"  { $reply = "BUSY`tWAITING"; Write-Host ((Stamp) + "  kursor czeka w polu Ilosc - nie wpisano: " + $payload) -ForegroundColor Yellow }
-                            "FOCUS"    { $reply = "BUSY`tFOCUS";   Write-Host ((Stamp) + "  aktywne inne okno niz Excel - nie wpisano: " + $payload) -ForegroundColor Yellow }
-                            "FOUND"    {
-                                $reply = "OK`tFOUND`t" + $ctx.Mode + "`t" + $ctx.Name + "`t" + $ctx.Stock + "`t" + $ctx.Unit + "`t" + $ctx.Price + "`t" + $ctx.Vat
-                                $tekst = $ctx.Code
-                                Write-Host ((Stamp) + "  znaleziono: " + $ctx.Name + "  (stan " + $ctx.Stock + " " + $ctx.Unit + ")")
-                            }
-                            "NOTFOUND" {
-                                $reply = "OK`tNOTFOUND`t" + $ctx.Mode
-                                $tekst = $payload
-                                Write-Host ((Stamp) + "  nie ma w bazie: " + $payload) -ForegroundColor Yellow
-                            }
-                            default    {
-                                $reply = "OK`tTYPED"
-                                $tekst = $payload
-                                Write-Host ((Stamp) + "  wpisuje (bez podgladu produktu): " + $payload)
-                            }
-                        }
-                        if ($null -ne $tekst -and $DodajEnter) { $tekst = $tekst + "{ENTER}" }
-                    }
-
-                } elseif ($cmd -ceq "QTY") {
-                    $q = 0.0
-                    $okNum = [double]::TryParse($payload, [System.Globalization.NumberStyles]::Float, $Inv, [ref]$q)
-                    if ((-not $okNum) -or $q -le 0) {
-                        $reply = "ERR`tNieprawidłowa ilość."
-                    } else {
-                        $res = Set-Quantity $q
-                        if ($res.Ok) {
-                            $reply = "OK`tDONE`t" + $res.Text
-                            Write-Host ((Stamp) + "  ilosc z telefonu: " + $q + "  ->  " + $res.Text) -ForegroundColor Green
-                        } elseif ($res.Busy) {
-                            $reply = "BUSY`tEXCEL"
-                            Write-Host ((Stamp) + "  Excel zajety - nie wstawiono ilosci") -ForegroundColor Yellow
-                        } else {
-                            $reply = "ERR`t" + $res.Text
-                            Write-Host ((Stamp) + "  ilosc nie przyjeta: " + $res.Text) -ForegroundColor Yellow
-                        }
-                    }
-
-                } elseif ($cmd -ceq "CANCEL") {
-                    Clear-Scan
-                    $reply = "OK`tCANCELED"
-                    Write-Host ((Stamp) + "  anulowano oczekujacy kod")
-
-                } else {
-                    $reply = "ERR`tNieznane polecenie."
-                }
-            }
-        }
+        $res    = Handle-Line $line
     } catch {
         Write-Host ("Blad obslugi polaczenia: " + $_.Exception.Message) -ForegroundColor Yellow
     }
@@ -324,16 +345,16 @@ while ($true) {
     # Najpierw odpowiedz telefonowi, potem wpisz kod (Excel moze byc chwilowo zajety).
     try {
         if ($null -ne $stream) {
-            $bytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($reply + "`n")
+            $bytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($res.Reply + "`n")
             $stream.Write($bytes, 0, $bytes.Length)
             $stream.Flush()
         }
     } catch { }
     try { $client.Close() } catch { }
 
-    if ($null -ne $tekst) {
+    if ($null -ne $res.Tekst) {
         try {
-            [System.Windows.Forms.SendKeys]::SendWait($tekst)
+            [System.Windows.Forms.SendKeys]::SendWait($res.Tekst)
         } catch {
             Write-Host ("Nie udalo sie wpisac kodu: " + $_.Exception.Message) -ForegroundColor Red
         }

@@ -194,7 +194,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Wywoływane na wątku głównym (domyślny executor listenerów ML Kit).
-    private fun onCode(code: String) {
+    internal fun onCode(code: String) {
         if (phase != Phase.SCANNING) return
         val now = System.currentTimeMillis()
         if (now - lastSentAt < MIN_GAP_MS) return
