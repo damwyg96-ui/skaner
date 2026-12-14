@@ -1,0 +1,38 @@
+name: Diagnostyka
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'tests/diag-*.ps1'
+      - '.github/workflows/diag.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  diag:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Diagnostyka (Windows PowerShell 5.1)
+        continue-on-error: true
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\diag-busy.ps1 > diag-busy.log 2>&1
+
+      - name: Publish
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/out
+          cp diag-busy.log /tmp/out/ || true
+          cd /tmp/out
+          git init -q
+          git checkout -q -b diag
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "diag for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" diag

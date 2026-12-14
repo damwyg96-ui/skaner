@@ -1,0 +1,45 @@
+name: Test odbiornika
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'odbiornik/**'
+      - 'tests/receiver-tests.ps1'
+      - '.github/workflows/test-odbiornik.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  odbiornik:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Testy odbiornika (Windows PowerShell 5.1)
+        id: t
+        continue-on-error: true
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\receiver-tests.ps1 > test-receiver.log 2>&1
+
+      - name: Publish test log
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/out
+          cp test-receiver.log /tmp/out/ || true
+          cd /tmp/out
+          git init -q
+          git checkout -q -b test-receiver
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Receiver tests for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" test-receiver
+
+      - name: Fail when tests failed
+        if: steps.t.outcome == 'failure'
+        shell: bash
+        run: exit 1

@@ -36,6 +36,36 @@ foreach ($pref in @("Continue", "Stop")) {
 }
 Write-Output ("PS version: " + $PSVersionTable.PSVersion)
 
+# --- inne warianty zachowania getterow ---
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class BoomObj {
+    public int Plain { get { throw new InvalidOperationException("boom plain"); } }
+    public int ViaCom { get { throw new COMException("com boom", -2147418111); } }
+    public int Meth() { throw new COMException("com method boom", -2147418111); }
+}
+"@
+$ErrorActionPreference = "Continue"
+$o = New-Object BoomObj
+try { $v = $o.Plain; Write-Output ("Plain getter: brak wyjatku, v=[" + $v + "]") } catch { Write-Output ("Plain getter: zlapano " + $_.Exception.GetType().FullName) }
+try { $v = $o.ViaCom; Write-Output ("COM getter (.NET): brak wyjatku, v=[" + $v + "]") } catch { Write-Output ("COM getter (.NET): zlapano " + $_.Exception.GetType().FullName) }
+try { $v = $o.Meth(); Write-Output ("metoda: brak wyjatku") } catch { Write-Output ("metoda: zlapano " + $_.Exception.GetType().FullName + " inner=" + $_.Exception.InnerException.GetType().FullName + " hr=" + $_.Exception.InnerException.HResult) }
+
+# --- prawdziwy obiekt COM, ktorego getter rzuca wyjatek (ADODB: zamkniety Recordset) ---
+foreach ($pref in @("Continue", "Stop")) {
+    $ErrorActionPreference = $pref
+    try {
+        $rs = New-Object -ComObject ADODB.Recordset
+        try { $v = $rs.EOF; Write-Output ("ADODB pref=" + $pref + ": brak wyjatku, EOF=[" + $v + "] bledow w Error=" + $Error.Count) } catch { Write-Output ("ADODB pref=" + $pref + ": zlapano " + (Describe $_.Exception)) }
+        try { $v = $rs.GetType().InvokeMember("EOF", [System.Reflection.BindingFlags]::GetProperty, $null, $rs, $null); Write-Output ("ADODB InvokeMember pref=" + $pref + ": brak wyjatku, v=[" + $v + "]") } catch { Write-Output ("ADODB InvokeMember pref=" + $pref + ": zlapano " + (Describe $_.Exception)) }
+    } catch { Write-Output ("ADODB niedostepny: " + $_.Exception.Message) }
+}
+$ErrorActionPreference = "Continue"
+# InvokeMember na atrapie .NET
+$b = New-Object BusyExcel -ArgumentList -2147418111
+try { $v = $b.GetType().InvokeMember("ActiveSheet", [System.Reflection.BindingFlags]::GetProperty, $null, $b, $null); Write-Output "InvokeMember na atrapie: brak wyjatku" } catch { Write-Output ("InvokeMember na atrapie: zlapano " + (Describe $_.Exception)) }
+
 # test na prawdziwym odbiorniku
 . (Join-Path $PSScriptRoot "..\odbiornik\odbiornik.ps1")
 function global:Get-Excel { return $global:FakeXl }
