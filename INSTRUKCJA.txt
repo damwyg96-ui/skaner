@@ -1,0 +1,97 @@
+﻿SKANER DO EXCELA v2 - INSTRUKCJA
+================================
+
+Jak to dziala
+-------------
+Telefon skanuje kod aparatem i wysyla go przez Wi-Fi do programu "odbiornik" na komputerze.
+Odbiornik:
+  1. wpisuje kod z Enterem w aktywne okno Excela (jak klawiatura),
+  2. odsyla do telefonu nazwe i stan produktu z arkusza "Baza" (karta na ekranie telefonu),
+  3. gdy w aplikacji wlaczone jest "Wpisuj ilosc na telefonie" - przyjmuje ilosc z telefonu
+     i wstawia ja w pole Ilosc (C3), czyli uruchamia to samo makro, co wpisanie jej recznie.
+
+Wymagania: Excel na komputerze z Windowsem (nie Excel online), plik z makrami (v14 lub nowszy)
+otwarty z wlaczonymi makrami, telefon i komputer w tej samej sieci Wi-Fi.
+
+
+CZESC A - instalacja aplikacji na telefonie
+-------------------------------------------
+1. Pobierz plik Skaner_do_Excela_v2.apk i przenies go na telefon (kabel, e-mail, Dysk Google).
+2. Otworz go na telefonie i zezwol na instalacje z tego zrodla. Jesli Google Play Protect
+   ostrzega, wybierz "Zainstaluj mimo to" (aplikacje zbudowano z Twojego repozytorium GitHub,
+   nie pochodzi ze sklepu).
+3. Przy pierwszym uruchomieniu zezwol na dostep do aparatu.
+
+
+CZESC B - odbiornik na komputerze
+---------------------------------
+1. Rozpakuj Odbiornik_PC_v2.zip w stale miejsce (np. Dokumenty\Skaner).
+2. Opcjonalnie: otworz odbiornik.ps1 w Notatniku i zmien PIN w linii  $Haslo = "1234"
+   (same cyfry; ten sam PIN wpiszesz w aplikacji).
+3. Otworz plik z magazynem w Excelu i wlacz makra.
+4. Kliknij dwukrotnie Uruchom_odbiornik.bat. Windows zapyta o zapore - kliknij "Zezwol"
+   (zostaw zaznaczona siec prywatna). Gdy SmartScreen ostrzega: "Wiecej informacji" ->
+   "Uruchom mimo to".
+5. W czarnym oknie zobaczysz adres IP komputera (np. 192.168.1.20).
+
+Gdy zapora zablokuje polaczenie: otworz "Wiersz polecenia" jako administrator i wklej:
+  netsh advfirewall firewall add rule name="Skaner Excel" dir=in action=allow protocol=TCP localport=5599
+
+
+CZESC C - pierwsze uruchomienie
+-------------------------------
+1. W aplikacji (przy pierwszym starcie otwieraja sie Ustawienia) wpisz: adres IP z odbiornika,
+   port 5599, PIN. Kliknij "ZAPISZ I TESTUJ".
+   - Zielony komunikat "Odbiornik widzi Excela z baza" = wszystko dziala, karta produktu bedzie sie pokazywac.
+   - Zolty komunikat "nie widzi otwartego Excela" = kody beda wpisywane, ale bez karty produktu.
+     Otworz plik w Excelu i kliknij ZAPISZ I TESTUJ jeszcze raz.
+2. Zamknij Ustawienia.
+
+
+CZESC D - codzienne uzywanie
+----------------------------
+1. W Excelu przejdz do arkusza Skanowanie (dodawanie) albo Usuwanie (odejmowanie) i kliknij pole B3.
+   Excel musi byc aktywnym oknem (nie klikaj w czarne okno odbiornika).
+2. Skieruj aparat telefonu na kod. Na telefonie pojawi sie karta: nazwa produktu, stan, cena, VAT.
+3. Wpisz ilosc na telefonie (przyciski - i + albo klawiatura; kg mozna z przecinkiem) i kliknij
+   DODAJ (lub USUN w arkuszu Usuwanie). Telefon pokaze wynik, np.
+   "Dodano 2 szt. do: ... (bylo 23, jest 25)", a w Excelu zapisze sie to jak zwykle
+   (Historia, autozapis, dzwieki).
+4. Anuluj na karcie czysci zeskanowany kod w Excelu.
+
+Jesli w ustawieniach wylaczysz "Wpisuj ilosc na telefonie": telefon tylko pokazuje karte, a ilosc
+wpisujesz na komputerze, tak jak dotad.
+
+Komunikaty na telefonie:
+- NIE MA W BAZIE: kodu nie ma w arkuszu Baza. Na komputerze pojawi sie pytanie o dodanie produktu
+  (OK = dodaj, Anuluj = rezygnacja).
+- CZEKAJ - kursor czeka w polu Ilosc: poprzedni produkt czeka na ilosc na komputerze.
+- CZEKAJ - inne okno niz Excel: kliknij w Excela. Odbiornik nie wpisuje kodow do innych programow.
+- CZEKAJ - Excel zajety: zamknij okno dialogowe / zakoncz edycje komorki w Excelu.
+
+
+Co moze nie dzialac / ograniczenia
+----------------------------------
+- Karta z nazwa i stanem dziala tylko z klasycznym Excelem na Windowsie, gdy plik jest otwarty.
+  W innym przypadku kody sa wpisywane jak w wersji 1 (komunikat "WPISANO").
+- Kod, ktorego nie ma w bazie, wywoluje na komputerze okno z pytaniem o dodanie produktu.
+  Nowe produkty dodajesz na komputerze (arkusz Nowy produkt).
+- Wyszukiwanie po nazwie dziala nadal tylko na komputerze (pole B3), nie z telefonu.
+- Jesli odpowiedz z komputera nie przyjdzie przez 20 sekund (np. Excel pokazal okno z pytaniem
+  "wyzerowac stan?"), telefon pokaze blad. Odpowiedz w oknie na komputerze i sprawdz Historie.
+- Ramka na ekranie aparatu jest tylko wskazowka - kod jest czytany z calego obrazu.
+- Adres IP komputera moze sie zmienic po restarcie routera. Odbiornik za kazdym razem pokazuje aktualny.
+- Odbiornik trzeba uruchomic po kazdym wlaczeniu komputera.
+- Odbiornik przyjmuje tylko kody z cyfr, liter, spacji i znakow . - _ / oraz tylko z poprawnym PIN-em.
+  Uzywaj go w zaufanej sieci Wi-Fi (domowej/firmowej).
+- Aplikacja i odbiornik nie byly testowane na prawdziwym telefonie i Windowsie. Pierwsze
+  uruchomienie jest testem - jesli cos nie dziala, napisz dokladnie co widzisz.
+
+
+Aktualizacje aplikacji
+----------------------
+Kod aplikacji jest w Twoim repozytorium GitHub (damwyg96-ui/skaner). Kazda zmiana kodu na galezi main
+uruchamia budowanie nowego APK (zakladka Actions -> artefakt skaner-apk). Aplikacja jest podpisana
+stalym kluczem, wiec nowa wersja instaluje sie na wierzch poprzedniej bez odinstalowywania.
+Repozytorium jest publiczne i nie zawiera zadnych Twoich danych (ani PIN-u, ani adresu komputera);
+mozesz je zmienic na prywatne w Settings -> General -> Danger zone.
