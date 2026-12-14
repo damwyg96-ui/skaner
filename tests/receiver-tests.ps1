@@ -27,81 +27,130 @@ if ($errs.Count -gt 0) { $errs | ForEach-Object { Write-Output ("      " + $_.Me
 
 . $recv
 
-# --- atrapa Excela ---
-function global:New-FakeRange($st, $sheetName, $addr) {
-    $r = New-Object PSObject
-    $r | Add-Member NoteProperty State $st
-    $r | Add-Member NoteProperty SheetName $sheetName
-    $r | Add-Member NoteProperty Addr $addr
-    $r | Add-Member -MemberType ScriptProperty -Name Value2 -Value {
-        if ($this.Addr -like "A1:H*") { return ,$this.State.Baza }
-        return $this.State.Cells[$this.SheetName + "!" + $this.Addr]
-    } -SecondValue {
-        $v = $args[0]
-        $this.State.Cells[$this.SheetName + "!" + $this.Addr] = $v
-        if ($this.Addr -eq "C3") { Invoke-FakeMacro $this.State $this.SheetName $v }
+# --- atrapa Excela: PRAWDZIWE obiekty .NET (a nie PowerShellowe), bo odbiornik czyta je przez InvokeMember,
+# tak samo jak prawdziwy Excel (COM). Zajety Excel = wlasciwosci i metody rzucaja COMException z kodem HRESULT.
+Add-Type @"
+using System;
+using System.Collections;
+using System.Globalization;
+using System.Runtime.InteropServices;
+
+public class FakeState {
+    public string ActiveSheetName = "Skanowanie";
+    public int Row = 3;
+    public int Col = 2;
+    public long Hwnd = 0;
+    public bool RefuseQty = false;
+    public int BusyHr = 0;            // != 0: kazde wywolanie zglasza ten blad (Excel zajety)
+    public bool BusyOnBaza = false;   // zajety dopiero przy odczycie zakresu Bazy
+    public bool BusyOnSetC3 = false;  // zajety dopiero przy wpisywaniu ilosci
+    public int BusyCode = -2147418111;
+    public Hashtable Cells = new Hashtable();
+    public Array Baza = Array.CreateInstance(typeof(object), new int[] { 3000, 8 }, new int[] { 1, 1 });
+
+    public void Check() {
+        if (BusyHr != 0) throw new COMException("Call was rejected by callee", BusyHr);
     }
-    $r | Add-Member -MemberType ScriptMethod -Name ClearContents -Value {
-        $this.State.Cells[$this.SheetName + "!" + $this.Addr] = $null
-        return $true
+
+    public void Macro(string sheet, object qtyObj) {
+        if (RefuseQty) return;
+        double qty = Convert.ToDouble(qtyObj, CultureInfo.InvariantCulture);
+        string code = Convert.ToString(Cells[sheet + "!B3"], CultureInfo.InvariantCulture);
+        int found = 0;
+        for (int r = 2; r <= 3000; r++) {
+            object k = Baza.GetValue(r, 3);
+            if (k == null) continue;
+            string ks = (k is double) ? ((double)k).ToString("0", CultureInfo.InvariantCulture) : Convert.ToString(k, CultureInfo.InvariantCulture);
+            if (ks == code) { found = r; break; }
+        }
+        if (found == 0) return;
+        double stan = Convert.ToDouble(Baza.GetValue(found, 4), CultureInfo.InvariantCulture);
+        double nowy; string verb;
+        if (sheet == "Usuwanie") { nowy = stan - qty; verb = "Usunieto"; } else { nowy = stan + qty; verb = "Dodano"; }
+        Baza.SetValue((object)nowy, found, 4);
+        Cells[sheet + "!B18"] = verb + " " + qty.ToString("0.###", CultureInfo.InvariantCulture) + " szt. do: " + Convert.ToString(Baza.GetValue(found, 2)) +
+            " (bylo " + stan.ToString("0.###", CultureInfo.InvariantCulture) + ", jest " + nowy.ToString("0.###", CultureInfo.InvariantCulture) + ")";
+        Cells[sheet + "!B3"] = null;
+        Cells[sheet + "!C3"] = null;
+        Row = 3; Col = 2;
     }
-    $r | Add-Member -MemberType ScriptMethod -Name Select -Value {
-        if ($this.Addr -eq "B3") { $this.State.Row = 3; $this.State.Col = 2 }
-        return $true
-    }
-    return $r
 }
 
-function global:New-FakeSheet($st, $name) {
-    $s = New-Object PSObject
-    $s | Add-Member NoteProperty State $st
-    $s | Add-Member NoteProperty Name $name
-    $s | Add-Member -MemberType ScriptMethod -Name Range -Value {
-        param($addr)
-        return (New-FakeRange $this.State $this.Name $addr)
+public class FakeRange {
+    private FakeState st; private string sheet; private string addr;
+    public FakeRange(FakeState s, string sh, string a) { st = s; sheet = sh; addr = a; }
+    public object Value2 {
+        get {
+            st.Check();
+            if (addr.StartsWith("A1:H")) {
+                if (st.BusyOnBaza) throw new COMException("Call was rejected by callee", st.BusyCode);
+                return st.Baza;
+            }
+            return st.Cells[sheet + "!" + addr];
+        }
+        set {
+            st.Check();
+            if (st.BusyOnSetC3 && addr == "C3") throw new COMException("Call was rejected by callee", st.BusyCode);
+            st.Cells[sheet + "!" + addr] = value;
+            if (addr == "C3") st.Macro(sheet, value);
+        }
     }
-    return $s
+    public int Row { get { st.Check(); return st.Row; } }
+    public int Column { get { st.Check(); return st.Col; } }
+    public object ClearContents() { st.Check(); st.Cells[sheet + "!" + addr] = null; return true; }
+    public object Select() { st.Check(); if (addr == "B3") { st.Row = 3; st.Col = 2; } return true; }
 }
 
-# udaje makro Excela: dopisuje/odejmuje ilosc dla kodu z B3, czyszczi B3/C3, wpisuje B18
-function global:Invoke-FakeMacro($st, $sheetName, $qty) {
-    if ($st.RefuseQty) { return }
-    $code = [string]$st.Cells[$sheetName + "!B3"]
-    $baza = $st.Baza
-    $found = 0
-    for ($r = 2; $r -le 3000; $r++) {
-        $k = $baza.GetValue($r, 3)
-        if ($null -eq $k) { continue }
-        if ($k -is [double]) { $ks = $k.ToString("0") } else { $ks = [string]$k }
-        if ($ks -eq $code) { $found = $r; break }
-    }
-    if ($found -eq 0) { return }
-    $stan = [double]$baza.GetValue($found, 4)
-    if ($sheetName -eq "Usuwanie") { $nowy = $stan - $qty; $verb = "Usunieto" } else { $nowy = $stan + $qty; $verb = "Dodano" }
-    $baza.SetValue([double]$nowy, $found, 4)
-    $st.Cells[$sheetName + "!B18"] = $verb + " " + $qty + " szt. do: " + $baza.GetValue($found, 2) + " (bylo " + $stan + ", jest " + $nowy + ")"
-    $st.Cells[$sheetName + "!B3"] = $null
-    $st.Cells[$sheetName + "!C3"] = $null
-    $st.Row = 3
-    $st.Col = 2
+public class FakeSheet {
+    private FakeState st; private string name;
+    public FakeSheet(FakeState s, string n) { st = s; name = n; }
+    public string Name { get { st.Check(); return name; } }
+    public FakeRange Range(string addr) { st.Check(); return new FakeRange(st, name, addr); }
 }
 
-function global:Throw-Busy($st) {
-    if ($st.Busy) { throw (New-Object System.Runtime.InteropServices.COMException("Call was rejected by callee", -2147418111)) }
+public class FakeSheets {
+    private FakeState st;
+    public FakeSheets(FakeState s) { st = s; }
+    public FakeSheet Item(string n) {
+        st.Check();
+        if (n == "Baza" || n == "Skanowanie" || n == "Usuwanie" || n == "Historia") return new FakeSheet(st, n);
+        throw new COMException("Subscript out of range", -2146827864);
+    }
 }
+
+public class FakeWorkbook {
+    private FakeState st;
+    public FakeWorkbook(FakeState s) { st = s; }
+    public string Name { get { st.Check(); return "magazyn.xlsm"; } }
+    public FakeSheets Worksheets { get { st.Check(); return new FakeSheets(st); } }
+}
+
+public class FakeWorkbooks {
+    private FakeState st;
+    public FakeWorkbooks(FakeState s) { st = s; }
+    public int Count { get { st.Check(); return 1; } }
+    public FakeWorkbook Item(int i) { st.Check(); return new FakeWorkbook(st); }
+}
+
+public class FakeExcel {
+    public FakeState State;
+    public FakeExcel(FakeState s) { State = s; }
+    public long Hwnd { get { State.Check(); return State.Hwnd; } }
+    public FakeWorkbook ActiveWorkbook { get { State.Check(); return new FakeWorkbook(State); } }
+    public FakeWorkbooks Workbooks { get { State.Check(); return new FakeWorkbooks(State); } }
+    public FakeSheet ActiveSheet { get { State.Check(); return new FakeSheet(State, State.ActiveSheetName); } }
+    public FakeRange ActiveCell { get { State.Check(); return new FakeRange(State, State.ActiveSheetName, "ACTIVE"); } }
+}
+"@
 
 function global:New-FakeExcel {
     param([string]$ActiveSheet = "Skanowanie", [int]$Row = 3, [int]$Col = 2)
-    $st = @{
-        ActiveSheet = $ActiveSheet; Row = $Row; Col = $Col
-        Hwnd = [int64][SkanerWin32]::GetForegroundWindow().ToInt64()
-        Busy = $false; RefuseQty = $false
-        Cells = @{}
-        Baza = $null
-        Wb = $null
-    }
+    $st = New-Object FakeState
+    $st.ActiveSheetName = $ActiveSheet
+    $st.Row = $Row
+    $st.Col = $Col
+    $st.Hwnd = [int64][SkanerWin32]::GetForegroundWindow().ToInt64()
     # tablica 2D indeksowana od 1 - tak jak zwraca Excel (Range.Value2)
-    $baza = [Array]::CreateInstance([object], [int[]]@(3000, 8), [int[]]@(1, 1))
     $rows = @(
         @(2, "SOKOŁÓW PARÓWKI", "5900000000017", 25.0, "szt.", 0.05, 4.5),
         @(3, "BANANY", $null, 1.5, "kg", 0.05, 5.99),
@@ -110,51 +159,10 @@ function global:New-FakeExcel {
         @(6, "CHLEB", "5900000000024", 7.0, "szt.", "5%", 4.0)
     )
     foreach ($rw in $rows) {
-        for ($c = 1; $c -le 6; $c++) { $baza.SetValue($rw[$c], [int]$rw[0], $c + 1) }
+        for ($c = 1; $c -le 6; $c++) { $st.Baza.SetValue($rw[$c], [int]$rw[0], $c + 1) }
     }
-    $st.Baza = $baza
-
-    $coll = New-Object PSObject
-    $coll | Add-Member NoteProperty State $st
-    $coll | Add-Member -MemberType ScriptMethod -Name Item -Value {
-        param($n)
-        if (@("Baza", "Skanowanie", "Usuwanie", "Historia") -contains $n) { return (New-FakeSheet $this.State $n) }
-        throw (New-Object System.Runtime.InteropServices.COMException("Subscript out of range", -2146827864))
-    }
-    $wb = New-Object PSObject
-    $wb | Add-Member NoteProperty Name "magazyn.xlsm"
-    $wb | Add-Member NoteProperty Worksheets $coll
-    $st.Wb = $wb
-
-    $xl = New-Object PSObject
-    $xl | Add-Member NoteProperty State $st
-    $xl | Add-Member -MemberType ScriptProperty -Name Hwnd -Value { $this.State.Hwnd }
-    $xl | Add-Member -MemberType ScriptProperty -Name ActiveWorkbook -Value { Throw-Busy $this.State; return $this.State.Wb }
-    $xl | Add-Member -MemberType ScriptProperty -Name Workbooks -Value { return ,@($this.State.Wb) }
-    $xl | Add-Member -MemberType ScriptProperty -Name ActiveSheet -Value { Throw-Busy $this.State; return (New-FakeSheet $this.State $this.State.ActiveSheet) }
-    $xl | Add-Member -MemberType ScriptProperty -Name ActiveCell -Value {
-        Throw-Busy $this.State
-        $c = New-Object PSObject
-        $c | Add-Member NoteProperty Row $this.State.Row
-        $c | Add-Member NoteProperty Column $this.State.Col
-        return $c
-    }
-    return $xl
+    return (New-Object FakeExcel -ArgumentList $st)
 }
-
-Add-Type @"
-using System;
-using System.Runtime.InteropServices;
-public class BusyExcel {
-    private int h;
-    public BusyExcel(int hresult) { h = hresult; }
-    public int Hwnd { get { return 0; } }
-    public object ActiveWorkbook { get { throw new COMException("Call was rejected by callee", h); } }
-    public object ActiveSheet { get { throw new COMException("Call was rejected by callee", h); } }
-    public object ActiveCell { get { throw new COMException("Call was rejected by callee", h); } }
-    public object Workbooks { get { throw new COMException("Call was rejected by callee", h); } }
-}
-"@
 
 function global:Get-Excel { return $global:FakeXl }
 
@@ -223,13 +231,22 @@ Check "inne okno na wierzchu - BUSY FOCUS" $r.Reply ("BUSY" + $tab + "FOCUS")
 Check "inne okno na wierzchu - nic nie wpisuje" ($null -eq $r.Tekst) $true
 
 foreach ($hr in @(-2147418111, -2146777998, -2147417846)) {
-    $global:FakeXl = New-Object BusyExcel -ArgumentList $hr
+    $global:FakeXl = New-FakeExcel
+    $global:FakeXl.State.BusyHr = $hr
     $r = T "1234|SCAN|$code"
     Check ("Excel zajety (HRESULT " + $hr + ") - BUSY EXCEL") $r.Reply ("BUSY" + $tab + "EXCEL")
     Check ("Excel zajety (HRESULT " + $hr + ") - nic nie wpisuje") ($null -eq $r.Tekst) $true
 }
-$global:FakeXl = New-Object BusyExcel -ArgumentList -2147418111
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.BusyHr = -2147418111
 Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM")
+
+# Excel zajmuje sie dopiero przy czytaniu Bazy (po tym, jak odpowiadal na wczesniejsze pytania)
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.BusyOnBaza = $true
+$r = T "1234|SCAN|$code"
+Check "Excel zajety przy czytaniu Bazy - BUSY EXCEL" $r.Reply ("BUSY" + $tab + "EXCEL")
+Check "Excel zajety przy czytaniu Bazy - nic nie wpisuje" ($null -eq $r.Tekst) $true
 
 # --- 5. ilosc z telefonu ---
 $global:FakeXl = New-FakeExcel
@@ -262,8 +279,16 @@ $global:FakeXl.State.Cells["Skanowanie!B3"] = $code
 $global:FakeXl.State.RefuseQty = $true
 Check "QTY odrzucona przez makro" (T "1234|QTY|2").Reply ("ERR" + $tab + "Excel nie przyjął ilości. Sprawdź komunikat na komputerze.")
 
-$global:FakeXl = New-Object BusyExcel -ArgumentList -2147418111
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.Cells["Skanowanie!B3"] = $code
+$global:FakeXl.State.BusyHr = -2147418111
 Check "QTY gdy Excel zajety" (T "1234|QTY|2").Reply ("BUSY" + $tab + "EXCEL")
+
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.Cells["Skanowanie!B3"] = $code
+$global:FakeXl.State.BusyOnSetC3 = $true
+Check "QTY - Excel zajety dopiero przy wpisywaniu ilosci" (T "1234|QTY|2").Reply ("BUSY" + $tab + "EXCEL")
+Check "QTY zajety - stan w Bazie bez zmian" ([double]$global:FakeXl.State.Baza.GetValue(2, 4)) 25.0
 
 $global:FakeXl = $null
 Check "QTY bez Excela" (T "1234|QTY|2").Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
@@ -276,6 +301,37 @@ $st.Row = 3; $st.Col = 3
 Check "CANCEL - odpowiedz" (T "1234|CANCEL|").Reply ("OK" + $tab + "CANCELED")
 Check "CANCEL - B3 wyczyszczone" ($null -eq $st.Cells["Skanowanie!B3"]) $true
 Check "CANCEL - kursor wrocil do B3" ("" + $st.Row + "," + $st.Col) "3,2"
+
+# --- 6b. prawdziwy obiekt COM (ADODB / Scripting.Dictionary): odczyt wlasciwosci musi zglaszac blad ---
+function global:Get-Err($sb) {
+    try { & $sb; return $null } catch { return $_.Exception }
+}
+function global:Find-Hr($ex) {
+    while ($null -ne $ex) { if ($ex -is [System.Runtime.InteropServices.COMException]) { return $ex.HResult }; $ex = $ex.InnerException }
+    return 0
+}
+$rs = $null; $dic = $null
+try { $rs = New-Object -ComObject ADODB.Recordset } catch { Write-Output "INFO  ADODB niedostepny - pomijam testy prawdziwego COM" }
+try { $dic = New-Object -ComObject Scripting.Dictionary } catch { Write-Output "INFO  Scripting.Dictionary niedostepny" }
+if ($null -ne $rs) {
+    $direct = $rs.EOF
+    Write-Output ("INFO  PowerShell przy odczycie wlasciwosci COM bez Get-P: " + $(if ($null -eq $direct) { 'po cichu zwraca $null (dlatego odbiornik uzywa Get-P)' } else { 'zglasza wartosc' }))
+    $ex = Get-Err { $null = Get-P $rs "EOF" }
+    Check "Get-P: blad odczytu wlasciwosci COM jest zglaszany" ($null -ne $ex) $true
+    Check "Get-P: wyjatek niesie kod HRESULT z COM (adErrObjectClosed)" (Find-Hr $ex) (-2146824584)
+    $ex = Get-Err { Set-P $rs "AbsolutePosition" 1 }
+    Check "Set-P: blad zapisu wlasciwosci COM jest zglaszany" ($null -ne $ex) $true
+    $ex = Get-Err { $rs.MoveFirst() }
+    Check "metoda COM (np. ClearContents/Select) zglasza blad wyjatkiem" ($null -ne $ex) $true
+}
+if ($null -ne $dic) {
+    $dic.Add("a", "wartosc")
+    Check "Get-P: odczyt wlasciwosci COM (Count)"          ([int](Get-P $dic "Count")) 1
+    Check "Get-P: wlasciwosc COM z parametrem (Item)"      ([string](Get-P $dic "Item" @("a"))) "wartosc"
+    $dic2 = New-Object -ComObject Scripting.Dictionary
+    Set-P $dic2 "CompareMode" 1
+    Check "Set-P: zapis wlasciwosci COM (CompareMode)"     ([int](Get-P $dic2 "CompareMode")) 1
+}
 
 # --- 7. prawdziwy proces: TCP na porcie 5599 (bez Excela na maszynie testowej) ---
 Remove-Item Env:SKANER_NOLOOP -ErrorAction SilentlyContinue

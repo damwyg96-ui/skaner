@@ -39,6 +39,19 @@ function Test-ComBusy($ex) {
     return $false
 }
 
+# WAZNE (Windows PowerShell 5.1): wyjatek z ODCZYTU wlasciwosci obiektu COM jest po cichu pomijany -
+# PowerShell zwraca $null zamiast bledu. Przez to zajety Excel (okno dialogowe, edycja komorki)
+# wygladal jak "brak Excela", a kod trafial prosto w okno dialogowe. Dlatego wlasciwosci Excela
+# czytamy i zapisujemy przez InvokeMember - on zawsze zglasza blad (z kodem HRESULT w wyjatku).
+function Get-P($o, [string]$name, $a = $null) {
+    $r = $o.GetType().InvokeMember($name, [System.Reflection.BindingFlags]"GetProperty,InvokeMethod", $null, $o, $a)
+    return ,$r
+}
+
+function Set-P($o, [string]$name, $v) {
+    [void]$o.GetType().InvokeMember($name, [System.Reflection.BindingFlags]::SetProperty, $null, $o, @($v))
+}
+
 function Get-Excel {
     $xl = $null
     try { $xl = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Excel.Application") } catch { $xl = $null }
@@ -65,10 +78,12 @@ function Get-Context([string]$kod) {
     if ($null -eq $xl) { return $c }
     try {
         $wb = $null
-        try { $wb = $xl.ActiveWorkbook; $null = $wb.Worksheets.Item("Baza") } catch { if (Test-ComBusy $_.Exception) { throw }; $wb = $null }
+        try { $wb = Get-P $xl "ActiveWorkbook"; $null = Get-P (Get-P $wb "Worksheets") "Item" @("Baza") } catch { if (Test-ComBusy $_.Exception) { throw }; $wb = $null }
         if ($null -eq $wb) {
-            foreach ($w in $xl.Workbooks) {
-                try { $null = $w.Worksheets.Item("Baza"); $wb = $w; break } catch { if (Test-ComBusy $_.Exception) { throw } }
+            $wbs = Get-P $xl "Workbooks"
+            $ile = [int](Get-P $wbs "Count")
+            for ($i = 1; $i -le $ile; $i++) {
+                try { $w = Get-P $wbs "Item" @($i); $null = Get-P (Get-P $w "Worksheets") "Item" @("Baza"); $wb = $w; break } catch { if (Test-ComBusy $_.Exception) { throw } }
             }
         }
         if ($null -eq $wb) { return $c }
@@ -76,15 +91,16 @@ function Get-Context([string]$kod) {
 
         # czy Excel jest aktywnym oknem (zeby nie wpisac kodu np. do przegladarki)
         $fg = [SkanerWin32]::GetForegroundWindow().ToInt64()
-        $excelFocused = ($fg -eq [int64]$xl.Hwnd)
+        $excelFocused = ($fg -eq [int64](Get-P $xl "Hwnd"))
 
         $aktywny = $false
-        try { $aktywny = ($xl.ActiveWorkbook.Name -eq $wb.Name) } catch { if (Test-ComBusy $_.Exception) { throw } }
+        try { $aktywny = ([string](Get-P (Get-P $xl "ActiveWorkbook") "Name") -eq [string](Get-P $wb "Name")) } catch { if (Test-ComBusy $_.Exception) { throw } }
         if ($aktywny) {
-            $arkusz = [string]$xl.ActiveSheet.Name
+            $arkusz = [string](Get-P (Get-P $xl "ActiveSheet") "Name")
             if ($arkusz -eq "Skanowanie" -or $arkusz -eq "Usuwanie") {
-                $row = [int]$xl.ActiveCell.Row
-                $col = [int]$xl.ActiveCell.Column
+                $komorka = Get-P $xl "ActiveCell"
+                $row = [int](Get-P $komorka "Row")
+                $col = [int](Get-P $komorka "Column")
                 if ($row -eq 3 -and $col -eq 3) {
                     $c.Status = "WAITING"
                     return $c
@@ -107,8 +123,9 @@ function Get-Context([string]$kod) {
         if ($kod -match '^[0-9]{12}$') { $kandydaci += ("0" + $kod) }
         if ($kod -match '^0[0-9]{12}$') { $kandydaci += $kod.Substring(1) }
 
-        $baza = $wb.Worksheets.Item("Baza")
-        $v = $baza.Range("A1:H" + $MaxWierszBazy).Value2
+        $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
+        $zakres = Get-P $baza "Range" @(("A1:H" + $MaxWierszBazy))
+        $v = Get-P $zakres "Value2"
         $znaleziony = 0
         for ($r = 2; $r -le $MaxWierszBazy; $r++) {
             $k = $v[$r, 3]
@@ -148,21 +165,21 @@ function Set-Quantity([double]$q) {
     $xl = Get-Excel
     if ($null -eq $xl) { return @{ Ok = $false; Busy = $false; Text = "Odbiornik nie widzi otwartego Excela." } }
     try {
-        $ws = $xl.ActiveSheet
-        $nazwa = [string]$ws.Name
+        $ws = Get-P $xl "ActiveSheet"
+        $nazwa = [string](Get-P $ws "Name")
         if ($nazwa -ne "Skanowanie" -and $nazwa -ne "Usuwanie") {
             return @{ Ok = $false; Busy = $false; Text = "W Excelu aktywny jest arkusz '$nazwa'. Przejdź do Skanowania lub Usuwania." }
         }
-        $b3 = [string]$ws.Range("B3").Value2
+        $b3 = [string](Get-P (Get-P $ws "Range" @("B3")) "Value2")
         if ($b3.Trim() -eq "") {
             return @{ Ok = $false; Busy = $false; Text = "Najpierw zeskanuj kod produktu." }
         }
-        $ws.Range("C3").Value2 = $q
-        $po = [string]$ws.Range("B3").Value2
+        Set-P (Get-P $ws "Range" @("C3")) "Value2" $q
+        $po = [string](Get-P (Get-P $ws "Range" @("B3")) "Value2")
         if ($po.Trim() -ne "") {
             return @{ Ok = $false; Busy = $false; Text = "Excel nie przyjął ilości. Sprawdź komunikat na komputerze." }
         }
-        $txt = Clean-Text $ws.Range("B18").Value2
+        $txt = Clean-Text (Get-P (Get-P $ws "Range" @("B18")) "Value2")
         return @{ Ok = $true; Busy = $false; Text = $txt }
     } catch {
         if (Test-ComBusy $_.Exception) { return @{ Ok = $false; Busy = $true; Text = "" } }
@@ -175,11 +192,14 @@ function Clear-Scan {
     $xl = Get-Excel
     if ($null -eq $xl) { return }
     try {
-        $ws = $xl.ActiveSheet
-        if ($ws.Name -eq "Skanowanie" -or $ws.Name -eq "Usuwanie") {
-            $null = $ws.Range("B3").ClearContents()
-            $null = $ws.Range("C3").ClearContents()
-            $null = $ws.Range("B3").Select()
+        $ws = Get-P $xl "ActiveSheet"
+        $nazwa = [string](Get-P $ws "Name")
+        if ($nazwa -eq "Skanowanie" -or $nazwa -eq "Usuwanie") {
+            $b3 = Get-P $ws "Range" @("B3")
+            $c3 = Get-P $ws "Range" @("C3")
+            $null = $b3.ClearContents()
+            $null = $c3.ClearContents()
+            $null = $b3.Select()
         }
     } catch { }
 }
