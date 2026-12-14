@@ -1,0 +1,21 @@
+=== ErrorActionPreference = Continue
+F-Direct : brak wyjatku; v null=True
+F-Nested : brak wyjatku; v null=True
+liczba bledow w $Error: 0
+=== ErrorActionPreference = Stop
+F-Direct : brak wyjatku; v null=True
+F-Nested : brak wyjatku; v null=True
+liczba bledow w $Error: 0
+PS version: 5.1.26100.33822
+Plain getter: brak wyjatku, v=[]
+COM getter (.NET): brak wyjatku, v=[]
+metoda: zlapano System.Management.Automation.MethodInvocationException inner=System.Runtime.InteropServices.COMException hr=-2147418111
+ADODB pref=Continue: brak wyjatku, EOF=[] bledow w Error=1
+ADODB InvokeMember pref=Continue: zlapano [System.Management.Automation.MethodInvocationException hr=-2146233087] [System.Runtime.InteropServices.COMException hr=-2146824584] 
+ADODB pref=Stop: brak wyjatku, EOF=[] bledow w Error=2
+ADODB InvokeMember pref=Stop: zlapano [System.Management.Automation.MethodInvocationException hr=-2146233087] [System.Runtime.InteropServices.COMException hr=-2146824584] 
+InvokeMember na atrapie: zlapano [System.Management.Automation.MethodInvocationException hr=-2146233087] [System.Runtime.InteropServices.COMException hr=-2147418111] 
+Get-Context pref=Continue -> Status=NOCOM
+Set-Quantity pref=Continue -> Busy=False Ok=False Text=W Excelu aktywny jest arkusz ''. Przejdź do Skanowania lub Usuwania.
+Get-Context pref=Stop -> Status=NOCOM
+Set-Quantity pref=Stop -> Busy=False Ok=False Text=W Excelu aktywny jest arkusz ''. Przejdź do Skanowania lub Usuwania.
