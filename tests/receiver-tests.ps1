@@ -333,6 +333,30 @@ if ($null -ne $dic) {
     Check "Set-P: zapis wlasciwosci COM (CompareMode)"     ([int](Get-P $dic2 "CompareMode")) 1
 }
 
+# --- 6c. okna tego samego programu (Excel w trybie wielu okien) ---
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class TestWin32 {
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetDesktopWindow();
+}
+"@
+$f1 = New-Object System.Windows.Forms.Form
+$f2 = New-Object System.Windows.Forms.Form
+$h1 = $f1.Handle.ToInt64()
+$h2 = $f2.Handle.ToInt64()
+$hd = [TestWin32]::GetDesktopWindow().ToInt64()
+Check "Test-SameApp: to samo okno"                         (Test-SameApp $h1 $h1) $true
+Check "Test-SameApp: dwa okna tego samego procesu"         (Test-SameApp $h1 $h2) $true
+Check "Test-SameApp: okno innego procesu (pulpit)"         (Test-SameApp $h1 $hd) $false
+Check "Test-SameApp: nieistniejace okno"                   (Test-SameApp $h1 999999) $false
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.Hwnd = $h2
+$null = [SkanerWin32]::GetForegroundWindow()
+$f1.Dispose(); $f2.Dispose()
+
 # --- 7. prawdziwy proces: TCP na porcie 5599 (bez Excela na maszynie testowej) ---
 Remove-Item Env:SKANER_NOLOOP -ErrorAction SilentlyContinue
 $outFile = Join-Path $env:TEMP "odbiornik-out.txt"

@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#  ODBIORNIK SKANERA DO EXCELA  (wersja 2)
+#  ODBIORNIK SKANERA DO EXCELA  (wersja 2.1)
 #  - wpisuje kody z telefonu (z Enterem) w aktywne okno Excela,
 #  - odsyla do telefonu nazwe i stan produktu z arkusza "Baza",
 #  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc.
@@ -22,6 +22,9 @@ using System.Runtime.InteropServices;
 public class SkanerWin32 {
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")]
+    public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+    public static uint PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return p; }
 }
 "@
 
@@ -50,6 +53,15 @@ function Get-P($o, [string]$name, $a = $null) {
 
 function Set-P($o, [string]$name, $v) {
     [void]$o.GetType().InvokeMember($name, [System.Reflection.BindingFlags]::SetProperty, $null, $o, @($v))
+}
+
+# Czy dwa okna naleza do tego samego programu? W nowszym Excelu kazdy skoroszyt moze miec wlasne okno,
+# a Application.Hwnd to tylko jedno z nich - dlatego porownujemy proces, a nie sam uchwyt okna.
+function Test-SameApp([int64]$a, [int64]$b) {
+    if ($a -eq $b) { return $true }
+    $pa = [SkanerWin32]::PidOf([IntPtr]$a)
+    $pb = [SkanerWin32]::PidOf([IntPtr]$b)
+    return ($pa -ne 0 -and $pa -eq $pb)
 }
 
 function Get-Excel {
@@ -91,7 +103,7 @@ function Get-Context([string]$kod) {
 
         # czy Excel jest aktywnym oknem (zeby nie wpisac kodu np. do przegladarki)
         $fg = [SkanerWin32]::GetForegroundWindow().ToInt64()
-        $excelFocused = ($fg -eq [int64](Get-P $xl "Hwnd"))
+        $excelFocused = Test-SameApp $fg ([int64](Get-P $xl "Hwnd"))
 
         $aktywny = $false
         try { $aktywny = ([string](Get-P (Get-P $xl "ActiveWorkbook") "Name") -eq [string](Get-P $wb "Name")) } catch { if (Test-ComBusy $_.Exception) { throw } }
@@ -321,7 +333,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v2) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v2.1) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
 Write-Host "W aplikacji na telefonie wpisz jeden z adresow (ten z Twojej sieci Wi-Fi):"
 try {
