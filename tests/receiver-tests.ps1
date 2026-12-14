@@ -142,6 +142,20 @@ function global:New-FakeExcel {
     return $xl
 }
 
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class BusyExcel {
+    private int h;
+    public BusyExcel(int hresult) { h = hresult; }
+    public int Hwnd { get { return 0; } }
+    public object ActiveWorkbook { get { throw new COMException("Call was rejected by callee", h); } }
+    public object ActiveSheet { get { throw new COMException("Call was rejected by callee", h); } }
+    public object ActiveCell { get { throw new COMException("Call was rejected by callee", h); } }
+    public object Workbooks { get { throw new COMException("Call was rejected by callee", h); } }
+}
+"@
+
 function global:Get-Excel { return $global:FakeXl }
 
 function global:T([string]$line) { return (Handle-Line $line) }
@@ -208,11 +222,13 @@ $r = T "1234|SCAN|$code"
 Check "inne okno na wierzchu - BUSY FOCUS" $r.Reply ("BUSY" + $tab + "FOCUS")
 Check "inne okno na wierzchu - nic nie wpisuje" ($null -eq $r.Tekst) $true
 
-$global:FakeXl = New-FakeExcel
-$global:FakeXl.State.Busy = $true
-$r = T "1234|SCAN|$code"
-Check "Excel zajety (COM odrzuca) - BUSY EXCEL" $r.Reply ("BUSY" + $tab + "EXCEL")
-Check "Excel zajety - nic nie wpisuje" ($null -eq $r.Tekst) $true
+foreach ($hr in @(-2147418111, -2146777998, -2147417846)) {
+    $global:FakeXl = New-Object BusyExcel -ArgumentList $hr
+    $r = T "1234|SCAN|$code"
+    Check ("Excel zajety (HRESULT " + $hr + ") - BUSY EXCEL") $r.Reply ("BUSY" + $tab + "EXCEL")
+    Check ("Excel zajety (HRESULT " + $hr + ") - nic nie wpisuje") ($null -eq $r.Tekst) $true
+}
+$global:FakeXl = New-Object BusyExcel -ArgumentList -2147418111
 Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM")
 
 # --- 5. ilosc z telefonu ---
@@ -246,9 +262,7 @@ $global:FakeXl.State.Cells["Skanowanie!B3"] = $code
 $global:FakeXl.State.RefuseQty = $true
 Check "QTY odrzucona przez makro" (T "1234|QTY|2").Reply ("ERR" + $tab + "Excel nie przyjął ilości. Sprawdź komunikat na komputerze.")
 
-$global:FakeXl = New-FakeExcel
-$global:FakeXl.State.Cells["Skanowanie!B3"] = $code
-$global:FakeXl.State.Busy = $true
+$global:FakeXl = New-Object BusyExcel -ArgumentList -2147418111
 Check "QTY gdy Excel zajety" (T "1234|QTY|2").Reply ("BUSY" + $tab + "EXCEL")
 
 $global:FakeXl = $null
