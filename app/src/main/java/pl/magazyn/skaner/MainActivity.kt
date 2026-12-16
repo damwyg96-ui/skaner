@@ -1043,7 +1043,7 @@ class MainActivity : AppCompatActivity() {
         if (unit.isEmpty()) return npError("Wpisz jednostkę miary (np. szt.).")
         val qty = qtyText.toDoubleOrNull()
         if (qty == null || qty < 0.0) return npError("Ilość musi być liczbą (może być 0).")
-        if (priceText.isEmpty()) return npError("Wpisz cenę brutto (może być 0).")
+        if (priceText.isEmpty()) return npError("Wpisz cenę netto (może być 0).")
         val price = priceText.toDoubleOrNull()
         if (price == null || price < 0.0) return npError("Cena musi być liczbą (np. 4,50).")
         if (selectedVat < 0) return npError("Wybierz stawkę VAT.")

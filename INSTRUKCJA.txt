@@ -1,22 +1,42 @@
-﻿SKANER DO EXCELA v3.0 - INSTRUKCJA
+﻿SKANER DO EXCELA v3.1 - INSTRUKCJA
 
-CO NOWEGO W WERSJI 3.0
+CO NOWEGO W WERSJI 3.1
 ======================
-Zainstaluj OBIE nowe części: aplikację (Skaner_do_Excela_v3.apk) i odbiornik (Odbiornik_PC_v3.zip).
+Zainstaluj OBIE nowe części: aplikację (Skaner_do_Excela_v3.1.apk) i odbiornik (Odbiornik_PC_v3.1.zip).
 Nowa aplikacja ze starym odbiornikiem (i odwrotnie) działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
 
+ 0. EDYCJA PRODUKTU Z TELEFONU. Zmienisz wszystkie dane produktu: nazwę, kod kreskowy, ilość na stanie,
+    jednostkę, stawkę VAT i cenę netto. Dwa sposoby:
+      - po zeskanowaniu kodu (lub wybraniu produktu z listy) na karcie z ilością jest przycisk
+        "Edytuj produkt",
+      - przycisk "Edytuj" w głównym panelu: wpisujesz fragment nazwy, wybierasz produkt z listy.
+    Otwiera się formularz z aktualnymi danymi z Excela. Zmieniasz, co trzeba, i dotykasz ZAPISZ ZMIANY.
+    Do Excela trafiają tylko pola, które faktycznie zmieniłeś (po zapisie plik zapisuje się sam).
+    Odbiornik nie pozwoli zapisać kodu, który ma już inny produkt, ani danych niezgodnych z zasadami
+    Excela (VAT 0/5/8/23, ułamki tylko dla kg, g, l, m).
+    UWAGA: edycja jest równoważna ręcznej zmianie w arkuszu Baza - NIE tworzy wpisu w Historii
+    (zmiany ilości, które mają być w Historii, rób przyciskami DODAJ / USUŃ). Jeśli zmienisz nazwę lub
+    kod produktu, przycisk "Cofnij" może nie znaleźć go przy cofaniu WCZEŚNIEJSZEJ operacji na nim -
+    wtedy pokaże komunikat, a cofnięcie zrobisz ręcznie.
+    POPRAWKA: w formularzu nowego produktu pole ceny było błędnie podpisane "brutto". W Twoim Excelu
+    jest to cena NETTO (tak jak w arkuszu "Nowy produkt") - teraz podpis jest poprawny.
+    Przyciski w głównym panelu mają teraz krótsze nazwy: Szukaj, Edytuj, Cofnij.
+
+
+NOWOŚCI Z WERSJI 3.0 (nadal obowiązują)
+----------------------------------------
  1. PRZEŁĄCZNIK DODAWANIE / USUWANIE na górze ekranu telefonu. Jedno dotknięcie przełącza arkusz w Excelu
     (Skanowanie <-> Usuwanie) i ustawia kursor w B3. Podświetlony przycisk pokazuje, który tryb jest aktywny
     (telefon sprawdza to co kilka sekund, więc zmiana arkusza na komputerze też jest widoczna).
- 2. SZUKAJ PO NAZWIE (dół ekranu). Dla towarów bez kodu kreskowego, np. wędlin na wagę: wpisujesz fragment
+ 2. SZUKAJ (dół ekranu, "Szukaj po nazwie"). Dla towarów bez kodu kreskowego, np. wędlin na wagę: wpisujesz fragment
     nazwy (polskie znaki niepotrzebne, np. "parowki sokolow"), dotykasz produktu z listy i podajesz ilość
     - tak samo jak po zeskanowaniu kodu.
  3. NOWY PRODUKT Z TELEFONU. Gdy zeskanowany kod nie istnieje w bazie, karta pyta "Dodać go jako nowy?".
-    Formularz: kod (wypełniony zeskanowanym), nazwa, ilość na stanie, cena brutto, jednostka, stawka VAT.
+    Formularz: kod (wypełniony zeskanowanym), nazwa, ilość na stanie, cena netto, jednostka, stawka VAT.
     Produkt trafia do Bazy tym samym makrem co przycisk DODAJ w arkuszu "Nowy produkt" (wpis do Historii,
     autozapis, dźwięk). Bez kodu: zostaw pole kodu puste. UWAGA: na komputerze NIE pojawia się już
     pytanie o dodanie produktu - całą obsługę masz na telefonie.
- 4. COFNIJ OSTATNIĄ (dół ekranu). Pokazuje, co zostanie cofnięte, i po potwierdzeniu cofa (jak przycisk
+ 4. COFNIJ (dół ekranu, "Cofnij ostatnią"). Pokazuje, co zostanie cofnięte, i po potwierdzeniu cofa (jak przycisk
     Cofnij w Excelu). Wymaga jednorazowo wklejenia jednego dodatkowego modułu do Excela - KOD 7,
     plik Kody_makr_v15_telefon.txt (instrukcja jest na jego początku, ok. 2 minuty).
  5. ZNAJDŹ KOMPUTER W SIECI. Ustawienia > "Znajdź komputer w sieci": telefon sam znajdzie komputer
@@ -45,7 +65,7 @@ otwarty z włączonymi makrami, telefon i komputer w tej samej sieci Wi-Fi.
 
 CZĘŚĆ A - instalacja aplikacji na telefonie
 -------------------------------------------
-1. Pobierz plik Skaner_do_Excela_v3.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
+1. Pobierz plik Skaner_do_Excela_v3.1.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
 2. Otwórz go na telefonie i zezwól na instalację z tego źródła. Zainstaluj NA WIERZCH starej wersji
    (bez odinstalowywania - ustawienia zostaną zachowane). Jeśli Google Play Protect ostrzega, wybierz
    "Zainstaluj mimo to" (aplikację zbudowano z Twojego repozytorium GitHub, nie pochodzi ze sklepu).
@@ -54,7 +74,7 @@ CZĘŚĆ A - instalacja aplikacji na telefonie
 
 CZĘŚĆ B - odbiornik na komputerze
 ---------------------------------
-1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.zip w stałe miejsce
+1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.1.zip w stałe miejsce
    (np. Dokumenty\Skaner). Używaj nowych plików, stare usuń.
 2. Opcjonalnie: otwórz odbiornik.ps1 w Notatniku i zmień PIN w linii  $Haslo = "1234"
    (same cyfry; ten sam PIN wpiszesz w aplikacji).
@@ -97,9 +117,10 @@ CZĘŚĆ D - codzienne używanie
    DODAJ (lub USUŃ w trybie Usuwanie). Telefon pokaże wynik, np. "Dodano 2 szt. do: ... (było 23, jest 25)",
    a w Excelu zapisze się to jak zwykle (Historia, autozapis, dźwięki).
 4. Anuluj na karcie czyści zeskanowany kod w Excelu.
-5. Towar bez kodu: "Szukaj po nazwie", wpisz fragment nazwy, wybierz produkt z listy, podaj ilość.
-6. Pomyłka? "Cofnij ostatnią" -> sprawdź opis -> COFNIJ.
-7. Nowy kod: karta "NIE MA W BAZIE" -> DODAJ NOWY PRODUKT -> uzupełnij nazwę i cenę -> DODAJ DO BAZY.
+5. Towar bez kodu: "Szukaj", wpisz fragment nazwy, wybierz produkt z listy, podaj ilość.
+6. Pomyłka w ilości? "Cofnij" -> sprawdź opis -> COFNIJ.
+7. Zła nazwa, cena, VAT albo kod w bazie? "Edytuj produkt" na karcie (lub przycisk "Edytuj") -> popraw -> ZAPISZ ZMIANY.
+8. Nowy kod: karta "NIE MA W BAZIE" -> DODAJ NOWY PRODUKT -> uzupełnij nazwę i cenę -> DODAJ DO BAZY.
 
 Jeśli w ustawieniach wyłączysz "Wpisuj ilość na telefonie": telefon tylko pokazuje kartę, a ilość
 wpisujesz na komputerze, tak jak dotąd.
@@ -115,7 +136,7 @@ Co może nie działać / ograniczenia
 ----------------------------------
 - Karta z nazwą i stanem działa tylko z klasycznym Excelem na Windowsie, gdy plik jest otwarty.
   W innym przypadku kody są wpisywane jak w wersji 1 (komunikat "WPISANO").
-- Nowy produkt z telefonu: dozwolone stawki VAT to 0, 5, 8 i 23%. Nazwa nie może zaczynać się od = + - @
+- Nowy produkt i edycja z telefonu: dozwolone stawki VAT to 0, 5, 8 i 23%. Nazwa nie może zaczynać się od = + - @
   (tak samo jak w Excelu). Ułamki w ilości tylko dla kg, g, l, m, mb.
 - Szukanie po nazwie pokazuje do 15 wyników - gdy jest ich więcej, dopisz kolejne słowo.
 - "Znajdź komputer w sieci" nie zadziała, gdy router izoluje urządzenia (np. sieć dla gości)
@@ -127,7 +148,7 @@ Co może nie działać / ograniczenia
 - Odbiornik przyjmuje polecenia tylko z poprawnym PIN-em. Ruch w sieci Wi-Fi nie jest szyfrowany -
   używaj w zaufanej sieci (domowej/firmowej).
 - Aplikacja i odbiornik nie były testowane na prawdziwym telefonie ani na Twoim Excelu. Makra Excela
-  (w tym nowy KOD 7 i uruchamianie makra DodajNowyProdukt przez odbiornik) nie były uruchamiane w prawdziwym
+  (w tym nowy KOD 7, uruchamianie makra DodajNowyProdukt przez odbiornik oraz zapis zmian w arkuszu Baza przy edycji) nie były uruchamiane w prawdziwym
   Excelu. Pierwsze uruchomienie jest testem - jeśli coś nie działa, napisz dokładnie, co widzisz.
 
 
