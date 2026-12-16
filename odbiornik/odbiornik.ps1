@@ -258,7 +258,7 @@ function Set-Quantity([double]$q) {
         $ws = Get-P $xl "ActiveSheet"
         $nazwa = [string](Get-P $ws "Name")
         if ($nazwa -ne "Skanowanie" -and $nazwa -ne "Usuwanie") {
-            return @{ Ok = $false; Busy = $false; Text = "W Excelu aktywny jest arkusz '$nazwa'. Wybierz tryb Dodawanie lub Usuwanie." }
+            return @{ Ok = $false; Busy = $false; Text = "W Excelu aktywny jest arkusz '$nazwa'. Przejdź do Skanowania lub Usuwania." }
         }
         $b3 = [string](Get-P (Get-P $ws "Range" @("B3")) "Value2")
         if ($b3.Trim() -eq "") {
@@ -464,12 +464,17 @@ function Add-Product([hashtable]$p) {
         Set-P (Get-P $np "Range" @("B7")) "Value2" ([double]($p.Vat / 100.0))
         Set-P (Get-P $np "Range" @("B8")) "Value2" ([double]$p.Price)
 
+        $bladRun = $null
+        $wyjatek = $null
         try {
             $null = Run-Macro $xl $wb "DodajNowyProdukt"
         } catch {
-            if (Test-ComBusy $_.Exception) { throw }
-            if (Test-MacroMissing $_.Exception) { return (Result-Err $MsgMakra) }
-            throw
+            if (Test-MacroMissing $_.Exception) { $bladRun = $MsgMakra } else { $wyjatek = $_.Exception }
+        }
+        if ($null -ne $bladRun -or $null -ne $wyjatek) {
+            try { $null = (Get-P $np "Range" @("B3:B8")).ClearContents() } catch { }
+            if ($null -ne $wyjatek) { throw $wyjatek }
+            return (Result-Err $bladRun)
         }
 
         $b4 = [string](Get-P (Get-P $np "Range" @("B4")) "Value2")
