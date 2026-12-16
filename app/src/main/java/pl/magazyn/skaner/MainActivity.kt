@@ -537,6 +537,13 @@ class MainActivity : AppCompatActivity() {
             binding.infoView.setTextColor(COLOR_AMBER)
             return
         }
+        // Excel odrzuca ułamki dla sztuk (i wyświetla okno na komputerze) - lepiej zatrzymać to już na telefonie
+        val fractionalUnit = currentUnit.trim().lowercase(Locale.ROOT) in FRACTIONAL_UNITS
+        if (!fractionalUnit && q != Math.floor(q)) {
+            binding.infoView.text = "Dla j.m. \"${currentUnit.ifBlank { "szt." }}\" wpisz liczbę całkowitą (ułamki tylko dla kg, g, l, m)."
+            binding.infoView.setTextColor(COLOR_AMBER)
+            return
+        }
         hideKeyboard()
         phase = Phase.BUSY
         setCardButtonsEnabled(false)
@@ -1160,6 +1167,7 @@ class MainActivity : AppCompatActivity() {
         @Volatile
         var pollingEnabled = true
 
+        private val FRACTIONAL_UNITS = setOf("kg", "g", "l", "m", "mb")
         private const val PREFS = "cfg"
         private const val DEFAULT_PORT = 5599
         private const val CONNECT_TIMEOUT_MS = 2500

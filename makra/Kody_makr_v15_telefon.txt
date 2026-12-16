@@ -1,0 +1,162 @@
+KOD 7 - moduł "Telefon" (cofanie ostatniej operacji z aplikacji na telefonie)
+
+Potrzebny tylko do przycisku "Cofnij ostatnią" w aplikacji. Reszta nowości (tryb Dodawanie/Usuwanie,
+szukanie po nazwie, nowy produkt z telefonu) działa BEZ wklejania czegokolwiek do Excela.
+
+To jest DODATEK do pliku v14 (lub nowszego). Nie zmienia żadnego z dotychczasowych makr ani Twoich danych.
+
+JAK WKLEIĆ (około 2 minut):
+ 1. Otwórz plik z magazynem w Excelu (z włączonymi makrami).
+ 2. Naciśnij Alt+F11 (otworzy się edytor makr).
+ 3. W lewym panelu kliknij projekt "VBAProject (nazwa-twojego-pliku.xlsm)".
+ 4. Menu: Insert > Module (otworzy się puste okno nowego modułu, np. "Module2").
+    Jeśli na samej górze okna jest już linia "Option Explicit", zostaw ją - kod poniżej działa z nią i bez niej.
+ 5. Zaznacz CAŁY tekst poniżej linii ===== (od "' =====" do ostatniego "End Function"), skopiuj i wklej do pustego okna modułu.
+ 6. Menu: Debug > Compile VBAProject. Jeśli nic się nie wyświetli - wszystko jest dobrze.
+    (Jeśli pojawi się błąd, zrób zrzut ekranu i mi go wyślij.)
+ 7. Zamknij edytor, zapisz plik (Ctrl+S).
+ 8. W aplikacji na telefonie: Ustawienia > ZAPISZ I TESTUJ. Gdy komunikat NIE wspomina już o KOD 7 - gotowe.
+
+JAK TO DZIAŁA: przycisk "Cofnij ostatnią" w telefonie najpierw pokazuje, co zostanie cofnięte (np. "DODANO 2 szt.:
+... Stan teraz 27, po cofnięciu 25"), a po Twoim potwierdzeniu robi to samo, co przycisk Cofnij w Excelu:
+poprawia stan w Bazie, oznacza wpis w Historii jako "COFNIĘTO ..." i zapisuje plik.
+Kolejne naciśnięcie cofa wcześniejszą operację. Bez okienek na komputerze.
+
+======================================================================
+KOD 7 - wklej do: nowy moduł (Insert > Module)
+======================================================================
+' ======================================================================
+'  KOD 7 - moduł "Telefon"  (cofanie ostatniej operacji z aplikacji na telefonie)
+'  Wklejasz jako NOWY moduł. Nie zmienia żadnych innych makr ani danych.
+'  Makra poniżej NIE pokazują okienek - odpowiedź idzie do telefonu.
+' ======================================================================
+
+' Numer wersji tego modułu (telefon sprawdza, czy moduł jest wklejony)
+Public Function TelefonWersja() As Long
+    TelefonWersja = 1
+End Function
+
+' Numer wiersza w Historii z ostatnią operacją do cofnięcia (0 = brak)
+Private Function OstatniaOperacjaTel() As Long
+    Dim h As Worksheet, i As Long, ost As Long, op As String
+    OstatniaOperacjaTel = 0
+    Set h = ThisWorkbook.Sheets("Historia")
+    ost = h.Cells(h.Rows.Count, 1).End(xlUp).Row
+    For i = ost To 2 Step -1
+        op = CStr(h.Cells(i, 2).Value)
+        If op = "DODANO" Or op = "USUNIĘTO" Or op = "NOWY PRODUKT" Then
+            OstatniaOperacjaTel = i
+            Exit Function
+        End If
+    Next i
+End Function
+
+' Wiersz produktu w Bazie: najpierw po kodzie, potem po nazwie (towary bez kodu)
+Private Function WierszProduktuTel(ByVal kod As String, ByVal nazwa As String) As Long
+    Dim baza As Worksheet, r As Long, ost As Long
+    WierszProduktuTel = 0
+    If Trim(kod) <> "" Then WierszProduktuTel = ZnajdzWiersz(kod)
+    If WierszProduktuTel > 0 Then Exit Function
+    If Trim(nazwa) = "" Then Exit Function
+    Set baza = ThisWorkbook.Sheets("Baza")
+    ost = baza.Cells(baza.Rows.Count, 2).End(xlUp).Row
+    For r = 2 To ost
+        If CStr(baza.Cells(r, 2).Value) = nazwa Then
+            WierszProduktuTel = r
+            Exit Function
+        End If
+    Next r
+End Function
+
+' Opis tego, co cofnie przycisk "Cofnij" na telefonie.
+' Zwraca: "OK|opis"  /  "NONE|" (nie ma czego cofać)  /  "ERR|powód"
+Public Function TelefonCofnijInfo() As String
+    Dim h As Worksheet, baza As Worksheet
+    Dim r As Long, nr As Long
+    Dim op As String, kod As String, nazwa As String, jedn As String, tekst As String
+    Dim ilosc As Double, przed As Double, po As Double, stan As Double, nowy As Double
+    On Error GoTo Blad
+    Set h = ThisWorkbook.Sheets("Historia")
+    Set baza = ThisWorkbook.Sheets("Baza")
+    r = OstatniaOperacjaTel()
+    If r = 0 Then
+        TelefonCofnijInfo = "NONE|"
+        Exit Function
+    End If
+    op = CStr(h.Cells(r, 2).Value)
+    kod = CStr(h.Cells(r, 3).Value)
+    nazwa = CStr(h.Cells(r, 4).Value)
+    ilosc = Liczba(h.Cells(r, 5).Value)
+    jedn = CStr(h.Cells(r, 6).Value)
+    przed = Liczba(h.Cells(r, 7).Value)
+    po = Liczba(h.Cells(r, 8).Value)
+    nr = WierszProduktuTel(kod, nazwa)
+    If nr = 0 Then
+        TelefonCofnijInfo = "ERR|Produktu z ostatniej operacji (" & op & ": " & nazwa & ") nie ma już w Bazie. Cofnij ją na komputerze (przycisk Cofnij)."
+        Exit Function
+    End If
+    If op = "NOWY PRODUKT" Then
+        TelefonCofnijInfo = "OK|Cofnąć dodanie nowego produktu: " & nazwa & "? Produkt zostanie usunięty z Bazy."
+        Exit Function
+    End If
+    stan = Liczba(baza.Cells(nr, 4).Value)
+    nowy = Round(stan - (po - przed), 3)
+    If nowy < 0 Then nowy = 0
+    tekst = op & " " & ilosc & " " & jedn & ": " & nazwa & ". Stan teraz " & stan & " " & jedn & ", po cofnięciu " & nowy & " " & jedn & "."
+    If stan <> po Then tekst = tekst & " Uwaga: stan zmienił się od tej operacji."
+    TelefonCofnijInfo = "OK|" & tekst
+    Exit Function
+Blad:
+    TelefonCofnijInfo = "ERR|Błąd: " & Err.Description
+End Function
+
+' Cofa ostatnią operację (jak przycisk Cofnij w Excelu, ale bez pytań).
+' Zwraca: "OK|co cofnięto"  /  "ERR|powód"
+Public Function TelefonCofnij() As String
+    Dim h As Worksheet, baza As Worksheet
+    Dim r As Long, nr As Long
+    Dim op As String, kod As String, nazwa As String, jedn As String, info As String
+    Dim ilosc As Double, przed As Double, po As Double, stan As Double, nowy As Double
+    On Error GoTo Blad
+    UstawOchrone
+    Set h = ThisWorkbook.Sheets("Historia")
+    Set baza = ThisWorkbook.Sheets("Baza")
+    r = OstatniaOperacjaTel()
+    If r = 0 Then
+        TelefonCofnij = "ERR|Brak operacji do cofnięcia."
+        Exit Function
+    End If
+    op = CStr(h.Cells(r, 2).Value)
+    kod = CStr(h.Cells(r, 3).Value)
+    nazwa = CStr(h.Cells(r, 4).Value)
+    ilosc = Liczba(h.Cells(r, 5).Value)
+    jedn = CStr(h.Cells(r, 6).Value)
+    przed = Liczba(h.Cells(r, 7).Value)
+    po = Liczba(h.Cells(r, 8).Value)
+    nr = WierszProduktuTel(kod, nazwa)
+    If nr = 0 Then
+        TelefonCofnij = "ERR|Produktu z ostatniej operacji (" & op & ": " & nazwa & ") nie ma już w Bazie. Cofnij ją na komputerze (przycisk Cofnij)."
+        Exit Function
+    End If
+
+    Application.EnableEvents = False
+    If op = "NOWY PRODUKT" Then
+        baza.Range(baza.Cells(nr, 2), baza.Cells(nr, 7)).ClearContents
+    Else
+        stan = Liczba(baza.Cells(nr, 4).Value)
+        nowy = Round(stan - (po - przed), 3)
+        If nowy < 0 Then nowy = 0
+        baza.Cells(nr, 4).Value = nowy
+    End If
+    h.Cells(r, 2).Value = "COFNIĘTO " & op
+    info = "Cofnięto: " & op & " " & ilosc & " " & jedn & " - " & nazwa
+    ThisWorkbook.Sheets("Skanowanie").Range("B18").Value = info
+    ThisWorkbook.Sheets("Usuwanie").Range("B18").Value = info
+    Application.EnableEvents = True
+    AutoZapis
+    TelefonCofnij = "OK|" & info
+    Exit Function
+Blad:
+    Application.EnableEvents = True
+    TelefonCofnij = "ERR|Błąd przy cofaniu: " & Err.Description
+End Function

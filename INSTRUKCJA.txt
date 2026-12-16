@@ -1,97 +1,140 @@
-﻿SKANER DO EXCELA v2 - INSTRUKCJA
-================================
+﻿SKANER DO EXCELA v3.0 - INSTRUKCJA
 
-Jak to dziala
--------------
-Telefon skanuje kod aparatem i wysyla go przez Wi-Fi do programu "odbiornik" na komputerze.
+CO NOWEGO W WERSJI 3.0
+======================
+Zainstaluj OBIE nowe części: aplikację (Skaner_do_Excela_v3.apk) i odbiornik (Odbiornik_PC_v3.zip).
+Nowa aplikacja ze starym odbiornikiem (i odwrotnie) działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
+
+ 1. PRZEŁĄCZNIK DODAWANIE / USUWANIE na górze ekranu telefonu. Jedno dotknięcie przełącza arkusz w Excelu
+    (Skanowanie <-> Usuwanie) i ustawia kursor w B3. Podświetlony przycisk pokazuje, który tryb jest aktywny
+    (telefon sprawdza to co kilka sekund, więc zmiana arkusza na komputerze też jest widoczna).
+ 2. SZUKAJ PO NAZWIE (dół ekranu). Dla towarów bez kodu kreskowego, np. wędlin na wagę: wpisujesz fragment
+    nazwy (polskie znaki niepotrzebne, np. "parowki sokolow"), dotykasz produktu z listy i podajesz ilość
+    - tak samo jak po zeskanowaniu kodu.
+ 3. NOWY PRODUKT Z TELEFONU. Gdy zeskanowany kod nie istnieje w bazie, karta pyta "Dodać go jako nowy?".
+    Formularz: kod (wypełniony zeskanowanym), nazwa, ilość na stanie, cena brutto, jednostka, stawka VAT.
+    Produkt trafia do Bazy tym samym makrem co przycisk DODAJ w arkuszu "Nowy produkt" (wpis do Historii,
+    autozapis, dźwięk). Bez kodu: zostaw pole kodu puste. UWAGA: na komputerze NIE pojawia się już
+    pytanie o dodanie produktu - całą obsługę masz na telefonie.
+ 4. COFNIJ OSTATNIĄ (dół ekranu). Pokazuje, co zostanie cofnięte, i po potwierdzeniu cofa (jak przycisk
+    Cofnij w Excelu). Wymaga jednorazowo wklejenia jednego dodatkowego modułu do Excela - KOD 7,
+    plik Kody_makr_v15_telefon.txt (instrukcja jest na jego początku, ok. 2 minuty).
+ 5. ZNAJDŹ KOMPUTER W SIECI. Ustawienia > "Znajdź komputer w sieci": telefon sam znajdzie komputer
+    z uruchomionym odbiornikiem i wpisze adres IP (przy kilku komputerach pokaże listę z ich nazwami).
+    Adres IP nie musi już być wpisywany ręcznie, nawet po zmianie przez router.
+ 6. WYGODNIEJSZE OKNO ODBIORNIKA. Kliknięcie w okno odbiornika nie zatrzymuje już odbierania kodów.
+    Okno można zminimalizować. Jest też start od razu zminimalizowany oraz uruchamianie razem z Windows
+    (opis niżej, w części B).
+
+Uwaga: Excel musi mieć plik w wersji v14 lub nowszej (arkusze Skanowanie, Usuwanie, Nowy produkt, Baza, Historia).
+
+
+JAK TO DZIAŁA
+=============
+Telefon skanuje kod aparatem i wysyła go przez Wi-Fi do programu "odbiornik" na komputerze.
 Odbiornik:
   1. wpisuje kod z Enterem w aktywne okno Excela (jak klawiatura),
-  2. odsyla do telefonu nazwe i stan produktu z arkusza "Baza" (karta na ekranie telefonu),
-  3. gdy w aplikacji wlaczone jest "Wpisuj ilosc na telefonie" - przyjmuje ilosc z telefonu
-     i wstawia ja w pole Ilosc (C3), czyli uruchamia to samo makro, co wpisanie jej recznie.
+  2. odsyła do telefonu nazwę i stan produktu z arkusza "Baza" (karta na ekranie telefonu),
+  3. gdy w aplikacji włączone jest "Wpisuj ilość na telefonie" - przyjmuje ilość z telefonu
+     i wstawia ją w pole Ilość (C3), czyli uruchamia to samo makro, co wpisanie jej ręcznie,
+  4. wykonuje pozostałe polecenia z telefonu (zmiana trybu, szukanie, nowy produkt, cofnięcie).
 
 Wymagania: Excel na komputerze z Windowsem (nie Excel online), plik z makrami (v14 lub nowszy)
-otwarty z wlaczonymi makrami, telefon i komputer w tej samej sieci Wi-Fi.
+otwarty z włączonymi makrami, telefon i komputer w tej samej sieci Wi-Fi.
 
 
-CZESC A - instalacja aplikacji na telefonie
+CZĘŚĆ A - instalacja aplikacji na telefonie
 -------------------------------------------
-1. Pobierz plik Skaner_do_Excela_v2.apk i przenies go na telefon (kabel, e-mail, Dysk Google).
-2. Otworz go na telefonie i zezwol na instalacje z tego zrodla. Jesli Google Play Protect
-   ostrzega, wybierz "Zainstaluj mimo to" (aplikacje zbudowano z Twojego repozytorium GitHub,
-   nie pochodzi ze sklepu).
-3. Przy pierwszym uruchomieniu zezwol na dostep do aparatu.
+1. Pobierz plik Skaner_do_Excela_v3.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
+2. Otwórz go na telefonie i zezwól na instalację z tego źródła. Zainstaluj NA WIERZCH starej wersji
+   (bez odinstalowywania - ustawienia zostaną zachowane). Jeśli Google Play Protect ostrzega, wybierz
+   "Zainstaluj mimo to" (aplikację zbudowano z Twojego repozytorium GitHub, nie pochodzi ze sklepu).
+3. Przy pierwszym uruchomieniu zezwól na dostęp do aparatu.
 
 
-CZESC B - odbiornik na komputerze
+CZĘŚĆ B - odbiornik na komputerze
 ---------------------------------
-1. Rozpakuj Odbiornik_PC_v2.zip w stale miejsce (np. Dokumenty\Skaner).
-2. Opcjonalnie: otworz odbiornik.ps1 w Notatniku i zmien PIN w linii  $Haslo = "1234"
+1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.zip w stałe miejsce
+   (np. Dokumenty\Skaner). Używaj nowych plików, stare usuń.
+2. Opcjonalnie: otwórz odbiornik.ps1 w Notatniku i zmień PIN w linii  $Haslo = "1234"
    (same cyfry; ten sam PIN wpiszesz w aplikacji).
-3. Otworz plik z magazynem w Excelu i wlacz makra.
-4. Kliknij dwukrotnie Uruchom_odbiornik.bat. Windows zapyta o zapore - kliknij "Zezwol"
-   (zostaw zaznaczona siec prywatna). Gdy SmartScreen ostrzega: "Wiecej informacji" ->
-   "Uruchom mimo to".
-5. W czarnym oknie zobaczysz adres IP komputera (np. 192.168.1.20).
+3. Otwórz plik z magazynem w Excelu i włącz makra.
+4. Uruchom odbiornik jednym z plików:
+     Uruchom_odbiornik.bat                  - zwykłe okno,
+     Uruchom_odbiornik_zminimalizowany.bat  - od razu zminimalizowany na pasku zadań (zalecane).
+   Windows zapyta o zaporę - kliknij "Zezwól" (zostaw zaznaczoną sieć prywatną). Gdy SmartScreen
+   ostrzega: "Więcej informacji" -> "Uruchom mimo to".
+5. W oknie zobaczysz nazwę komputera i jego adres IP (np. 192.168.1.20).
+6. Chcesz, żeby odbiornik włączał się sam po zalogowaniu do Windows? Kliknij dwukrotnie
+   Autostart_wlacz.bat (wyłączysz go przez Autostart_wylacz.bat). Odbiornik startuje wtedy zminimalizowany.
+   Nie przenoś potem folderu z odbiornikiem - skrót w Autostarcie wskazuje na jego obecne miejsce
+   (po przeniesieniu uruchom Autostart_wlacz.bat ponownie).
 
-Gdy zapora zablokuje polaczenie: otworz "Wiersz polecenia" jako administrator i wklej:
+Gdy zapora zablokuje połączenie: otwórz "Wiersz polecenia" jako administrator i wklej obie linie:
   netsh advfirewall firewall add rule name="Skaner Excel" dir=in action=allow protocol=TCP localport=5599
+  netsh advfirewall firewall add rule name="Skaner Excel wykrywanie" dir=in action=allow protocol=UDP localport=5598
+(druga linia dotyczy funkcji "Znajdź komputer w sieci"; bez niej wpiszesz adres IP ręcznie).
 
 
-CZESC C - pierwsze uruchomienie
+CZĘŚĆ C - pierwsze uruchomienie
 -------------------------------
-1. W aplikacji (przy pierwszym starcie otwieraja sie Ustawienia) wpisz: adres IP z odbiornika,
-   port 5599, PIN. Kliknij "ZAPISZ I TESTUJ".
-   - Zielony komunikat "Odbiornik widzi Excela z baza" = wszystko dziala, karta produktu bedzie sie pokazywac.
-   - Zolty komunikat "nie widzi otwartego Excela" = kody beda wpisywane, ale bez karty produktu.
-     Otworz plik w Excelu i kliknij ZAPISZ I TESTUJ jeszcze raz.
+1. W aplikacji (przy pierwszym starcie otwierają się Ustawienia) dotknij "Znajdź komputer w sieci"
+   (albo wpisz adres IP ręcznie), sprawdź port 5599 i PIN. Dotknij "ZAPISZ I TESTUJ".
+   - Zielony komunikat "Odbiornik widzi Excela z bazą" = wszystko działa.
+   - Żółty komunikat o KOD 7 = działa wszystko oprócz cofania z telefonu (wklej KOD 7, patrz wyżej).
+   - Żółty komunikat "nie widzi otwartego Excela" = kody będą wpisywane, ale bez karty produktu.
+     Otwórz plik w Excelu i dotknij ZAPISZ I TESTUJ jeszcze raz.
+   - Żółty komunikat "stara wersja odbiornika" = na komputerze działa jeszcze stary odbiornik.
 2. Zamknij Ustawienia.
 
 
-CZESC D - codzienne uzywanie
+CZĘŚĆ D - codzienne używanie
 ----------------------------
-1. W Excelu przejdz do arkusza Skanowanie (dodawanie) albo Usuwanie (odejmowanie) i kliknij pole B3.
-   Excel musi byc aktywnym oknem (nie klikaj w czarne okno odbiornika).
-2. Skieruj aparat telefonu na kod. Na telefonie pojawi sie karta: nazwa produktu, stan, cena, VAT.
-3. Wpisz ilosc na telefonie (przyciski - i + albo klawiatura; kg mozna z przecinkiem) i kliknij
-   DODAJ (lub USUN w arkuszu Usuwanie). Telefon pokaze wynik, np.
-   "Dodano 2 szt. do: ... (bylo 23, jest 25)", a w Excelu zapisze sie to jak zwykle
-   (Historia, autozapis, dzwieki).
-4. Anuluj na karcie czysci zeskanowany kod w Excelu.
+1. W Excelu kliknij pole B3 w arkuszu Skanowanie albo Usuwanie (albo dotknij przełącznika trybu na telefonie).
+   Excel musi być aktywnym oknem (nie klikaj w inne programy).
+2. Skieruj aparat telefonu na kod. Na telefonie pojawi się karta: nazwa produktu, stan, cena, VAT.
+3. Wpisz ilość na telefonie (przyciski - i + albo klawiatura; kg można z przecinkiem) i dotknij
+   DODAJ (lub USUŃ w trybie Usuwanie). Telefon pokaże wynik, np. "Dodano 2 szt. do: ... (było 23, jest 25)",
+   a w Excelu zapisze się to jak zwykle (Historia, autozapis, dźwięki).
+4. Anuluj na karcie czyści zeskanowany kod w Excelu.
+5. Towar bez kodu: "Szukaj po nazwie", wpisz fragment nazwy, wybierz produkt z listy, podaj ilość.
+6. Pomyłka? "Cofnij ostatnią" -> sprawdź opis -> COFNIJ.
+7. Nowy kod: karta "NIE MA W BAZIE" -> DODAJ NOWY PRODUKT -> uzupełnij nazwę i cenę -> DODAJ DO BAZY.
 
-Jesli w ustawieniach wylaczysz "Wpisuj ilosc na telefonie": telefon tylko pokazuje karte, a ilosc
-wpisujesz na komputerze, tak jak dotad.
+Jeśli w ustawieniach wyłączysz "Wpisuj ilość na telefonie": telefon tylko pokazuje kartę, a ilość
+wpisujesz na komputerze, tak jak dotąd.
 
 Komunikaty na telefonie:
-- NIE MA W BAZIE: kodu nie ma w arkuszu Baza. Na komputerze pojawi sie pytanie o dodanie produktu
-  (OK = dodaj, Anuluj = rezygnacja).
-- CZEKAJ - kursor czeka w polu Ilosc: poprzedni produkt czeka na ilosc na komputerze.
-- CZEKAJ - inne okno niz Excel: kliknij w Excela. Odbiornik nie wpisuje kodow do innych programow.
-- CZEKAJ - Excel zajety: zamknij okno dialogowe / zakoncz edycje komorki w Excelu.
+- NIE MA W BAZIE: kodu nie ma w arkuszu Baza. Dotknij "DODAJ NOWY PRODUKT" albo "Anuluj".
+- CZEKAJ - kursor czeka w polu Ilość: poprzedni produkt czeka na ilość na komputerze.
+- CZEKAJ - inne okno niż Excel: kliknij w Excela. Odbiornik nie wpisuje kodów do innych programów.
+- CZEKAJ - Excel zajęty: zamknij okno dialogowe / zakończ edycję komórki w Excelu.
 
 
-Co moze nie dzialac / ograniczenia
+Co może nie działać / ograniczenia
 ----------------------------------
-- Karta z nazwa i stanem dziala tylko z klasycznym Excelem na Windowsie, gdy plik jest otwarty.
-  W innym przypadku kody sa wpisywane jak w wersji 1 (komunikat "WPISANO").
-- Kod, ktorego nie ma w bazie, wywoluje na komputerze okno z pytaniem o dodanie produktu.
-  Nowe produkty dodajesz na komputerze (arkusz Nowy produkt).
-- Wyszukiwanie po nazwie dziala nadal tylko na komputerze (pole B3), nie z telefonu.
-- Jesli odpowiedz z komputera nie przyjdzie przez 20 sekund (np. Excel pokazal okno z pytaniem
-  "wyzerowac stan?"), telefon pokaze blad. Odpowiedz w oknie na komputerze i sprawdz Historie.
-- Ramka na ekranie aparatu jest tylko wskazowka - kod jest czytany z calego obrazu.
-- Adres IP komputera moze sie zmienic po restarcie routera. Odbiornik za kazdym razem pokazuje aktualny.
-- Odbiornik trzeba uruchomic po kazdym wlaczeniu komputera.
-- Odbiornik przyjmuje tylko kody z cyfr, liter, spacji i znakow . - _ / oraz tylko z poprawnym PIN-em.
-  Uzywaj go w zaufanej sieci Wi-Fi (domowej/firmowej).
-- Aplikacja i odbiornik nie byly testowane na prawdziwym telefonie i Windowsie. Pierwsze
-  uruchomienie jest testem - jesli cos nie dziala, napisz dokladnie co widzisz.
+- Karta z nazwą i stanem działa tylko z klasycznym Excelem na Windowsie, gdy plik jest otwarty.
+  W innym przypadku kody są wpisywane jak w wersji 1 (komunikat "WPISANO").
+- Nowy produkt z telefonu: dozwolone stawki VAT to 0, 5, 8 i 23%. Nazwa nie może zaczynać się od = + - @
+  (tak samo jak w Excelu). Ułamki w ilości tylko dla kg, g, l, m, mb.
+- Szukanie po nazwie pokazuje do 15 wyników - gdy jest ich więcej, dopisz kolejne słowo.
+- "Znajdź komputer w sieci" nie zadziała, gdy router izoluje urządzenia (np. sieć dla gości)
+  albo zapora blokuje UDP 5598 - wtedy wpisz adres IP ręcznie (jest w oknie odbiornika).
+- Jeśli odpowiedź z komputera nie przyjdzie przez 20 sekund (np. Excel pokazał okno z pytaniem
+  "wyzerować stan?"), telefon pokaże błąd. Odpowiedz w oknie na komputerze i sprawdź Historię.
+- Ramka na ekranie aparatu jest tylko wskazówką - kod jest czytany z całego obrazu.
+- Odbiornik trzeba uruchomić po każdym włączeniu komputera (chyba że włączysz Autostart).
+- Odbiornik przyjmuje polecenia tylko z poprawnym PIN-em. Ruch w sieci Wi-Fi nie jest szyfrowany -
+  używaj w zaufanej sieci (domowej/firmowej).
+- Aplikacja i odbiornik nie były testowane na prawdziwym telefonie ani na Twoim Excelu. Makra Excela
+  (w tym nowy KOD 7 i uruchamianie makra DodajNowyProdukt przez odbiornik) nie były uruchamiane w prawdziwym
+  Excelu. Pierwsze uruchomienie jest testem - jeśli coś nie działa, napisz dokładnie, co widzisz.
 
 
 Aktualizacje aplikacji
 ----------------------
-Kod aplikacji jest w Twoim repozytorium GitHub (damwyg96-ui/skaner). Kazda zmiana kodu na galezi main
-uruchamia budowanie nowego APK (zakladka Actions -> artefakt skaner-apk). Aplikacja jest podpisana
-stalym kluczem, wiec nowa wersja instaluje sie na wierzch poprzedniej bez odinstalowywania.
-Repozytorium jest publiczne i nie zawiera zadnych Twoich danych (ani PIN-u, ani adresu komputera);
-mozesz je zmienic na prywatne w Settings -> General -> Danger zone.
+Kod aplikacji jest w Twoim repozytorium GitHub (damwyg96-ui/skaner). Każda zmiana kodu na gałęzi main
+uruchamia budowanie nowego APK. Aplikacja jest podpisana stałym kluczem, więc nowa wersja instaluje się
+na wierzch poprzedniej bez odinstalowywania.
+Repozytorium jest publiczne i nie zawiera żadnych Twoich danych (ani PIN-u, ani adresu komputera);
+możesz je zmienić na prywatne w Settings -> General -> Danger zone.

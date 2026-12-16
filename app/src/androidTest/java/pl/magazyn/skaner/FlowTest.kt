@@ -135,6 +135,7 @@ class FlowTest {
                 "1234|SCAN|$code" -> foundReply
                 "1234|SCAN|5900000000099" -> "OK\tNOTFOUND\tADD"
                 "1234|SCAN|5900000000031" -> "BUSY\tWAITING"
+                "1234|SCAN|5900000000048" -> "OK\tFOUND\tADD\tBANANY\t1.5\tkg\t5.99\t5%"
                 "1234|QTY|2" -> doneReply
                 "1234|CANCEL|" -> "OK\tCANCELED"
                 else -> "ERR\tBłąd testu: $line"
@@ -621,6 +622,31 @@ class FlowTest {
         waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
         click(sc, R.id.saveBtn)
         waitFor("informacja o KOD 7") { text(sc, R.id.settingsStatus).contains("KOD 7") }
+        sc.close()
+    }
+
+    @Test
+    fun w_ulamki_tylko_dla_kg_i_innych_miar_ulamkowych() {
+        val mock = startPc(mapOf("1234|QTY|1.5" to "OK\tDONE\tDodano 1.5 kg do: BANANY (było 1.5, jest 3)"))
+        setPrefs()
+        val sc = launch()
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta produktu (szt.)") { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        setText(sc, R.id.qtyInput, "1,5")
+        click(sc, R.id.confirmBtn)
+        assertTrue(text(sc, R.id.infoView).contains("liczbę całkowitą"))
+        Thread.sleep(300)
+        assertFalse(mock.received.any { it.contains("|QTY|") })
+        click(sc, R.id.cancelBtn)
+        waitFor("ukrycie karty") { !visible(sc, R.id.cardGroup) }
+
+        Thread.sleep(1600)
+        sc.onActivity { it.onCode("5900000000048") }
+        waitFor("karta produktu (kg)") { text(sc, R.id.nameView) == "BANANY" }
+        setText(sc, R.id.qtyInput, "1,5")
+        click(sc, R.id.confirmBtn)
+        waitFor("potwierdzenie zapisu") { text(sc, R.id.modeChip) == "DODANO" }
+        assertTrue(mock.received.contains("1234|QTY|1.5"))
         sc.close()
     }
 }
