@@ -1,10 +1,10 @@
 ﻿# ============================================================
-#  ODBIORNIK SKANERA DO EXCELA  (wersja 3)
+#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.1)
 #  - wpisuje kody z telefonu (z Enterem) w aktywne okno Excela,
 #  - odsyla do telefonu nazwe i stan produktu z arkusza "Baza",
 #  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc,
 #  - przelacza tryb Dodawanie/Usuwanie, szuka produktow po nazwie,
-#    dodaje nowe produkty do Bazy i cofa ostatnia operacje (z telefonu),
+#    dodaje nowe produkty do Bazy, edytuje istniejace i cofa ostatnia operacje (z telefonu),
 #  - odpowiada na zapytanie telefonu "gdzie jest komputer?" (wykrywanie w sieci).
 # ============================================================
 
@@ -17,7 +17,7 @@ $PortWykrywania  = 5598     # UDP: telefon szuka tu komputera w sieci
 $MaxWyniki       = 15       # ile wynikow szukania pokazac na telefonie
 # --------------------------------------------------
 
-$WersjaProtokolu = 3
+$WersjaProtokolu = 4
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 try { $Host.UI.RawUI.WindowTitle = "Odbiornik skanera do Excela" } catch { }
@@ -179,7 +179,7 @@ function Read-Baza($wb) {
 #         WAITING (kursor czeka w polu Ilosc), BUSY (Excel zajety), FOCUS (aktywne inne okno)
 # Sheet:  ADD / REMOVE (aktywny arkusz Skanowanie / Usuwanie), OTHER (inny arkusz), "" (nieznany)
 function Get-Context([string]$kod) {
-    $c = @{ Status = "NOCOM"; Mode = "OTHER"; Sheet = ""; Code = ""; Name = ""; Stock = ""; Unit = ""; Price = ""; Vat = "" }
+    $c = @{ Status = "NOCOM"; Mode = "OTHER"; Sheet = ""; Row = 0; Code = ""; Name = ""; Stock = ""; Unit = ""; Price = ""; Vat = "" }
     $xl = Get-Excel
     if ($null -eq $xl) { return $c }
     try {
@@ -236,6 +236,7 @@ function Get-Context([string]$kod) {
         }
 
         $i = Get-RowInfo $v $znaleziony
+        $c.Row   = $znaleziony
         $c.Code  = $i.Code
         $c.Name  = $i.Name
         $c.Stock = $i.Stock
@@ -492,6 +493,87 @@ function Add-Product([hashtable]$p) {
     } $p)
 }
 
+# Dane jednego produktu (do formularza edycji na telefonie).
+function Get-Product([int]$row) {
+    return (Invoke-Xl {
+        param($xl, $wb, $row)
+        if ($row -lt 2 -or $row -gt $MaxWierszBazy) { return (Result-Err "Nieprawidłowy numer produktu.") }
+        $v = Read-Baza $wb
+        if ($null -eq $v[$row, 2] -or ([string]$v[$row, 2]).Trim() -eq "") { return (Result-Err "Tego produktu nie ma już w Bazie. Wyszukaj ponownie.") }
+        return @{ Ok = $true; Busy = $false; Text = ""; Info = (Get-RowInfo $v $row) }
+    } $row)
+}
+
+# Stawka VAT zapisana w komorce (liczba 0.05 albo tekst "5%") jako liczba procent; $null gdy nie da sie odczytac.
+function Get-VatPercent($x) {
+    if ($x -is [double]) { return [math]::Round($x * 100, 2) }
+    $t = ([string]$x).Trim().Replace("%", "").Replace(",", ".")
+    $d = 0.0
+    if ([double]::TryParse($t, [System.Globalization.NumberStyles]::Float, $Inv, [ref]$d)) { return $d }
+    return $null
+}
+
+function Get-Number($x) {
+    if ($x -is [double]) { return $x }
+    $d = 0.0
+    if ($null -ne $x -and [double]::TryParse(([string]$x).Trim().Replace(",", "."), [System.Globalization.NumberStyles]::Float, $Inv, [ref]$d)) { return $d }
+    return 0.0
+}
+
+# Edycja produktu w Bazie: zapisuje tylko pola, ktore sie zmienily (zostaje format kodu, VAT itd.).
+# Tak samo jak reczna zmiana w arkuszu Baza - bez wpisu w Historii.
+function Edit-Product([int]$row, [string]$orig, [hashtable]$p) {
+    return (Invoke-Xl {
+        param($xl, $wb, $a)
+        $row = $a.Row; $orig = $a.Orig; $p = $a.P
+        if ($row -lt 2 -or $row -gt $MaxWierszBazy) { return (Result-Err "Nieprawidłowy numer produktu.") }
+        $v = Read-Baza $wb
+        if ($null -eq $v[$row, 2] -or ([string]$v[$row, 2]).Trim() -eq "") { return (Result-Err "Tego produktu nie ma już w Bazie. Wyszukaj ponownie.") }
+        $stara = Get-RowInfo $v $row
+        if ($stara.Name -cne $orig) { return (Result-Err "Produkt w bazie zmienił się w międzyczasie. Wyszukaj go ponownie.") }
+
+        if ($p.Code -ne "") {
+            for ($r = 2; $r -le $MaxWierszBazy; $r++) {
+                if ($r -eq $row) { continue }
+                $k = $v[$r, 3]
+                if ($null -eq $k) { continue }
+                if ($k -is [double]) { $ks = $k.ToString("0", $Inv) } else { $ks = ([string]$k).Trim() }
+                if ($ks -ceq $p.Code) {
+                    $kto = Clean-Text $v[$r, 2]
+                    if ($kto -eq "") { $kto = "(bez nazwy)" }
+                    return (Result-Err ("Inny produkt ma już ten kod: " + $kto + "."))
+                }
+            }
+        }
+
+        $zm = New-Object System.Collections.ArrayList
+        if ($stara.Name -cne $p.Name) { [void]$zm.Add("nazwa") }
+        if ($stara.Code -cne $p.Code) { [void]$zm.Add("kod") }
+        if ([math]::Abs((Get-Number $v[$row, 4]) - $p.Qty) -gt 0.0000001) { [void]$zm.Add("ilość") }
+        if ($stara.Unit.ToLowerInvariant() -cne $p.Unit) { [void]$zm.Add("j.m.") }
+        $vs = Get-VatPercent $v[$row, 6]
+        if ($null -eq $vs -or [math]::Abs($vs - $p.Vat) -gt 0.0001) { [void]$zm.Add("VAT") }
+        if ([math]::Abs((Get-Number $v[$row, 7]) - $p.Price) -gt 0.0000001) { [void]$zm.Add("cena") }
+        if ($zm.Count -eq 0) { return @{ Ok = $true; Busy = $false; Text = "Bez zmian." } }
+
+        $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
+        $komorka = { param($kol) Get-P $baza "Range" @($kol + $row) }
+        foreach ($f in $zm) {
+            switch ($f) {
+                "nazwa" { Set-P (& $komorka "B") "Value2" $p.Name }
+                "kod"   { if ($p.Code -eq "") { $null = (& $komorka "C").ClearContents() } else { Set-P (& $komorka "C") "Value2" $p.Code } }
+                "ilość" { Set-P (& $komorka "D") "Value2" ([double]$p.Qty) }
+                "j.m."  { Set-P (& $komorka "E") "Value2" $p.Unit }
+                "VAT"   { Set-P (& $komorka "F") "Value2" ([double]($p.Vat / 100.0)) }
+                "cena"  { Set-P (& $komorka "G") "Value2" ([double]$p.Price) }
+            }
+        }
+        # zapis pliku makrem autozapisu (jak po kazdej innej operacji); gdy go nie ma - pomijamy
+        try { $null = Run-Macro $xl $wb "AutoZapis" } catch { if (Test-ComBusy $_.Exception) { } }
+        return @{ Ok = $true; Busy = $false; Text = ("Zapisano zmiany w: " + $p.Name + " (" + ($zm -join ", ") + ")") }
+    } @{ Row = $row; Orig = $orig; P = $p })
+}
+
 # Odpowiedz makra z modulu "Telefon": "OK|tekst", "NONE|" albo "ERR|tekst".
 function Split-MacroReply([string]$s) {
     $i = $s.IndexOf("|")
@@ -548,7 +630,7 @@ function Handle-Discovery([string]$msg) {
 }
 
 function Found-Reply([string]$mode, $i) {
-    return ("OK`tFOUND`t" + $mode + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat)
+    return ("OK`tFOUND`t" + $mode + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat + "`t" + $i.Row + "`t" + $i.Code)
 }
 
 # Obsluga jednej wiadomosci z telefonu. Zwraca @{ Reply = tekst odpowiedzi; Tekst = co wpisac klawiatura albo $null }.
@@ -618,7 +700,7 @@ function Handle-Line([string]$line) {
             "WAITING"  { $out.Reply = "BUSY`tWAITING"; Write-Host ((Stamp) + "  kursor czeka w polu Ilosc - nie wpisano: " + $payload) -ForegroundColor Yellow }
             "FOCUS"    { $out.Reply = "BUSY`tFOCUS";   Write-Host ((Stamp) + "  aktywne inne okno niz Excel - nie wpisano: " + $payload) -ForegroundColor Yellow }
             "FOUND"    {
-                $out.Reply = "OK`tFOUND`t" + $ctx.Mode + "`t" + $ctx.Name + "`t" + $ctx.Stock + "`t" + $ctx.Unit + "`t" + $ctx.Price + "`t" + $ctx.Vat
+                $out.Reply = "OK`tFOUND`t" + $ctx.Mode + "`t" + $ctx.Name + "`t" + $ctx.Stock + "`t" + $ctx.Unit + "`t" + $ctx.Price + "`t" + $ctx.Vat + "`t" + $ctx.Row + "`t" + $ctx.Code
                 $tekst = $ctx.Code
                 Write-Host ((Stamp) + "  znaleziono: " + $ctx.Name + "  (stan " + $ctx.Stock + " " + $ctx.Unit + ")")
             }
@@ -752,6 +834,61 @@ function Handle-Line([string]$line) {
         return $out
     }
 
+    if ($cmd -ceq "GETPROD") {
+        $row = 0
+        if (-not [int]::TryParse($payload, [ref]$row)) { $out.Reply = "ERR`tNieprawidłowy numer produktu."; return $out }
+        $res = Get-Product $row
+        if ($res.Ok) {
+            $i = $res.Info
+            $out.Reply = "OK`tPRODUCT`t" + $i.Row + "`t" + $i.Code + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "EDITPROD") {
+        # wiersz <tab> dotychczasowa nazwa <tab> kod <tab> nazwa <tab> ilosc <tab> j.m <tab> VAT% <tab> cena
+        $f = $raw.Split([char[]]@("`t"))
+        if ($f.Count -ne 8) { $out.Reply = "ERR`tNieprawidłowe dane produktu."; return $out }
+        $row = 0
+        if (-not [int]::TryParse($f[0].Trim(), [ref]$row)) { $out.Reply = "ERR`tNieprawidłowy numer produktu."; return $out }
+        $qty = 0.0; $vat = 0.0; $price = 0.0
+        $ok1 = [double]::TryParse($f[4].Trim(), [System.Globalization.NumberStyles]::Float, $Inv, [ref]$qty)
+        $ok2 = [double]::TryParse($f[6].Trim(), [System.Globalization.NumberStyles]::Float, $Inv, [ref]$vat)
+        $ok3 = [double]::TryParse($f[7].Trim(), [System.Globalization.NumberStyles]::Float, $Inv, [ref]$price)
+        if (-not ($ok1 -and $ok2 -and $ok3)) { $out.Reply = "ERR`tIlość, VAT i cena muszą być liczbami."; return $out }
+        if ($f[3] -match '[\x00-\x1f]') { $out.Reply = "ERR`tNazwa zawiera niedozwolone znaki."; return $out }
+        $p = @{
+            Code  = $f[2].Trim()
+            Name  = $f[3].Trim()
+            Qty   = $qty
+            Unit  = $f[5].Trim().ToLowerInvariant()
+            Vat   = $vat
+            Price = $price
+        }
+        $blad = Test-NewProduct $p
+        if ($null -ne $blad) {
+            $out.Reply = "ERR`t" + $blad
+            Write-Host ((Stamp) + "  edycja odrzucona: " + $blad) -ForegroundColor Yellow
+            return $out
+        }
+        $res = Edit-Product $row $f[1].Trim() $p
+        if ($res.Ok) {
+            $out.Reply = "OK`tEDITED`t" + $res.Text
+            Write-Host ((Stamp) + "  edycja z telefonu: " + $res.Text) -ForegroundColor Green
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+            Write-Host ((Stamp) + "  Excel zajety - nie zapisano edycji") -ForegroundColor Yellow
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+            Write-Host ((Stamp) + "  edycja nie zapisana: " + $res.Text) -ForegroundColor Yellow
+        }
+        return $out
+    }
+
     if ($cmd -ceq "UNDOINFO") {
         $res = Get-UndoInfo
         if ($res.Ok) {
@@ -809,7 +946,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.0) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.1) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
 Write-Host ("Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): " + $env:COMPUTERNAME) -ForegroundColor Cyan
 Write-Host ""
