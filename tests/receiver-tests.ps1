@@ -293,17 +293,17 @@ Check "zly PIN"                  (T "9999|PING|").Reply ("ERR" + $tab + "Zły PI
 Check "pusta wiadomosc"          (T "").Reply ("ERR" + $tab + "Pusta wiadomość.")
 Check "zly format"               (T "abc").Reply ("ERR" + $tab + "Zły format wiadomości.")
 Check "nieznane polecenie"       (T "1234|FOO|x").Reply ("ERR" + $tab + "Nieznane polecenie.")
-Check "PING z Excelem (arkusz Skanowanie)" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "4" + $tab + "0")
+Check "PING z Excelem (arkusz Skanowanie)" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "5" + $tab + "0")
 $global:FakeXl = New-FakeExcel -ActiveSheet "Usuwanie"
-Check "PING - arkusz Usuwanie"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "REMOVE" + $tab + "4" + $tab + "0")
+Check "PING - arkusz Usuwanie"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "REMOVE" + $tab + "5" + $tab + "0")
 $global:FakeXl = New-FakeExcel -ActiveSheet "Baza"
-Check "PING - inny arkusz"       (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "OTHER" + $tab + "4" + $tab + "0")
+Check "PING - inny arkusz"       (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "OTHER" + $tab + "5" + $tab + "0")
 $global:FakeXl = New-FakeExcel
-Check "PING FULL - wersja modulu makr" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "4" + $tab + "1")
+Check "PING FULL - wersja modulu makr" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "5" + $tab + "1")
 $global:FakeXl.State.TelefonMissing = $true
-Check "PING FULL - brak modulu makr (KOD 7)" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "4" + $tab + "0")
+Check "PING FULL - brak modulu makr (KOD 7)" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "5" + $tab + "0")
 $global:FakeXl = $null
-Check "PING bez Excela"          (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "4" + $tab + "0")
+Check "PING bez Excela"          (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "5" + $tab + "0")
 
 # --- 2. skan: bez Excela ---
 $r = T "1234|SCAN|$code"
@@ -363,7 +363,7 @@ foreach ($hr in @(-2147418111, -2146777998, -2147417846)) {
 }
 $global:FakeXl = New-FakeExcel
 $global:FakeXl.State.BusyHr = -2147418111
-Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "4" + $tab + "0")
+Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "5" + $tab + "0")
 
 # Excel zajmuje sie dopiero przy czytaniu Bazy (po tym, jak odpowiadal na wczesniejsze pytania)
 $global:FakeXl = New-FakeExcel
@@ -505,6 +505,49 @@ $st.BusyHr = -2147418111
 Check "MODE gdy Excel zajety"             (T "1234|MODE|REMOVE").Reply ("BUSY" + $tab + "EXCEL")
 $global:FakeXl = $null
 Check "MODE bez Excela"                   (T "1234|MODE|REMOVE").Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+
+# --- tryb NOWY PRODUKT (arkusz "Nowy produkt") ---
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$st.Cells["Skanowanie!B3"] = "123"
+$r = T "1234|MODE|NEWPROD"
+Check "MODE NEWPROD - odpowiedz"          $r.Reply ("OK" + $tab + "MODE" + $tab + "NEWPROD")
+Check "MODE NEWPROD - aktywny arkusz"     $st.ActiveSheetName "Nowy produkt"
+Check "MODE NEWPROD - kursor w B3"        ("" + $st.Row + "," + $st.Col) "3,2"
+Check "MODE NEWPROD - czysci oczekujace pozycje" ($null -eq $st.Cells["Skanowanie!B3"]) $true
+Check "PING - arkusz Nowy produkt"        (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NEWPROD" + $tab + "5" + $tab + "0")
+$r = T "1234|SCAN|5900000000017"
+Check "SCAN w trybie NEWPROD - znany kod" $r.Reply ("OK" + $tab + "FOUND" + $tab + "NEWPROD" + $tab + "SOKOŁÓW PARÓWKI" + $tab + "25" + $tab + "szt." + $tab + "4.5" + $tab + "5%" + $tab + "2" + $tab + "5900000000017")
+Check "SCAN w trybie NEWPROD - nic nie wpisano klawiatura" ($null -eq $r.Tekst) $true
+$r = T "1234|SCAN|7777777777777"
+Check "SCAN w trybie NEWPROD - nieznany kod" $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "NEWPROD")
+Check "SCAN w trybie NEWPROD - nic nie wpisano (nieznany)" ($null -eq $r.Tekst) $true
+$st.Hwnd = 999999
+$r = T "1234|SCAN|7777777777777"
+Check "SCAN w trybie NEWPROD - dziala bez Excela na wierzchu" $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "NEWPROD")
+$st.Cells["Nowy produkt!B4"] = "recznie wpisana nazwa"
+$null = T "1234|MODE|NEWPROD"
+Check "MODE NEWPROD - nie kasuje formularza wpisanego recznie" $st.Cells["Nowy produkt!B4"] "recznie wpisana nazwa"
+$st.Cells["Nowy produkt!B4"] = $null
+$r = T "1234|SELECT|2"
+Check "SELECT w trybie NEWPROD - czytelny blad" $r.Reply ("ERR" + $tab + "W Excelu aktywny jest arkusz 'Nowy produkt'. Wybierz tryb Dodawanie lub Usuwanie.")
+$r = T "1234|MODE|ADD"
+Check "MODE ADD po NEWPROD"               ($r.Reply + "|" + $st.ActiveSheetName) ("OK" + $tab + "MODE" + $tab + "ADD|Skanowanie")
+
+# dodanie produktu w trybie NEWPROD: po dodaniu wracamy do arkusza "Nowy produkt", kursor w B3
+function global:Np([string]$code, [string]$name, [string]$qty, [string]$unit, [string]$vat, [string]$price) {
+    return ("1234|ADDPROD|" + $code + "`t" + $name + "`t" + $qty + "`t" + $unit + "`t" + $vat + "`t" + $price)
+}
+$global:FakeXl = New-FakeExcel -ActiveSheet "Nowy produkt"
+$st = $global:FakeXl.State
+$r = T (Np "" "CIASTO DROZDZOWE" "3" "szt." "5" "8.5")
+Check "ADDPROD w trybie NEWPROD (bez kodu) - odpowiedz" ($r.Reply.StartsWith("OK" + $tab + "ADDED")) $true
+Check "ADDPROD w trybie NEWPROD - wrocono do arkusza Nowy produkt" ($st.ActiveSheetName + "|" + $st.Row + "," + $st.Col) "Nowy produkt|3,2"
+Check "ADDPROD w trybie NEWPROD - produkt w Bazie" ([string]$st.Baza.GetValue(9, 2) + "|" + ($null -eq $st.Baza.GetValue(9, 3)) + "|" + [string]$st.Baza.GetValue(9, 4)) "CIASTO DROZDZOWE|True|3"
+Check "ADDPROD w trybie NEWPROD - formularz wyczyszczony" (($null -eq $st.Cells["Nowy produkt!B3"]) -and ($null -eq $st.Cells["Nowy produkt!B4"])) $true
+$st.Hwnd = 999999
+$r = T (Np "5900009000001" "BULKA MASLANA" "10" "szt." "5" "0.9")
+Check "ADDPROD w trybie NEWPROD z kodem" ($r.Reply.StartsWith("OK" + $tab + "ADDED") -and $st.ActiveSheetName -eq "Nowy produkt") $true
 
 # --- szukanie po nazwie ---
 $global:FakeXl = New-FakeExcel
@@ -764,8 +807,8 @@ $global:FakeXl = $null
 Check "EDITPROD bez Excela"                  (T (Ep 2 "X" "" "X" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
 
 # --- wykrywanie komputera ---
-Check "Wykrywanie - odpowiedz na SKANER?"     (Handle-Discovery "SKANER?") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "4")
-Check "Wykrywanie - tolerancja bialych znakow" (Handle-Discovery "SKANER?`r`n") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "4")
+Check "Wykrywanie - odpowiedz na SKANER?"     (Handle-Discovery "SKANER?") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "5")
+Check "Wykrywanie - tolerancja bialych znakow" (Handle-Discovery "SKANER?`r`n") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "5")
 Check "Wykrywanie - ignoruje inne wiadomosci" ($null -eq (Handle-Discovery "cos innego")) $true
 Check "Wykrywanie - wielkosc liter ma znaczenie" ($null -eq (Handle-Discovery "skaner?")) $true
 
@@ -826,7 +869,7 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 Check "proces odbiornika nasluchuje na porcie" $ready $true
 if ($ready) {
-    Check "TCP: PING"                     (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "4" + $tab + "0")
+    Check "TCP: PING"                     (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "5" + $tab + "0")
     Check "TCP: zly PIN (polskie znaki)"  (Send-Line "0000|PING|") ("ERR" + $tab + "Zły PIN.")
     Check "TCP: niedozwolone znaki"       (Send-Line "1234|SCAN|a+b") ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
     Check "TCP: QTY bez Excela"           (Send-Line "1234|QTY|2") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
@@ -844,9 +887,9 @@ if ($ready) {
         } catch { $odp = $null }
     }
     $uc.Close()
-    Check "UDP: odpowiedz na SKANER?" $odp ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "4")
+    Check "UDP: odpowiedz na SKANER?" $odp ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "5")
     Start-Sleep -Milliseconds 800
-    Check "TCP: proces zyje po wpisaniu klawiszy (PING)" (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "4" + $tab + "0")
+    Check "TCP: proces zyje po wpisaniu klawiszy (PING)" (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "5" + $tab + "0")
     Check "TCP: MODE bez Excela"          (Send-Line "1234|MODE|REMOVE") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
     Check "TCP: SEARCH bez Excela"        (Send-Line "1234|SEARCH|parowki") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
     Check "TCP: nowy produkt - polskie znaki w nazwie"  (Send-Line ("1234|ADDPROD|" + $tab + "ŻÓŁTY SER" + $tab + "1" + $tab + "szt." + $tab + "23" + $tab + "5")) ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")

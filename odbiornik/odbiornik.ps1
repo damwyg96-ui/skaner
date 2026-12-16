@@ -17,7 +17,7 @@ $PortWykrywania  = 5598     # UDP: telefon szuka tu komputera w sieci
 $MaxWyniki       = 15       # ile wynikow szukania pokazac na telefonie
 # --------------------------------------------------
 
-$WersjaProtokolu = 4
+$WersjaProtokolu = 5
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 try { $Host.UI.RawUI.WindowTitle = "Odbiornik skanera do Excela" } catch { }
@@ -195,8 +195,8 @@ function Get-Context([string]$kod) {
         try { $aktywny = ([string](Get-P (Get-P $xl "ActiveWorkbook") "Name") -eq [string](Get-P $wb "Name")) } catch { if (Test-ComBusy $_.Exception) { throw } }
         if ($aktywny) {
             $arkusz = [string](Get-P (Get-P $xl "ActiveSheet") "Name")
-            if ($arkusz -eq "Skanowanie") { $c.Sheet = "ADD" } elseif ($arkusz -eq "Usuwanie") { $c.Sheet = "REMOVE" } else { $c.Sheet = "OTHER" }
-            if ($c.Sheet -ne "OTHER") {
+            if ($arkusz -eq "Skanowanie") { $c.Sheet = "ADD" } elseif ($arkusz -eq "Usuwanie") { $c.Sheet = "REMOVE" } elseif ($arkusz -eq "Nowy produkt") { $c.Sheet = "NEWPROD"; $c.Mode = "NEWPROD" } else { $c.Sheet = "OTHER" }
+            if ($c.Sheet -eq "ADD" -or $c.Sheet -eq "REMOVE") {
                 $komorka = Get-P $xl "ActiveCell"
                 $row = [int](Get-P $komorka "Row")
                 $col = [int](Get-P $komorka "Column")
@@ -210,7 +210,7 @@ function Get-Context([string]$kod) {
 
         if ([string]::IsNullOrEmpty($kod)) { return $c }
 
-        if (-not $excelFocused) {
+        if ((-not $excelFocused) -and $c.Mode -ne "NEWPROD") {   # w trybie NEWPROD nic nie wpisujemy klawiatura
             $c.Status = "FOCUS"
             return $c
         }
@@ -338,7 +338,7 @@ function Get-ActiveScanSheet($xl, $wb) {
     try {
         if ([string](Get-P (Get-P $xl "ActiveWorkbook") "Name") -ne [string](Get-P $wb "Name")) { return "" }
         $n = [string](Get-P (Get-P $xl "ActiveSheet") "Name")
-        if ($n -eq "Skanowanie" -or $n -eq "Usuwanie") { return $n }
+        if ($n -eq "Skanowanie" -or $n -eq "Usuwanie" -or $n -eq "Nowy produkt") { return $n }
     } catch { if (Test-ComBusy $_.Exception) { throw } }
     return ""
 }
@@ -349,6 +349,7 @@ function Switch-Mode([string]$mode) {
         param($xl, $wb, $mode)
         $cel = "Skanowanie"
         if ($mode -eq "REMOVE") { $cel = "Usuwanie" }
+        if ($mode -eq "NEWPROD") { $cel = "Nowy produkt" }   # formularz "Nowy produkt" (B3 = kod) zostaje tak, jak go zostawiono
         foreach ($n in @("Skanowanie", "Usuwanie")) {
             $s = Get-P (Get-P $wb "Worksheets") "Item" @($n)
             $null = (Get-P $s "Range" @("B3")).ClearContents()
@@ -703,7 +704,7 @@ function Handle-Line([string]$line) {
             "FOCUS"    { $out.Reply = "BUSY`tFOCUS";   Write-Host ((Stamp) + "  aktywne inne okno niz Excel - nie wpisano: " + $payload) -ForegroundColor Yellow }
             "FOUND"    {
                 $out.Reply = "OK`tFOUND`t" + $ctx.Mode + "`t" + $ctx.Name + "`t" + $ctx.Stock + "`t" + $ctx.Unit + "`t" + $ctx.Price + "`t" + $ctx.Vat + "`t" + $ctx.Row + "`t" + $ctx.Code
-                $tekst = $ctx.Code
+                if ($ctx.Mode -ne "NEWPROD") { $tekst = $ctx.Code }   # w trybie NEWPROD (arkusz Nowy produkt) kodu nie wpisujemy
                 Write-Host ((Stamp) + "  znaleziono: " + $ctx.Name + "  (stan " + $ctx.Stock + " " + $ctx.Unit + ")")
             }
             "NOTFOUND" {
@@ -751,7 +752,7 @@ function Handle-Line([string]$line) {
     }
 
     if ($cmd -ceq "MODE") {
-        if ($payload -cne "ADD" -and $payload -cne "REMOVE") { $out.Reply = "ERR`tNieznany tryb."; return $out }
+        if ($payload -cne "ADD" -and $payload -cne "REMOVE" -and $payload -cne "NEWPROD") { $out.Reply = "ERR`tNieznany tryb."; return $out }
         $res = Switch-Mode $payload
         $out.Reply = & $finish $res ("OK`tMODE`t" + $payload) ("przelaczono tryb: " + $payload)
         return $out
@@ -948,7 +949,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.1) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.2) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
 Write-Host ("Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): " + $env:COMPUTERNAME) -ForegroundColor Cyan
 Write-Host ""
