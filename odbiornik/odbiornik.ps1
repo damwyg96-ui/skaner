@@ -1,16 +1,23 @@
 ﻿# ============================================================
-#  ODBIORNIK SKANERA DO EXCELA  (wersja 2.1)
+#  ODBIORNIK SKANERA DO EXCELA  (wersja 3)
 #  - wpisuje kody z telefonu (z Enterem) w aktywne okno Excela,
 #  - odsyla do telefonu nazwe i stan produktu z arkusza "Baza",
-#  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc.
+#  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc,
+#  - przelacza tryb Dodawanie/Usuwanie, szuka produktow po nazwie,
+#    dodaje nowe produkty do Bazy i cofa ostatnia operacje (z telefonu),
+#  - odpowiada na zapytanie telefonu "gdzie jest komputer?" (wykrywanie w sieci).
 # ============================================================
 
 # ---------- USTAWIENIA (mozesz zmienic) ----------
-$Port          = 5599     # ten sam port wpisz w aplikacji
-$Haslo         = "1234"   # PIN - ten sam wpisz w aplikacji (same cyfry)
-$DodajEnter    = $true    # po kodzie naciskaj Enter (potrzebne dla makr w Excelu)
-$MaxWierszBazy = 3000     # ile wierszy arkusza Baza przeszukiwac
+$Port            = 5599     # ten sam port wpisz w aplikacji
+$Haslo           = "1234"   # PIN - ten sam wpisz w aplikacji (same cyfry)
+$DodajEnter      = $true    # po kodzie naciskaj Enter (potrzebne dla makr w Excelu)
+$MaxWierszBazy   = 3000     # ile wierszy arkusza Baza przeszukiwac
+$PortWykrywania  = 5598     # UDP: telefon szuka tu komputera w sieci
+$MaxWyniki       = 15       # ile wynikow szukania pokazac na telefonie
 # --------------------------------------------------
+
+$WersjaProtokolu = 3
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 try { $Host.UI.RawUI.WindowTitle = "Odbiornik skanera do Excela" } catch { }
@@ -26,6 +33,22 @@ public class SkanerWin32 {
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
     public static uint PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return p; }
 }
+public class SkanerConsole {
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetStdHandle(int nStdHandle);
+    [DllImport("kernel32.dll")]
+    private static extern bool GetConsoleMode(IntPtr h, out uint mode);
+    [DllImport("kernel32.dll")]
+    private static extern bool SetConsoleMode(IntPtr h, uint mode);
+    // Klikniecie w okno konsoli (zaznaczanie tekstu) wstrzymuje program. Wylaczamy ten tryb.
+    public static bool WylaczQuickEdit() {
+        IntPtr h = GetStdHandle(-10);
+        uint m;
+        if (!GetConsoleMode(h, out m)) return false;
+        m = (m & ~0x0040u) | 0x0080u;
+        return SetConsoleMode(h, m);
+    }
+}
 "@
 
 $Inv = [System.Globalization.CultureInfo]::InvariantCulture
@@ -37,6 +60,15 @@ function Test-ComBusy($ex) {
     while ($null -ne $ex) {
         $h = $ex.HResult
         if ($h -eq -2147418111 -or $h -eq -2146777998 -or $h -eq -2147417846) { return $true }
+        $ex = $ex.InnerException
+    }
+    return $false
+}
+
+# Makro nie istnieje albo makra sa wylaczone (Excel zglasza wtedy ogolny blad 1004).
+function Test-MacroMissing($ex) {
+    while ($null -ne $ex) {
+        if ($ex.HResult -eq -2146827284) { return $true }
         $ex = $ex.InnerException
     }
     return $false
@@ -81,23 +113,77 @@ function Clean-Text($s) {
     return (([string]$s) -replace "[\t\r\n|]", " ").Trim()
 }
 
+# Male litery bez polskich znakow - do szukania po nazwie ("parowki" znajdzie "PARÓWKI").
+function Remove-Diacritics([string]$s) {
+    $s = $s.ToLowerInvariant().Replace([string][char]0x142, "l")
+    $d = $s.Normalize([System.Text.NormalizationForm]::FormD)
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($ch in $d.ToCharArray()) {
+        if ([System.Globalization.CharUnicodeInfo]::GetUnicodeCategory($ch) -ne [System.Globalization.UnicodeCategory]::NonSpacingMark) { [void]$sb.Append($ch) }
+    }
+    return $sb.ToString()
+}
+
+$script:NormCache = @{}
+function Get-NormName([string]$s) {
+    if ($script:NormCache.ContainsKey($s)) { return $script:NormCache[$s] }
+    if ($script:NormCache.Count -gt 20000) { $script:NormCache = @{} }
+    $n = Remove-Diacritics $s
+    $script:NormCache[$s] = $n
+    return $n
+}
+
+# Dane jednego wiersza Bazy (v = tablica Range.Value2, indeksowana od 1).
+function Get-RowInfo($v, [int]$r) {
+    $ks = $v[$r, 3]
+    if ($ks -is [double]) { $ks = $ks.ToString("0", $Inv) }
+    $stan = Format-Num $v[$r, 4]
+    if ($stan -eq "") { $stan = "0" }
+    $vat = $v[$r, 6]
+    if ($vat -is [double]) { $vs = ([math]::Round($vat * 100, 2)).ToString("0.##", $Inv) + "%" } else { $vs = Clean-Text $vat }
+    return @{
+        Row   = $r
+        Code  = ([string]$ks).Trim()
+        Name  = (Clean-Text $v[$r, 2])
+        Stock = $stan
+        Unit  = (Clean-Text $v[$r, 5])
+        Price = (Format-Num $v[$r, 7])
+        Vat   = $vs
+    }
+}
+
+# Skoroszyt z arkuszem "Baza" (aktywny albo pierwszy z otwartych). $null = nie ma.
+# Gdy Excel jest zajety - zglasza wyjatek (rozpoznawalny przez Test-ComBusy).
+function Find-Book($xl) {
+    $wb = $null
+    try { $wb = Get-P $xl "ActiveWorkbook"; $null = Get-P (Get-P $wb "Worksheets") "Item" @("Baza") } catch { if (Test-ComBusy $_.Exception) { throw }; $wb = $null }
+    if ($null -eq $wb) {
+        $wbs = Get-P $xl "Workbooks"
+        $ile = [int](Get-P $wbs "Count")
+        for ($i = 1; $i -le $ile; $i++) {
+            try { $w = Get-P $wbs "Item" @($i); $null = Get-P (Get-P $w "Worksheets") "Item" @("Baza"); $wb = $w; break } catch { if (Test-ComBusy $_.Exception) { throw } }
+        }
+    }
+    return ,$wb
+}
+
+function Read-Baza($wb) {
+    $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
+    $zakres = Get-P $baza "Range" @(("A1:H" + $MaxWierszBazy))
+    $v = Get-P $zakres "Value2"
+    return ,$v
+}
+
 # Opis sytuacji w Excelu dla kodu $kod.
 # Status: NOCOM (nie widze Excela/bazy), COM (polaczono, bez szukania), FOUND, NOTFOUND,
 #         WAITING (kursor czeka w polu Ilosc), BUSY (Excel zajety), FOCUS (aktywne inne okno)
+# Sheet:  ADD / REMOVE (aktywny arkusz Skanowanie / Usuwanie), OTHER (inny arkusz), "" (nieznany)
 function Get-Context([string]$kod) {
-    $c = @{ Status = "NOCOM"; Mode = "OTHER"; Code = ""; Name = ""; Stock = ""; Unit = ""; Price = ""; Vat = "" }
+    $c = @{ Status = "NOCOM"; Mode = "OTHER"; Sheet = ""; Code = ""; Name = ""; Stock = ""; Unit = ""; Price = ""; Vat = "" }
     $xl = Get-Excel
     if ($null -eq $xl) { return $c }
     try {
-        $wb = $null
-        try { $wb = Get-P $xl "ActiveWorkbook"; $null = Get-P (Get-P $wb "Worksheets") "Item" @("Baza") } catch { if (Test-ComBusy $_.Exception) { throw }; $wb = $null }
-        if ($null -eq $wb) {
-            $wbs = Get-P $xl "Workbooks"
-            $ile = [int](Get-P $wbs "Count")
-            for ($i = 1; $i -le $ile; $i++) {
-                try { $w = Get-P $wbs "Item" @($i); $null = Get-P (Get-P $w "Worksheets") "Item" @("Baza"); $wb = $w; break } catch { if (Test-ComBusy $_.Exception) { throw } }
-            }
-        }
+        $wb = Find-Book $xl
         if ($null -eq $wb) { return $c }
         $c.Status = "COM"
 
@@ -109,7 +195,8 @@ function Get-Context([string]$kod) {
         try { $aktywny = ([string](Get-P (Get-P $xl "ActiveWorkbook") "Name") -eq [string](Get-P $wb "Name")) } catch { if (Test-ComBusy $_.Exception) { throw } }
         if ($aktywny) {
             $arkusz = [string](Get-P (Get-P $xl "ActiveSheet") "Name")
-            if ($arkusz -eq "Skanowanie" -or $arkusz -eq "Usuwanie") {
+            if ($arkusz -eq "Skanowanie") { $c.Sheet = "ADD" } elseif ($arkusz -eq "Usuwanie") { $c.Sheet = "REMOVE" } else { $c.Sheet = "OTHER" }
+            if ($c.Sheet -ne "OTHER") {
                 $komorka = Get-P $xl "ActiveCell"
                 $row = [int](Get-P $komorka "Row")
                 $col = [int](Get-P $komorka "Column")
@@ -117,9 +204,7 @@ function Get-Context([string]$kod) {
                     $c.Status = "WAITING"
                     return $c
                 }
-                if ($row -eq 3 -and $col -eq 2) {
-                    if ($arkusz -eq "Skanowanie") { $c.Mode = "ADD" } else { $c.Mode = "REMOVE" }
-                }
+                if ($row -eq 3 -and $col -eq 2) { $c.Mode = $c.Sheet }
             }
         }
 
@@ -135,9 +220,7 @@ function Get-Context([string]$kod) {
         if ($kod -match '^[0-9]{12}$') { $kandydaci += ("0" + $kod) }
         if ($kod -match '^0[0-9]{12}$') { $kandydaci += $kod.Substring(1) }
 
-        $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
-        $zakres = Get-P $baza "Range" @(("A1:H" + $MaxWierszBazy))
-        $v = Get-P $zakres "Value2"
+        $v = Read-Baza $wb
         $znaleziony = 0
         for ($r = 2; $r -le $MaxWierszBazy; $r++) {
             $k = $v[$r, 3]
@@ -152,18 +235,13 @@ function Get-Context([string]$kod) {
             return $c
         }
 
-        $r = $znaleziony
-        $ks = $v[$r, 3]
-        if ($ks -is [double]) { $ks = $ks.ToString("0", $Inv) }
-        $c.Code  = ([string]$ks).Trim()
-        $c.Name  = Clean-Text $v[$r, 2]
-        $stan = Format-Num $v[$r, 4]
-        if ($stan -eq "") { $stan = "0" }
-        $c.Stock = $stan
-        $c.Unit  = Clean-Text $v[$r, 5]
-        $c.Price = Format-Num $v[$r, 7]
-        $vat = $v[$r, 6]
-        if ($vat -is [double]) { $c.Vat = ([math]::Round($vat * 100, 2)).ToString("0.##", $Inv) + "%" } else { $c.Vat = Clean-Text $vat }
+        $i = Get-RowInfo $v $znaleziony
+        $c.Code  = $i.Code
+        $c.Name  = $i.Name
+        $c.Stock = $i.Stock
+        $c.Unit  = $i.Unit
+        $c.Price = $i.Price
+        $c.Vat   = $i.Vat
         $c.Status = "FOUND"
         return $c
     } catch {
@@ -180,7 +258,7 @@ function Set-Quantity([double]$q) {
         $ws = Get-P $xl "ActiveSheet"
         $nazwa = [string](Get-P $ws "Name")
         if ($nazwa -ne "Skanowanie" -and $nazwa -ne "Usuwanie") {
-            return @{ Ok = $false; Busy = $false; Text = "W Excelu aktywny jest arkusz '$nazwa'. Przejdź do Skanowania lub Usuwania." }
+            return @{ Ok = $false; Busy = $false; Text = "W Excelu aktywny jest arkusz '$nazwa'. Wybierz tryb Dodawanie lub Usuwanie." }
         }
         $b3 = [string](Get-P (Get-P $ws "Range" @("B3")) "Value2")
         if ($b3.Trim() -eq "") {
@@ -218,6 +296,256 @@ function Clear-Scan {
 
 function Stamp { return (Get-Date -Format "HH:mm:ss") }
 
+# ---------- polecenia v3: tryb, szukanie, wybor, nowy produkt, cofanie ----------
+
+$MsgModulTelefon = "Cofanie z telefonu wymaga dodatkowego modułu makr w Excelu (KOD 7 - patrz instrukcja)."
+$MsgMakra = "Excel nie uruchomił makra. Sprawdź, czy plik magazynu jest otwarty z włączonymi makrami (żółty pasek Włącz zawartość)."
+
+function Result-Err([string]$t) { return @{ Ok = $false; Busy = $false; Text = $t } }
+function Result-Busy { return @{ Ok = $false; Busy = $true; Text = "" } }
+
+# Wykonuje $body z polaczeniem do Excela i skoroszytu z "Baza"; bledy COM zamienia na wynik (Ok/Busy/Text).
+function Invoke-Xl([scriptblock]$body, $arg = $null) {
+    $xl = Get-Excel
+    if ($null -eq $xl) { return (Result-Err "Odbiornik nie widzi otwartego Excela.") }
+    try {
+        $wb = Find-Book $xl
+        if ($null -eq $wb) { return (Result-Err "Odbiornik nie widzi skoroszytu z arkuszem Baza. Otwórz plik magazynu w Excelu.") }
+        return (& $body $xl $wb $arg)
+    } catch {
+        if (Test-ComBusy $_.Exception) { return (Result-Busy) }
+        return (Result-Err ("Błąd Excela: " + $_.Exception.Message))
+    }
+}
+
+# Uruchamia makro z tego skoroszytu (Application.Run). Zwraca to, co zwroci makro.
+function Run-Macro($xl, $wb, [string]$name) {
+    $full = "'" + [string](Get-P $wb "Name") + "'!" + $name
+    $r = $xl.GetType().InvokeMember("Run", [System.Reflection.BindingFlags]::InvokeMethod, $null, $xl, @($full))
+    return ,$r
+}
+
+function Switch-Sheet($wb, [string]$nazwa) {
+    $ws = Get-P (Get-P $wb "Worksheets") "Item" @($nazwa)
+    $null = $wb.Activate()
+    $null = $ws.Activate()
+    $null = (Get-P $ws "Range" @("B3")).Select()
+}
+
+# Nazwa aktywnego arkusza skanowania w tym skoroszycie ("" gdy aktywny jest inny arkusz/skoroszyt).
+function Get-ActiveScanSheet($xl, $wb) {
+    try {
+        if ([string](Get-P (Get-P $xl "ActiveWorkbook") "Name") -ne [string](Get-P $wb "Name")) { return "" }
+        $n = [string](Get-P (Get-P $xl "ActiveSheet") "Name")
+        if ($n -eq "Skanowanie" -or $n -eq "Usuwanie") { return $n }
+    } catch { if (Test-ComBusy $_.Exception) { throw } }
+    return ""
+}
+
+# Przelacza arkusz na Skanowanie (ADD) albo Usuwanie (REMOVE) i czysci oczekujace pozycje.
+function Switch-Mode([string]$mode) {
+    return (Invoke-Xl {
+        param($xl, $wb, $mode)
+        $cel = "Skanowanie"
+        if ($mode -eq "REMOVE") { $cel = "Usuwanie" }
+        foreach ($n in @("Skanowanie", "Usuwanie")) {
+            $s = Get-P (Get-P $wb "Worksheets") "Item" @($n)
+            $null = (Get-P $s "Range" @("B3")).ClearContents()
+            $null = (Get-P $s "Range" @("C3")).ClearContents()
+        }
+        Switch-Sheet $wb $cel
+        return @{ Ok = $true; Busy = $false; Text = $mode }
+    } $mode)
+}
+
+# Szukanie produktow po fragmentach nazwy (wszystkie slowa, dowolna kolejnosc, bez polskich znakow).
+function Find-Products([string]$text) {
+    return (Invoke-Xl {
+        param($xl, $wb, $text)
+        $tokens = @((Remove-Diacritics $text) -split '\s+' | Where-Object { $_ -ne "" })
+        if ($tokens.Count -eq 0) { return (Result-Err "Wpisz fragment nazwy produktu.") }
+        $v = Read-Baza $wb
+        $rows = New-Object System.Collections.ArrayList
+        $total = 0
+        for ($r = 2; $r -le $MaxWierszBazy; $r++) {
+            $nm = $v[$r, 2]
+            if ($null -eq $nm) { continue }
+            $ns = [string]$nm
+            if ($ns.Trim() -eq "") { continue }
+            $norm = Get-NormName $ns
+            $ok = $true
+            foreach ($t in $tokens) {
+                if ($norm.IndexOf($t, [System.StringComparison]::Ordinal) -lt 0) { $ok = $false; break }
+            }
+            if ($ok) {
+                $total++
+                if ($rows.Count -lt $MaxWyniki) { [void]$rows.Add($r) }
+            }
+        }
+        $items = @()
+        foreach ($r in $rows) { $items += ,(Get-RowInfo $v $r) }
+        return @{ Ok = $true; Busy = $false; Text = ""; Total = $total; Items = $items }
+    } $text)
+}
+
+# Wybiera produkt z wiersza Bazy tak, jak robi to makro po wyszukiwaniu: wpisuje w B3 "NAZWA (#wiersz)".
+# Makro przechodzi wtedy do pola Ilosc, a dalej dziala zwykle polecenie QTY.
+function Pick-Product([int]$row) {
+    return (Invoke-Xl {
+        param($xl, $wb, $row)
+        if ($row -lt 2 -or $row -gt $MaxWierszBazy) { return (Result-Err "Nieprawidłowy numer produktu.") }
+        $v = Read-Baza $wb
+        if ($null -eq $v[$row, 2] -or ([string]$v[$row, 2]).Trim() -eq "") { return (Result-Err "Tego produktu nie ma już w Bazie. Wyszukaj ponownie.") }
+        $info = Get-RowInfo $v $row
+        $ws = Get-P $xl "ActiveSheet"
+        $arkusz = [string](Get-P $ws "Name")
+        if ($arkusz -ne "Skanowanie" -and $arkusz -ne "Usuwanie") {
+            return (Result-Err "W Excelu aktywny jest arkusz '$arkusz'. Wybierz tryb Dodawanie lub Usuwanie.")
+        }
+        $txt = "(#" + $row + ")"
+        if ($info.Name -match '^[\p{L}\p{Nd}]') { $txt = $info.Name + " " + $txt }   # nazwa zaczynajaca sie od znaku specjalnego mogla by byc wzorem
+        Set-P (Get-P $ws "Range" @("B3")) "Value2" $txt
+        $kom = Get-P $xl "ActiveCell"
+        $r3 = [int](Get-P $kom "Row")
+        $c3 = [int](Get-P $kom "Column")
+        if (-not ($r3 -eq 3 -and $c3 -eq 3)) {
+            $null = (Get-P $ws "Range" @("B3")).ClearContents()
+            return (Result-Err "Excel nie przyjął produktu. Sprawdź komunikat na komputerze.")
+        }
+        $tryb = "ADD"
+        if ($arkusz -eq "Usuwanie") { $tryb = "REMOVE" }
+        return @{ Ok = $true; Busy = $false; Text = ""; Info = $info; Mode = $tryb }
+    } $row)
+}
+
+# Sprawdza dane nowego produktu tak samo jak makro w Excelu. Zwraca tekst bledu albo $null.
+function Test-NewProduct([hashtable]$p) {
+    if ($p.Code -ne "" -and $p.Code -notmatch '^[0-9A-Za-z .\-_/]{1,64}$') { return "Kod zawiera niedozwolone znaki." }
+    if ($p.Name -eq "") { return "Wpisz nazwę produktu." }
+    if ($p.Name.Length -gt 100) { return "Nazwa produktu jest za długa (maksymalnie 100 znaków)." }
+    if ($p.Name -match '^[=+\-@]') { return "Nazwa nie może zaczynać się od znaku = + - lub @." }
+    if ($p.Unit -notmatch '^[\p{L}.]{1,10}$') { return "Nieprawidłowa jednostka miary (np. szt., op., kg)." }
+    if ($p.Qty -lt 0 -or $p.Qty -gt 1000000) { return "Ilość musi być liczbą nieujemną." }
+    $ulam = (@("kg", "g", "l", "m", "mb") -contains $p.Unit)
+    if ((-not $ulam) -and $p.Qty -ne [math]::Floor($p.Qty)) { return ("Dla j.m. '" + $p.Unit + "' wpisz liczbę całkowitą (ułamki tylko dla kg, g, l, m).") }
+    if (@(0, 5, 8, 23) -notcontains $p.Vat) { return "VAT musi wynosić 0%, 5%, 8% lub 23%." }
+    if ($p.Price -lt 0 -or $p.Price -gt 10000000) { return "Cena musi być liczbą nieujemną." }
+    return $null
+}
+
+# Dodaje nowy produkt do Bazy: wypelnia arkusz "Nowy produkt" i uruchamia to samo makro co przycisk DODAJ.
+function Add-Product([hashtable]$p) {
+    return (Invoke-Xl {
+        param($xl, $wb, $p)
+        $v = Read-Baza $wb
+        $ost = 1
+        $dup = ""
+        for ($r = 2; $r -le $MaxWierszBazy; $r++) {
+            $nm = $v[$r, 2]
+            if ($null -ne $nm -and ([string]$nm).Trim() -ne "") { $ost = $r }
+            if ($dup -eq "" -and $p.Code -ne "") {
+                $k = $v[$r, 3]
+                if ($null -ne $k) {
+                    if ($k -is [double]) { $ks = $k.ToString("0", $Inv) } else { $ks = ([string]$k).Trim() }
+                    if ($ks -eq $p.Code) { $dup = Clean-Text $v[$r, 2]; if ($dup -eq "") { $dup = "(bez nazwy)" } }
+                }
+            }
+        }
+        if ($dup -ne "") { return (Result-Err ("Produkt o tym kodzie już istnieje w bazie: " + $dup + ".")) }
+        if (($ost + 1) -gt $MaxWierszBazy) { return (Result-Err "Baza jest pełna.") }
+
+        $arkusz0 = Get-ActiveScanSheet $xl $wb
+        $np = Get-P (Get-P $wb "Worksheets") "Item" @("Nowy produkt")
+        $null = (Get-P $np "Range" @("B3:B8")).ClearContents()
+        if ($p.Code -ne "") { Set-P (Get-P $np "Range" @("B3")) "Value2" $p.Code }
+        Set-P (Get-P $np "Range" @("B4")) "Value2" $p.Name
+        Set-P (Get-P $np "Range" @("B5")) "Value2" ([double]$p.Qty)
+        Set-P (Get-P $np "Range" @("B6")) "Value2" $p.Unit
+        Set-P (Get-P $np "Range" @("B7")) "Value2" ([double]($p.Vat / 100.0))
+        Set-P (Get-P $np "Range" @("B8")) "Value2" ([double]$p.Price)
+
+        try {
+            $null = Run-Macro $xl $wb "DodajNowyProdukt"
+        } catch {
+            if (Test-ComBusy $_.Exception) { throw }
+            if (Test-MacroMissing $_.Exception) { return (Result-Err $MsgMakra) }
+            throw
+        }
+
+        $b4 = [string](Get-P (Get-P $np "Range" @("B4")) "Value2")
+        if ($b4.Trim() -ne "") {
+            # makro nie dodalo produktu (np. pokazalo komunikat) - posprzataj formularz
+            try {
+                $null = (Get-P $np "Range" @("B3:B8")).ClearContents()
+                if ($arkusz0 -ne "") { Switch-Sheet $wb $arkusz0 }
+            } catch { }
+            return (Result-Err "Excel nie dodał produktu. Sprawdź komunikat na komputerze.")
+        }
+        $txt = Clean-Text (Get-P (Get-P $np "Range" @("B12")) "Value2")
+        if ($arkusz0 -ne "") { Switch-Sheet $wb $arkusz0 }   # makro przeniosło widok do Bazy - wracamy do skanowania
+        return @{ Ok = $true; Busy = $false; Text = $txt }
+    } $p)
+}
+
+# Odpowiedz makra z modulu "Telefon": "OK|tekst", "NONE|" albo "ERR|tekst".
+function Split-MacroReply([string]$s) {
+    $i = $s.IndexOf("|")
+    if ($i -lt 0) { return @{ Kind = "ERR"; Text = (Clean-Text $s) } }
+    return @{ Kind = $s.Substring(0, $i); Text = (Clean-Text $s.Substring($i + 1)) }
+}
+
+function Get-MacroVersion {
+    $r = Invoke-Xl {
+        param($xl, $wb, $a)
+        try { $v = Run-Macro $xl $wb "TelefonWersja" } catch {
+            if (Test-ComBusy $_.Exception) { throw }
+            return @{ Ok = $true; Busy = $false; Text = "0" }
+        }
+        return @{ Ok = $true; Busy = $false; Text = ([string][int]$v) }
+    }
+    if ($r.Ok) { return [int]$r.Text }
+    return 0
+}
+
+function Get-UndoInfo {
+    return (Invoke-Xl {
+        param($xl, $wb, $a)
+        try { $s = [string](Run-Macro $xl $wb "TelefonCofnijInfo") } catch {
+            if (Test-ComBusy $_.Exception) { throw }
+            return (Result-Err $MsgModulTelefon)
+        }
+        $m = Split-MacroReply $s
+        if ($m.Kind -eq "OK") { return @{ Ok = $true; Busy = $false; Text = $m.Text } }
+        if ($m.Kind -eq "NONE") { return @{ Ok = $true; Busy = $false; Text = "" } }
+        return (Result-Err $m.Text)
+    })
+}
+
+function Invoke-Undo {
+    return (Invoke-Xl {
+        param($xl, $wb, $a)
+        try { $s = [string](Run-Macro $xl $wb "TelefonCofnij") } catch {
+            if (Test-ComBusy $_.Exception) { throw }
+            return (Result-Err $MsgModulTelefon)
+        }
+        $m = Split-MacroReply $s
+        if ($m.Kind -eq "OK") { return @{ Ok = $true; Busy = $false; Text = $m.Text } }
+        return (Result-Err $m.Text)
+    })
+}
+
+# Wykrywanie komputera w sieci: telefon wysyla UDP "SKANER?", odbiornik odpowiada swoja nazwa i portem.
+function Handle-Discovery([string]$msg) {
+    if ($msg.Trim() -ceq "SKANER?") {
+        return ("SKANER!`t" + $env:COMPUTERNAME + "`t" + $Port + "`t" + $WersjaProtokolu)
+    }
+    return $null
+}
+
+function Found-Reply([string]$mode, $i) {
+    return ("OK`tFOUND`t" + $mode + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat)
+}
+
 # Obsluga jednej wiadomosci z telefonu. Zwraca @{ Reply = tekst odpowiedzi; Tekst = co wpisac klawiatura albo $null }.
 function Handle-Line([string]$line) {
     $out = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null }
@@ -235,8 +563,9 @@ function Handle-Line([string]$line) {
 
     $pin = $parts[0]
     $cmd = $parts[1]
-    $payload = ""
-    if ($parts.Count -ge 3) { $payload = $parts[2].Trim() }
+    $raw = ""
+    if ($parts.Count -ge 3) { $raw = $parts[2] }
+    $payload = $raw.Trim()
 
     if ($pin -cne $Haslo) {
         $out.Reply = "ERR`tZły PIN."
@@ -244,10 +573,30 @@ function Handle-Line([string]$line) {
         return $out
     }
 
+    # wspolna obsluga wyniku operacji na Excelu (Ok / Busy / blad)
+    $finish = {
+        param($res, [string]$okReply, [string]$logOk)
+        if ($res.Ok) {
+            Write-Host ((Stamp) + "  " + $logOk) -ForegroundColor Green
+            return $okReply
+        }
+        if ($res.Busy) {
+            Write-Host ((Stamp) + "  Excel zajety - polecenie " + $cmd + " nie wykonane") -ForegroundColor Yellow
+            return "BUSY`tEXCEL"
+        }
+        Write-Host ((Stamp) + "  " + $cmd + " nie wykonane: " + $res.Text) -ForegroundColor Yellow
+        return ("ERR`t" + $res.Text)
+    }
+
     if ($cmd -ceq "PING") {
         $ctx = Get-Context ""
-        if ($ctx.Status -eq "NOCOM") { $out.Reply = "OK`tPING`tNOCOM" } else { $out.Reply = "OK`tPING`tCOM" }
-        Write-Host ((Stamp) + "  test polaczenia z telefonu: " + $ctx.Status) -ForegroundColor Green
+        $status = "COM"
+        $sheet = "NONE"
+        if ($ctx.Status -eq "NOCOM") { $status = "NOCOM" } elseif ($ctx.Sheet -ne "") { $sheet = $ctx.Sheet }
+        $mac = 0
+        if ($payload -ceq "FULL" -and $status -eq "COM") { $mac = Get-MacroVersion }
+        $out.Reply = "OK`tPING`t" + $status + "`t" + $sheet + "`t" + $WersjaProtokolu + "`t" + $mac
+        if ($payload -ceq "FULL") { Write-Host ((Stamp) + "  test polaczenia z telefonu: " + $ctx.Status) -ForegroundColor Green }
         return $out
     }
 
@@ -269,8 +618,8 @@ function Handle-Line([string]$line) {
                 Write-Host ((Stamp) + "  znaleziono: " + $ctx.Name + "  (stan " + $ctx.Stock + " " + $ctx.Unit + ")")
             }
             "NOTFOUND" {
+                # v3: nic nie wpisujemy - telefon pyta, czy dodac nowy produkt (komunikat w Excelu nie wyskakuje)
                 $out.Reply = "OK`tNOTFOUND`t" + $ctx.Mode
-                $tekst = $payload
                 Write-Host ((Stamp) + "  nie ma w bazie: " + $payload) -ForegroundColor Yellow
             }
             default    {
@@ -312,6 +661,118 @@ function Handle-Line([string]$line) {
         return $out
     }
 
+    if ($cmd -ceq "MODE") {
+        if ($payload -cne "ADD" -and $payload -cne "REMOVE") { $out.Reply = "ERR`tNieznany tryb."; return $out }
+        $res = Switch-Mode $payload
+        $out.Reply = & $finish $res ("OK`tMODE`t" + $payload) ("przelaczono tryb: " + $payload)
+        return $out
+    }
+
+    if ($cmd -ceq "SEARCH") {
+        if ($payload.Length -lt 2) { $out.Reply = "ERR`tWpisz co najmniej 2 znaki."; return $out }
+        if ($payload.Length -gt 60 -or $payload -match '[\x00-\x1f]') { $out.Reply = "ERR`tNieprawidłowy tekst szukania."; return $out }
+        $res = Find-Products $payload
+        if ($res.Ok) {
+            $sb = New-Object System.Text.StringBuilder
+            [void]$sb.Append("OK`tLIST`t" + $res.Total)
+            foreach ($i in $res.Items) {
+                [void]$sb.Append("`t" + $i.Row + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat)
+            }
+            $out.Reply = $sb.ToString()
+            Write-Host ((Stamp) + "  szukanie '" + $payload + "': " + $res.Total + " wynikow") -ForegroundColor Green
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "SELECT") {
+        $row = 0
+        if (-not [int]::TryParse($payload, [ref]$row)) { $out.Reply = "ERR`tNieprawidłowy numer produktu."; return $out }
+        $ctx = Get-Context ""
+        if ($ctx.Status -eq "BUSY") { $out.Reply = "BUSY`tEXCEL"; return $out }
+        if ($ctx.Status -eq "WAITING") { $out.Reply = "BUSY`tWAITING"; return $out }
+        $res = Pick-Product $row
+        if ($res.Ok) {
+            $out.Reply = Found-Reply $res.Mode $res.Info
+            Write-Host ((Stamp) + "  wybrano z listy: " + $res.Info.Name) -ForegroundColor Green
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+            Write-Host ((Stamp) + "  wybor nie wykonany: " + $res.Text) -ForegroundColor Yellow
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "ADDPROD") {
+        # kod <tab> nazwa <tab> ilosc <tab> j.m <tab> VAT% <tab> cena  (kod moze byc pusty - dlatego bez Trim)
+        $f = $raw.Split([char[]]@("`t"))
+        if ($f.Count -ne 6) { $out.Reply = "ERR`tNieprawidłowe dane produktu."; return $out }
+        $qty = 0.0; $vat = 0.0; $price = 0.0
+        $ok1 = [double]::TryParse($f[2].Trim(), [System.Globalization.NumberStyles]::Float, $Inv, [ref]$qty)
+        $ok2 = [double]::TryParse($f[4].Trim(), [System.Globalization.NumberStyles]::Float, $Inv, [ref]$vat)
+        $ok3 = [double]::TryParse($f[5].Trim(), [System.Globalization.NumberStyles]::Float, $Inv, [ref]$price)
+        if (-not ($ok1 -and $ok2 -and $ok3)) { $out.Reply = "ERR`tIlość, VAT i cena muszą być liczbami."; return $out }
+        if ($f[1] -match '[\x00-\x1f]') { $out.Reply = "ERR`tNazwa zawiera niedozwolone znaki."; return $out }
+        $p = @{
+            Code  = $f[0].Trim()
+            Name  = $f[1].Trim()
+            Qty   = $qty
+            Unit  = $f[3].Trim().ToLowerInvariant()
+            Vat   = $vat
+            Price = $price
+        }
+        $blad = Test-NewProduct $p
+        if ($null -ne $blad) {
+            $out.Reply = "ERR`t" + $blad
+            Write-Host ((Stamp) + "  nowy produkt odrzucony: " + $blad) -ForegroundColor Yellow
+            return $out
+        }
+        $res = Add-Product $p
+        if ($res.Ok) {
+            $t = $res.Text
+            if ($t -eq "") { $t = "Dodano do bazy: " + $p.Name }
+            $out.Reply = "OK`tADDED`t" + $t
+            Write-Host ((Stamp) + "  nowy produkt z telefonu: " + $p.Name) -ForegroundColor Green
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+            Write-Host ((Stamp) + "  Excel zajety - nie dodano produktu") -ForegroundColor Yellow
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+            Write-Host ((Stamp) + "  nowy produkt nie dodany: " + $res.Text) -ForegroundColor Yellow
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "UNDOINFO") {
+        $res = Get-UndoInfo
+        if ($res.Ok) {
+            if ($res.Text -eq "") { $out.Reply = "OK`tNOUNDO" } else { $out.Reply = "OK`tUNDOINFO`t" + $res.Text }
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "UNDO") {
+        $res = Invoke-Undo
+        if ($res.Ok) {
+            $out.Reply = "OK`tUNDONE`t" + $res.Text
+            Write-Host ((Stamp) + "  cofnieto z telefonu: " + $res.Text) -ForegroundColor Green
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+            Write-Host ((Stamp) + "  cofniecie nie wykonane: " + $res.Text) -ForegroundColor Yellow
+        }
+        return $out
+    }
+
     $out.Reply = "ERR`tNieznane polecenie."
     return $out
 }
@@ -320,6 +781,8 @@ function Handle-Line([string]$line) {
 if ($env:SKANER_NOLOOP -eq "1") { return }
 
 # ---------- start ----------
+
+try { [void][SkanerConsole]::WylaczQuickEdit() } catch { }
 
 $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Any, $Port)
 try {
@@ -332,10 +795,20 @@ try {
     exit 1
 }
 
+# wykrywanie komputera przez telefon (UDP); gdy sie nie uda, reszta dziala normalnie (adres IP wpisuje sie recznie)
+$udp = $null
+try {
+    $udp = New-Object System.Net.Sockets.UdpClient($PortWykrywania)
+} catch {
+    Write-Host ("Uwaga: wykrywanie komputera przez telefon wylaczone (port UDP " + $PortWykrywania + " zajety).") -ForegroundColor Yellow
+}
+
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v2.1) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.0) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
-Write-Host "W aplikacji na telefonie wpisz jeden z adresow (ten z Twojej sieci Wi-Fi):"
+Write-Host ("Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): " + $env:COMPUTERNAME) -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Gdyby wykrywanie nie dzialalo, wpisz w aplikacji jeden z adresow (ten z Twojej sieci Wi-Fi):"
 try {
     Get-NetIPAddress -AddressFamily IPv4 -ErrorAction Stop |
         Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" } |
@@ -347,13 +820,30 @@ Write-Host ""
 Write-Host "Port: $Port    PIN: $Haslo"
 Write-Host ""
 Write-Host "Otworz plik w Excelu, kliknij pole B3 w arkuszu Skanowanie (lub Usuwanie) i skanuj."
-Write-Host "NIE klikaj w to czarne okno (zatrzymuje odbieranie). Jesli sie zatnie - nacisnij w nim Enter."
+Write-Host "To okno mozesz zminimalizowac (klikniecie w nie nie zatrzymuje juz odbierania)."
 Write-Host "Aby zakonczyc: zamknij to okno."
 Write-Host ""
 
 # ---------- petla glowna ----------
 
 while ($true) {
+    # zapytania "gdzie jest komputer?" od telefonu
+    if ($null -ne $udp) {
+        try {
+            while ($udp.Available -gt 0) {
+                $ep = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Any, 0)
+                $bytesIn = $udp.Receive([ref]$ep)
+                $msgIn = [System.Text.Encoding]::UTF8.GetString($bytesIn)
+                $odp = Handle-Discovery $msgIn
+                if ($null -ne $odp) {
+                    $bytesOut = (New-Object System.Text.UTF8Encoding($false)).GetBytes($odp)
+                    [void]$udp.Send($bytesOut, $bytesOut.Length, $ep)
+                    Write-Host ((Stamp) + "  telefon szuka komputera (" + $ep.Address + ") - odpowiedziano") -ForegroundColor DarkGray
+                }
+            }
+        } catch { }
+    }
+
     if (-not $listener.Pending()) {
         Start-Sleep -Milliseconds 40
         continue

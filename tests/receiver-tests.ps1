@@ -41,28 +41,63 @@ public class FakeState {
     public int Col = 2;
     public long Hwnd = 0;
     public bool RefuseQty = false;
+    public bool RefuseSelect = false;
+    public bool RefuseAdd = false;
+    public bool MacroMissing = false;   // Application.Run nie znajduje zadnego makra (makra wylaczone)
+    public bool TelefonMissing = false; // brak modulu KOD 7 (makra Telefon*)
     public int BusyHr = 0;            // != 0: kazde wywolanie zglasza ten blad (Excel zajety)
     public bool BusyOnBaza = false;   // zajety dopiero przy odczycie zakresu Bazy
     public bool BusyOnSetC3 = false;  // zajety dopiero przy wpisywaniu ilosci
+    public bool BusyOnRun = false;    // zajety dopiero przy uruchamianiu makra
     public int BusyCode = -2147418111;
     public Hashtable Cells = new Hashtable();
     public Array Baza = Array.CreateInstance(typeof(object), new int[] { 3000, 8 }, new int[] { 1, 1 });
+    public string LastOp = null;
+    public int LastRow = 0;
+    public double LastQty = 0;
+    public double LastBefore = 0;
+    public int RunCount = 0;
+    public string LastRun = null;
 
     public void Check() {
         if (BusyHr != 0) throw new COMException("Call was rejected by callee", BusyHr);
+    }
+
+    public string CodeOf(int r) {
+        object k = Baza.GetValue(r, 3);
+        if (k == null) return "";
+        return (k is double) ? ((double)k).ToString("0", CultureInfo.InvariantCulture) : Convert.ToString(k, CultureInfo.InvariantCulture);
+    }
+
+    // jak makro: kod z bazy albo tekst konczacy sie na "(#wiersz)"
+    public int ResolveRow(string text) {
+        if (text == null) return 0;
+        text = text.Trim();
+        if (text == "") return 0;
+        int i = text.LastIndexOf("(#");
+        if (i >= 0 && text.EndsWith(")")) {
+            int n;
+            if (int.TryParse(text.Substring(i + 2, text.Length - i - 3), out n) && n >= 2 && n <= 3000 && Baza.GetValue(n, 2) != null) return n;
+            return 0;
+        }
+        for (int r = 2; r <= 3000; r++) {
+            if (CodeOf(r) == text) return r;
+        }
+        return 0;
+    }
+
+    public void OnB3(string sheet, object value) {
+        string s = value as string;
+        if (s == null || s.Trim() == "") return;
+        if (RefuseSelect) return;
+        if (ResolveRow(s) > 0) { Row = 3; Col = 3; }
     }
 
     public void Macro(string sheet, object qtyObj) {
         if (RefuseQty) return;
         double qty = Convert.ToDouble(qtyObj, CultureInfo.InvariantCulture);
         string code = Convert.ToString(Cells[sheet + "!B3"], CultureInfo.InvariantCulture);
-        int found = 0;
-        for (int r = 2; r <= 3000; r++) {
-            object k = Baza.GetValue(r, 3);
-            if (k == null) continue;
-            string ks = (k is double) ? ((double)k).ToString("0", CultureInfo.InvariantCulture) : Convert.ToString(k, CultureInfo.InvariantCulture);
-            if (ks == code) { found = r; break; }
-        }
+        int found = ResolveRow(code);
         if (found == 0) return;
         double stan = Convert.ToDouble(Baza.GetValue(found, 4), CultureInfo.InvariantCulture);
         double nowy; string verb;
@@ -73,6 +108,51 @@ public class FakeState {
         Cells[sheet + "!B3"] = null;
         Cells[sheet + "!C3"] = null;
         Row = 3; Col = 2;
+        LastOp = (sheet == "Usuwanie") ? "USUNIETO" : "DODANO";
+        LastRow = found; LastQty = qty; LastBefore = stan;
+    }
+
+    public object RunMacro(string name) {
+        if (name.StartsWith("Telefon") && TelefonMissing) throw new COMException("Cannot run the macro", -2146827284);
+        if (name == "TelefonWersja") return 1;
+        if (name == "TelefonCofnijInfo") {
+            if (LastOp == null) return "NONE|";
+            return "OK|Cofnac: " + LastOp + " " + LastQty.ToString("0.###", CultureInfo.InvariantCulture) + " - " + Convert.ToString(Baza.GetValue(LastRow, 2));
+        }
+        if (name == "TelefonCofnij") {
+            if (LastOp == null) return "ERR|Brak operacji do cofniecia.";
+            string nm = Convert.ToString(Baza.GetValue(LastRow, 2));
+            if (LastOp == "NOWY PRODUKT") {
+                for (int c = 2; c <= 7; c++) Baza.SetValue(null, LastRow, c);
+            } else {
+                Baza.SetValue((object)LastBefore, LastRow, 4);
+            }
+            string t = "Cofnieto: " + LastOp + " - " + nm;
+            LastOp = null;
+            return "OK|" + t;
+        }
+        if (name == "DodajNowyProdukt") {
+            string code = Convert.ToString(Cells["Nowy produkt!B3"], CultureInfo.InvariantCulture);
+            string nazwa = Convert.ToString(Cells["Nowy produkt!B4"], CultureInfo.InvariantCulture);
+            if (code == null) code = "";
+            if (RefuseAdd || nazwa == null || nazwa == "") return null;
+            if (code != "" && ResolveRow(code) > 0) return null;
+            int last = 1;
+            for (int r = 2; r <= 3000; r++) { if (Baza.GetValue(r, 2) != null) last = r; }
+            int nr = last + 1;
+            Baza.SetValue(nazwa, nr, 2);
+            if (code != "") Baza.SetValue(code, nr, 3);
+            Baza.SetValue((object)Convert.ToDouble(Cells["Nowy produkt!B5"], CultureInfo.InvariantCulture), nr, 4);
+            Baza.SetValue(Cells["Nowy produkt!B6"], nr, 5);
+            Baza.SetValue((object)Convert.ToDouble(Cells["Nowy produkt!B7"], CultureInfo.InvariantCulture), nr, 6);
+            Baza.SetValue((object)Convert.ToDouble(Cells["Nowy produkt!B8"], CultureInfo.InvariantCulture), nr, 7);
+            for (int i = 3; i <= 8; i++) Cells["Nowy produkt!B" + i] = null;
+            Cells["Nowy produkt!B12"] = "Dodano do bazy: " + nazwa + " (" + (code == "" ? "bez kodu" : code) + "), wiersz " + nr;
+            ActiveSheetName = "Baza";
+            LastOp = "NOWY PRODUKT"; LastRow = nr;
+            return null;
+        }
+        throw new COMException("Cannot run the macro", -2146827284);
     }
 }
 
@@ -93,11 +173,23 @@ public class FakeRange {
             if (st.BusyOnSetC3 && addr == "C3") throw new COMException("Call was rejected by callee", st.BusyCode);
             st.Cells[sheet + "!" + addr] = value;
             if (addr == "C3") st.Macro(sheet, value);
+            if (addr == "B3" && (sheet == "Skanowanie" || sheet == "Usuwanie")) st.OnB3(sheet, value);
         }
     }
     public int Row { get { st.Check(); return st.Row; } }
     public int Column { get { st.Check(); return st.Col; } }
-    public object ClearContents() { st.Check(); st.Cells[sheet + "!" + addr] = null; return true; }
+    public object ClearContents() {
+        st.Check();
+        if (addr.Contains(":")) {
+            string[] p = addr.Split(':');
+            int a = int.Parse(p[0].Substring(1));
+            int b = int.Parse(p[1].Substring(1));
+            for (int i = a; i <= b; i++) st.Cells[sheet + "!B" + i] = null;
+        } else {
+            st.Cells[sheet + "!" + addr] = null;
+        }
+        return true;
+    }
     public object Select() { st.Check(); if (addr == "B3") { st.Row = 3; st.Col = 2; } return true; }
 }
 
@@ -106,6 +198,7 @@ public class FakeSheet {
     public FakeSheet(FakeState s, string n) { st = s; name = n; }
     public string Name { get { st.Check(); return name; } }
     public FakeRange Range(string addr) { st.Check(); return new FakeRange(st, name, addr); }
+    public object Activate() { st.Check(); st.ActiveSheetName = name; return true; }
 }
 
 public class FakeSheets {
@@ -113,7 +206,7 @@ public class FakeSheets {
     public FakeSheets(FakeState s) { st = s; }
     public FakeSheet Item(string n) {
         st.Check();
-        if (n == "Baza" || n == "Skanowanie" || n == "Usuwanie" || n == "Historia") return new FakeSheet(st, n);
+        if (n == "Baza" || n == "Skanowanie" || n == "Usuwanie" || n == "Historia" || n == "Nowy produkt") return new FakeSheet(st, n);
         throw new COMException("Subscript out of range", -2146827864);
     }
 }
@@ -123,6 +216,7 @@ public class FakeWorkbook {
     public FakeWorkbook(FakeState s) { st = s; }
     public string Name { get { st.Check(); return "magazyn.xlsm"; } }
     public FakeSheets Worksheets { get { st.Check(); return new FakeSheets(st); } }
+    public object Activate() { st.Check(); return true; }
 }
 
 public class FakeWorkbooks {
@@ -140,6 +234,15 @@ public class FakeExcel {
     public FakeWorkbooks Workbooks { get { State.Check(); return new FakeWorkbooks(State); } }
     public FakeSheet ActiveSheet { get { State.Check(); return new FakeSheet(State, State.ActiveSheetName); } }
     public FakeRange ActiveCell { get { State.Check(); return new FakeRange(State, State.ActiveSheetName, "ACTIVE"); } }
+    public object Run(string macro) {
+        State.Check();
+        if (State.BusyOnRun) throw new COMException("Call was rejected by callee", State.BusyCode);
+        if (State.MacroMissing) throw new COMException("Cannot run the macro", -2146827284);
+        State.RunCount++;
+        State.LastRun = macro;
+        string name = macro.Substring(macro.IndexOf('!') + 1);
+        return State.RunMacro(name);
+    }
 }
 "@
 
@@ -156,7 +259,9 @@ function global:New-FakeExcel {
         @(3, "BANANY", $null, 1.5, "kg", 0.05, 5.99),
         @(4, "SER ŻÓŁTY", "0123456789012", 10.0, "szt.", 0.23, 12.5),
         @(5, "MLEKO", 5901234123457.0, 3.0, "l", 0.08, 3.2),
-        @(6, "CHLEB", "5900000000024", 7.0, "szt.", "5%", 4.0)
+        @(6, "CHLEB", "5900000000024", 7.0, "szt.", "5%", 4.0),
+        @(7, "SER GOUDA", $null, 4.0, "kg", 0.05, 39.9),
+        @(8, "+PROMOCJA KAWA", "5900000000031", 2.0, "szt.", 0.23, 20.0)
     )
     foreach ($rw in $rows) {
         for ($c = 1; $c -le 6; $c++) { $st.Baza.SetValue($rw[$c], [int]$rw[0], $c + 1) }
@@ -177,9 +282,17 @@ Check "zly PIN"                  (T "9999|PING|").Reply ("ERR" + $tab + "Zły PI
 Check "pusta wiadomosc"          (T "").Reply ("ERR" + $tab + "Pusta wiadomość.")
 Check "zly format"               (T "abc").Reply ("ERR" + $tab + "Zły format wiadomości.")
 Check "nieznane polecenie"       (T "1234|FOO|x").Reply ("ERR" + $tab + "Nieznane polecenie.")
-Check "PING z Excelem"           (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM")
+Check "PING z Excelem (arkusz Skanowanie)" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "3" + $tab + "0")
+$global:FakeXl = New-FakeExcel -ActiveSheet "Usuwanie"
+Check "PING - arkusz Usuwanie"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "REMOVE" + $tab + "3" + $tab + "0")
+$global:FakeXl = New-FakeExcel -ActiveSheet "Baza"
+Check "PING - inny arkusz"       (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "OTHER" + $tab + "3" + $tab + "0")
+$global:FakeXl = New-FakeExcel
+Check "PING FULL - wersja modulu makr" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "3" + $tab + "1")
+$global:FakeXl.State.TelefonMissing = $true
+Check "PING FULL - brak modulu makr (KOD 7)" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "3" + $tab + "0")
 $global:FakeXl = $null
-Check "PING bez Excela"          (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "NOCOM")
+Check "PING bez Excela"          (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "3" + $tab + "0")
 
 # --- 2. skan: bez Excela ---
 $r = T "1234|SCAN|$code"
@@ -204,7 +317,7 @@ Check "SCAN VAT zapisany jako tekst" $r.Reply ("OK" + $tab + "FOUND" + $tab + "A
 
 $r = T "1234|SCAN|5909999999999"
 Check "SCAN nieznany - odpowiedz" $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "ADD")
-Check "SCAN nieznany - wpisanie"  $r.Tekst "5909999999999{ENTER}"
+Check "SCAN nieznany - nic nie wpisuje (telefon pyta o nowy produkt)" ($null -eq $r.Tekst) $true
 
 Check "SCAN niedozwolone znaki (+)"      (T "1234|SCAN|12+3").Reply ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
 Check "SCAN niedozwolone znaki ({ENTER})" (T "1234|SCAN|{ENTER}").Reply ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
@@ -239,7 +352,7 @@ foreach ($hr in @(-2147418111, -2146777998, -2147417846)) {
 }
 $global:FakeXl = New-FakeExcel
 $global:FakeXl.State.BusyHr = -2147418111
-Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM")
+Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "3" + $tab + "0")
 
 # Excel zajmuje sie dopiero przy czytaniu Bazy (po tym, jak odpowiadal na wczesniejsze pytania)
 $global:FakeXl = New-FakeExcel
@@ -357,6 +470,219 @@ $global:FakeXl.State.Hwnd = $h2
 $null = [SkanerWin32]::GetForegroundWindow()
 $f1.Dispose(); $f2.Dispose()
 
+# --- 6d. nowe polecenia v3 ---
+function global:Fields([string]$reply) { return $reply.Split("`t") }
+
+# Remove-Diacritics
+Check "Remove-Diacritics: polskie znaki" (Remove-Diacritics "ŁÓDŹ Żółć Gęślą Jaźń ĄĘŚĆŃ") "lodz zolc gesla jazn aescn"
+Check "Remove-Diacritics: zwykly tekst"  (Remove-Diacritics "Parówki ABC 12") "parowki abc 12"
+
+# --- tryb Dodaj/Usun ---
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$st.Cells["Skanowanie!B3"] = "123"; $st.Cells["Skanowanie!C3"] = "2"; $st.Cells["Usuwanie!B3"] = "456"
+$r = T "1234|MODE|REMOVE"
+Check "MODE REMOVE - odpowiedz"           $r.Reply ("OK" + $tab + "MODE" + $tab + "REMOVE")
+Check "MODE REMOVE - aktywny arkusz"      $st.ActiveSheetName "Usuwanie"
+Check "MODE REMOVE - kursor w B3"         ("" + $st.Row + "," + $st.Col) "3,2"
+Check "MODE - czysci oczekujace pozycje"  (($null -eq $st.Cells["Skanowanie!B3"]) -and ($null -eq $st.Cells["Skanowanie!C3"]) -and ($null -eq $st.Cells["Usuwanie!B3"])) $true
+$r = T "1234|MODE|ADD"
+Check "MODE ADD - odpowiedz"              $r.Reply ("OK" + $tab + "MODE" + $tab + "ADD")
+Check "MODE ADD - aktywny arkusz"         $st.ActiveSheetName "Skanowanie"
+Check "MODE - nieznany tryb"              (T "1234|MODE|XYZ").Reply ("ERR" + $tab + "Nieznany tryb.")
+$st.BusyHr = -2147418111
+Check "MODE gdy Excel zajety"             (T "1234|MODE|REMOVE").Reply ("BUSY" + $tab + "EXCEL")
+$global:FakeXl = $null
+Check "MODE bez Excela"                   (T "1234|MODE|REMOVE").Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+
+# --- szukanie po nazwie ---
+$global:FakeXl = New-FakeExcel
+$p = ("SOKOŁÓW PARÓWKI")
+Check "SEARCH bez polskich znakow"        (T "1234|SEARCH|parowki").Reply ("OK" + $tab + "LIST" + $tab + "1" + $tab + "2" + $tab + $p + $tab + "25" + $tab + "szt." + $tab + "4.5" + $tab + "5%")
+Check "SEARCH wielkie litery i ł"          (T "1234|SEARCH|SOKOLOW").Reply ("OK" + $tab + "LIST" + $tab + "1" + $tab + "2" + $tab + $p + $tab + "25" + $tab + "szt." + $tab + "4.5" + $tab + "5%")
+Check "SEARCH kilka slow w dowolnej kolejnosci" (T "1234|SEARCH|parowki  sokolow").Reply ("OK" + $tab + "LIST" + $tab + "1" + $tab + "2" + $tab + $p + $tab + "25" + $tab + "szt." + $tab + "4.5" + $tab + "5%")
+Check "SEARCH produkt bez kodu (kg)"       (T "1234|SEARCH|banan").Reply ("OK" + $tab + "LIST" + $tab + "1" + $tab + "3" + $tab + "BANANY" + $tab + "1.5" + $tab + "kg" + $tab + "5.99" + $tab + "5%")
+$f = Fields (T "1234|SEARCH|ser").Reply
+Check "SEARCH ser - liczba wynikow"        $f[2] "2"
+Check "SEARCH ser - pierwszy wynik"        ($f[3] + "/" + $f[4]) "4/SER ŻÓŁTY"
+Check "SEARCH ser - drugi wynik"           ($f[9] + "/" + $f[10] + "/" + $f[14]) "7/SER GOUDA/5%"
+Check "SEARCH bez wynikow"                 (T "1234|SEARCH|zzzzzz").Reply ("OK" + $tab + "LIST" + $tab + "0")
+Check "SEARCH za krotki"                   (T "1234|SEARCH|a").Reply ("ERR" + $tab + "Wpisz co najmniej 2 znaki.")
+Check "SEARCH za dlugi"                    (T ("1234|SEARCH|" + ("a" * 61))).Reply ("ERR" + $tab + "Nieprawidłowy tekst szukania.")
+# limit wynikow
+for ($i = 0; $i -lt 20; $i++) { $global:FakeXl.State.Baza.SetValue(("TESTOWY " + $i), (100 + $i), 2); $global:FakeXl.State.Baza.SetValue(1.0, (100 + $i), 4) }
+$f = Fields (T "1234|SEARCH|testowy").Reply
+Check "SEARCH limit - calkowita liczba"    $f[2] "20"
+Check "SEARCH limit - tylko 15 pozycji"    $f.Count (3 + 15 * 6)
+Check "SEARCH - pozycja z pustym stanem/cena" $f[4] "TESTOWY 0"
+$global:FakeXl.State.BusyOnBaza = $true
+Check "SEARCH gdy Excel zajety"            (T "1234|SEARCH|ser").Reply ("BUSY" + $tab + "EXCEL")
+$global:FakeXl.State.BusyOnBaza = $false
+$global:FakeXl.State.ActiveSheetName = "Baza"
+Check "SEARCH dziala tez na innym arkuszu" ((Fields (T "1234|SEARCH|ser").Reply)[2]) "2"
+
+# --- wybor produktu z listy ---
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$r = T "1234|SELECT|3"
+Check "SELECT - odpowiedz (produkt bez kodu)" $r.Reply ("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "BANANY" + $tab + "1.5" + $tab + "kg" + $tab + "5.99" + $tab + "5%")
+Check "SELECT - nic nie wpisuje klawiatura"   ($null -eq $r.Tekst) $true
+Check "SELECT - B3 z numerem wiersza"         $st.Cells["Skanowanie!B3"] "BANANY (#3)"
+Check "SELECT - kursor w polu Ilosc"          ("" + $st.Row + "," + $st.Col) "3,3"
+$r = T "1234|QTY|1.5"
+Check "SELECT potem QTY - odpowiedz"          $r.Reply ("OK" + $tab + "DONE" + $tab + "Dodano 1.5 szt. do: BANANY (bylo 1.5, jest 3)")
+
+$global:FakeXl = New-FakeExcel -ActiveSheet "Usuwanie"
+$st = $global:FakeXl.State
+$r = T "1234|SELECT|8"
+Check "SELECT nazwa zaczynajaca sie od + - sam numer" $st.Cells["Usuwanie!B3"] "(#8)"
+Check "SELECT w trybie Usuwanie"              $r.Reply ("OK" + $tab + "FOUND" + $tab + "REMOVE" + $tab + "+PROMOCJA KAWA" + $tab + "2" + $tab + "szt." + $tab + "20" + $tab + "23%")
+
+$global:FakeXl = New-FakeExcel -ActiveSheet "Skanowanie" -Row 3 -Col 3
+Check "SELECT gdy kursor czeka w polu Ilosc"  (T "1234|SELECT|3").Reply ("BUSY" + $tab + "WAITING")
+$global:FakeXl = New-FakeExcel -ActiveSheet "Baza"
+Check "SELECT w arkuszu Baza"                 (T "1234|SELECT|3").Reply ("ERR" + $tab + "W Excelu aktywny jest arkusz 'Baza'. Wybierz tryb Dodawanie lub Usuwanie.")
+$global:FakeXl = New-FakeExcel
+Check "SELECT - nie liczba"                   (T "1234|SELECT|abc").Reply ("ERR" + $tab + "Nieprawidłowy numer produktu.")
+Check "SELECT - numer poza zakresem"          (T "1234|SELECT|1").Reply ("ERR" + $tab + "Nieprawidłowy numer produktu.")
+Check "SELECT - pusty wiersz"                 (T "1234|SELECT|50").Reply ("ERR" + $tab + "Tego produktu nie ma już w Bazie. Wyszukaj ponownie.")
+$global:FakeXl.State.RefuseSelect = $true
+Check "SELECT odrzucony przez makro"          (T "1234|SELECT|3").Reply ("ERR" + $tab + "Excel nie przyjął produktu. Sprawdź komunikat na komputerze.")
+Check "SELECT odrzucony - B3 wyczyszczone"    ($null -eq $global:FakeXl.State.Cells["Skanowanie!B3"]) $true
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.BusyHr = -2147418111
+Check "SELECT gdy Excel zajety"               (T "1234|SELECT|3").Reply ("BUSY" + $tab + "EXCEL")
+
+# --- nowy produkt z telefonu ---
+function global:Np([string]$code, [string]$name, [string]$qty, [string]$unit, [string]$vat, [string]$price) {
+    return ("1234|ADDPROD|" + $code + "`t" + $name + "`t" + $qty + "`t" + $unit + "`t" + $vat + "`t" + $price)
+}
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$r = T (Np "5900001000011" "NOWA BULKA" "12" "szt." "5" "1.2")
+Check "ADDPROD - odpowiedz"                   $r.Reply ("OK" + $tab + "ADDED" + $tab + "Dodano do bazy: NOWA BULKA (5900001000011), wiersz 9")
+Check "ADDPROD - wiersz w Bazie"              ([string]$st.Baza.GetValue(9, 2) + "|" + [string]$st.Baza.GetValue(9, 3) + "|" + [string]$st.Baza.GetValue(9, 4) + "|" + [string]$st.Baza.GetValue(9, 5) + "|" + [string]$st.Baza.GetValue(9, 6) + "|" + [string]$st.Baza.GetValue(9, 7)) "NOWA BULKA|5900001000011|12|szt.|0.05|1.2"
+Check "ADDPROD - uruchomiono makro DodajNowyProdukt" $st.LastRun "'magazyn.xlsm'!DodajNowyProdukt"
+Check "ADDPROD - formularz wyczyszczony"      (($null -eq $st.Cells["Nowy produkt!B3"]) -and ($null -eq $st.Cells["Nowy produkt!B4"]) -and ($null -eq $st.Cells["Nowy produkt!B8"])) $true
+Check "ADDPROD - wrocono do arkusza Skanowanie" $st.ActiveSheetName "Skanowanie"
+Check "ADDPROD - kursor w B3"                 ("" + $st.Row + "," + $st.Col) "3,2"
+$r = T "1234|SCAN|5900001000011"
+Check "ADDPROD - nowy produkt od razu do zeskanowania" $r.Reply ("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "NOWA BULKA" + $tab + "12" + $tab + "szt." + $tab + "1.2" + $tab + "5%")
+
+$r = T (Np "" "WEDLINA NA WAGE" "1.5" "kg" "8" "29.99")
+Check "ADDPROD bez kodu (pusty pierwszy parametr) - odpowiedz" $r.Reply ("OK" + $tab + "ADDED" + $tab + "Dodano do bazy: WEDLINA NA WAGE (bez kodu), wiersz 10")
+Check "ADDPROD bez kodu - ilosc ulamkowa i VAT"  ([string]$st.Baza.GetValue(10, 4) + "|" + [string]$st.Baza.GetValue(10, 6) + "|" + ($null -eq $st.Baza.GetValue(10, 3))) "1.5|0.08|True"
+
+$global:FakeXl = New-FakeExcel -ActiveSheet "Usuwanie"
+$r = T (Np "" "TEST USUWANIE" "0" "szt." "0" "0")
+Check "ADDPROD w trybie Usuwanie - wraca do Usuwania" ($r.Reply.StartsWith("OK" + $tab + "ADDED") -and $global:FakeXl.State.ActiveSheetName -eq "Usuwanie") $true
+
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Check "ADDPROD - duplikat kodu"               (T (Np "5900000000017" "INNY" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Produkt o tym kodzie już istnieje w bazie: SOKOŁÓW PARÓWKI.")
+Check "ADDPROD - pusta nazwa"                 (T (Np "" "" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Wpisz nazwę produktu.")
+Check "ADDPROD - nazwa zaczyna sie od ="       (T (Np "" "=SUMA(1)" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Nazwa nie może zaczynać się od znaku = + - lub @.")
+Check "ADDPROD - za dluga nazwa"              (T (Np "" ("A" * 101) "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Nazwa produktu jest za długa (maksymalnie 100 znaków).")
+Check "ADDPROD - kod z niedozwolonym znakiem" (T (Np "12+3" "X" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
+Check "ADDPROD - ulamek dla szt."             (T (Np "" "X" "1.5" "szt." "5" "1")).Reply ("ERR" + $tab + "Dla j.m. 'szt.' wpisz liczbę całkowitą (ułamki tylko dla kg, g, l, m).")
+Check "ADDPROD - ujemna ilosc"                (T (Np "" "X" "-1" "szt." "5" "1")).Reply ("ERR" + $tab + "Ilość musi być liczbą nieujemną.")
+Check "ADDPROD - zly VAT"                     (T (Np "" "X" "1" "szt." "7" "1")).Reply ("ERR" + $tab + "VAT musi wynosić 0%, 5%, 8% lub 23%.")
+Check "ADDPROD - ujemna cena"                 (T (Np "" "X" "1" "szt." "5" "-1")).Reply ("ERR" + $tab + "Cena musi być liczbą nieujemną.")
+Check "ADDPROD - zla jednostka"               (T (Np "" "X" "1" "szt 1" "5" "1")).Reply ("ERR" + $tab + "Nieprawidłowa jednostka miary (np. szt., op., kg).")
+Check "ADDPROD - ilosc nie jest liczba"       (T (Np "" "X" "abc" "szt." "5" "1")).Reply ("ERR" + $tab + "Ilość, VAT i cena muszą być liczbami.")
+Check "ADDPROD - zla liczba pol"              (T "1234|ADDPROD|a`tb`tc").Reply ("ERR" + $tab + "Nieprawidłowe dane produktu.")
+Check "ADDPROD - bledy nie dotykaja Bazy"     ($null -eq $st.Baza.GetValue(9, 2)) $true
+Check "ADDPROD - nie uruchomiono makra przy blednych danych" $st.RunCount 0
+
+$st.Baza.SetValue("OSTATNI", 3000, 2)
+Check "ADDPROD - baza pelna"                  (T (Np "" "X" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Baza jest pełna.")
+$st.Baza.SetValue($null, 3000, 2)
+
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.RefuseAdd = $true
+$r = T (Np "" "X" "1" "szt." "5" "1")
+Check "ADDPROD odrzucony przez makro"         $r.Reply ("ERR" + $tab + "Excel nie dodał produktu. Sprawdź komunikat na komputerze.")
+Check "ADDPROD odrzucony - formularz posprzatany" ($null -eq $global:FakeXl.State.Cells["Nowy produkt!B4"]) $true
+
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.MacroMissing = $true
+$r = T (Np "" "X" "1" "szt." "5" "1")
+Check "ADDPROD gdy makra wylaczone"           $r.Reply ("ERR" + $tab + "Excel nie uruchomił makra. Sprawdź, czy plik magazynu jest otwarty z włączonymi makrami (żółty pasek Włącz zawartość).")
+Check "ADDPROD makra wylaczone - formularz posprzatany" ($null -eq $global:FakeXl.State.Cells["Nowy produkt!B4"]) $true
+
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.BusyOnRun = $true
+Check "ADDPROD - Excel zajety przy uruchamianiu makra" (T (Np "" "X" "1" "szt." "5" "1")).Reply ("BUSY" + $tab + "EXCEL")
+Check "ADDPROD zajety - formularz posprzatany" ($null -eq $global:FakeXl.State.Cells["Nowy produkt!B4"]) $true
+$global:FakeXl = New-FakeExcel
+$global:FakeXl.State.BusyHr = -2147418111
+Check "ADDPROD - Excel zajety"                (T (Np "" "X" "1" "szt." "5" "1")).Reply ("BUSY" + $tab + "EXCEL")
+$global:FakeXl = $null
+Check "ADDPROD bez Excela"                    (T (Np "" "X" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+
+# --- cofnij z telefonu ---
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Check "UNDOINFO - nic do cofniecia"           (T "1234|UNDOINFO|").Reply ("OK" + $tab + "NOUNDO")
+$st.Cells["Skanowanie!B3"] = $code
+$st.Row = 3; $st.Col = 3
+$null = T "1234|QTY|2"
+Check "UNDOINFO - opis ostatniej operacji"    (T "1234|UNDOINFO|").Reply ("OK" + $tab + "UNDOINFO" + $tab + "Cofnac: DODANO 2 - SOKOŁÓW PARÓWKI")
+$r = T "1234|UNDO|"
+Check "UNDO - odpowiedz"                      $r.Reply ("OK" + $tab + "UNDONE" + $tab + "Cofnieto: DODANO - SOKOŁÓW PARÓWKI")
+Check "UNDO - stan w Bazie przywrocony"      ([double]$st.Baza.GetValue(2, 4)) 25.0
+Check "UNDO - drugi raz nie ma czego cofac"   (T "1234|UNDOINFO|").Reply ("OK" + $tab + "NOUNDO")
+Check "UNDO - blad makra jest przekazany"     (T "1234|UNDO|").Reply ("ERR" + $tab + "Brak operacji do cofniecia.")
+$null = T (Np "" "COFNIJ MNIE" "3" "szt." "5" "1")
+$null = T "1234|UNDO|"
+Check "UNDO - cofa dodanie nowego produktu"   ($null -eq $st.Baza.GetValue(9, 2)) $true
+$st.TelefonMissing = $true
+Check "UNDOINFO bez modulu KOD 7"             (T "1234|UNDOINFO|").Reply ("ERR" + $tab + "Cofanie z telefonu wymaga dodatkowego modułu makr w Excelu (KOD 7 - patrz instrukcja).")
+Check "UNDO bez modulu KOD 7"                 (T "1234|UNDO|").Reply ("ERR" + $tab + "Cofanie z telefonu wymaga dodatkowego modułu makr w Excelu (KOD 7 - patrz instrukcja).")
+$st.TelefonMissing = $false
+$st.BusyOnRun = $true
+Check "UNDOINFO gdy Excel zajety"             (T "1234|UNDOINFO|").Reply ("BUSY" + $tab + "EXCEL")
+Check "UNDO gdy Excel zajety"                 (T "1234|UNDO|").Reply ("BUSY" + $tab + "EXCEL")
+$global:FakeXl = $null
+Check "UNDOINFO bez Excela"                   (T "1234|UNDOINFO|").Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+
+# --- wykrywanie komputera ---
+Check "Wykrywanie - odpowiedz na SKANER?"     (Handle-Discovery "SKANER?") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "3")
+Check "Wykrywanie - tolerancja bialych znakow" (Handle-Discovery "SKANER?`r`n") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "3")
+Check "Wykrywanie - ignoruje inne wiadomosci" ($null -eq (Handle-Discovery "cos innego")) $true
+Check "Wykrywanie - wielkosc liter ma znaczenie" ($null -eq (Handle-Discovery "skaner?")) $true
+
+# --- konsola: wylaczenie QuickEdit nie moze rzucac wyjatku (w CI nie ma konsoli - wynik moze byc False) ---
+$qe = $null
+try { $qe = [SkanerConsole]::WylaczQuickEdit(); $qeOk = $true } catch { $qeOk = $false }
+Check "SkanerConsole.WylaczQuickEdit nie rzuca wyjatku" $qeOk $true
+
+# --- autostart: skrot w folderze Autostart ---
+$asScript = (Resolve-Path (Join-Path $PSScriptRoot "..\odbiornik\autostart.ps1")).Path
+$asTokens = $null; $asErrs = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile($asScript, [ref]$asTokens, [ref]$asErrs)
+Check "skladnia autostart.ps1 (bledy parsera)" $asErrs.Count 0
+$asDir = Join-Path $env:TEMP ("autostart-test-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $asDir | Out-Null
+$null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $asScript on -Folder $asDir
+Check "autostart on - kod wyjscia" $LASTEXITCODE 0
+$lnk = Join-Path $asDir "Odbiornik skanera do Excela.lnk"
+Check "autostart on - powstal skrot" (Test-Path $lnk) $true
+if (Test-Path $lnk) {
+    $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+    Check "autostart - skrot uruchamia powershell.exe" ($sc.TargetPath -like "*powershell.exe") $true
+    Check "autostart - skrot wskazuje odbiornik.ps1"  ($sc.Arguments -like "*odbiornik.ps1*") $true
+    Check "autostart - okno zminimalizowane (WindowStyle 7)" ([int]$sc.WindowStyle) 7
+}
+$null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $asScript off -Folder $asDir
+Check "autostart off - kod wyjscia" $LASTEXITCODE 0
+Check "autostart off - skrot usuniety" (Test-Path $lnk) $false
+$null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $asScript off -Folder $asDir
+Check "autostart off drugi raz - bez bledu" $LASTEXITCODE 0
+$null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $asScript cos -Folder $asDir
+Check "autostart - nieznana akcja konczy sie bledem" $LASTEXITCODE 1
+Remove-Item $asDir -Recurse -Force -ErrorAction SilentlyContinue
+
 # --- 7. prawdziwy proces: TCP na porcie 5599 (bez Excela na maszynie testowej) ---
 Remove-Item Env:SKANER_NOLOOP -ErrorAction SilentlyContinue
 $outFile = Join-Path $env:TEMP "odbiornik-out.txt"
@@ -383,13 +709,30 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 Check "proces odbiornika nasluchuje na porcie" $ready $true
 if ($ready) {
-    Check "TCP: PING"                     (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM")
+    Check "TCP: PING"                     (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "3" + $tab + "0")
     Check "TCP: zly PIN (polskie znaki)"  (Send-Line "0000|PING|") ("ERR" + $tab + "Zły PIN.")
     Check "TCP: niedozwolone znaki"       (Send-Line "1234|SCAN|a+b") ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
     Check "TCP: QTY bez Excela"           (Send-Line "1234|QTY|2") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
     Check "TCP: SCAN bez Excela"          (Send-Line "1234|SCAN|5900000000017") ("OK" + $tab + "TYPED")
+    # wykrywanie komputera przez UDP (127.0.0.1:5598)
+    $uc = New-Object System.Net.Sockets.UdpClient
+    $uc.Client.ReceiveTimeout = 4000
+    $ub = [System.Text.Encoding]::UTF8.GetBytes("SKANER?")
+    $odp = $null
+    for ($i = 0; $i -lt 5 -and $null -eq $odp; $i++) {
+        [void]$uc.Send($ub, $ub.Length, "127.0.0.1", 5598)
+        try {
+            $rep = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Any, 0)
+            $odp = [System.Text.Encoding]::UTF8.GetString($uc.Receive([ref]$rep))
+        } catch { $odp = $null }
+    }
+    $uc.Close()
+    Check "UDP: odpowiedz na SKANER?" $odp ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "3")
     Start-Sleep -Milliseconds 800
-    Check "TCP: proces zyje po wpisaniu klawiszy (PING)" (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM")
+    Check "TCP: proces zyje po wpisaniu klawiszy (PING)" (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "3" + $tab + "0")
+    Check "TCP: MODE bez Excela"          (Send-Line "1234|MODE|REMOVE") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+    Check "TCP: SEARCH bez Excela"        (Send-Line "1234|SEARCH|parowki") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+    Check "TCP: nowy produkt - polskie znaki w nazwie"  (Send-Line ("1234|ADDPROD|" + $tab + "ŻÓŁTY SER" + $tab + "1" + $tab + "szt." + $tab + "23" + $tab + "5")) ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
 }
 try { Stop-Process -Id $proc.Id -Force } catch { }
 Write-Output "----- wyjscie procesu odbiornika -----"
