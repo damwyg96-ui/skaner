@@ -175,6 +175,21 @@ Co może nie działać / ograniczenia
   Excelu. Pierwsze uruchomienie jest testem - jeśli coś nie działa, napisz dokładnie, co widzisz.
 
 
+Arkusz DRUK (remanent do wydruku) - plik Szablon_magazyn_skaner_v15.xlsm
+------------------------------------------------------------------------
+- Arkusz "Druk" jest tylko do odczytu i tworzy się sam z arkusza Baza: produkty ze stanem większym
+  od 0 trafiają do czterech tabel wg stawki VAT (0, 5, 8 i 23%), a każda tabela kończy się wierszem RAZEM.
+  Nagłówek: REMANENT SKLEP "REMIX" 2026. Poprawki (ilości, ceny, nazwy, usuwanie) robisz w Bazie.
+- Ceny netto i brutto są liczone na podstawie przełącznika w arkuszu VAT (komórka B3: netto/brutto) - ma on
+  odpowiadać temu, w jakiej cenie wpisane są ceny w Bazie.
+- Produkt ze stanem, ale z pustą lub inną stawką VAT niż 0, 5, 8, 23%, nie trafia do tabel; na górze Druku
+  pojawia się wtedy czerwone ostrzeżenie z liczbą takich pozycji (uzupełnij stawkę w Bazie).
+- Wydruk: A4 pionowo. Makro w ThisWorkbook samo ustawia obszar wydruku tuż przed drukowaniem lub podglądem,
+  żeby nie drukować pustych stron. Gdyby mimo to wyszły puste strony: zaznacz tabele i wybierz
+  "Drukuj zaznaczenie".
+- Nie testowane w prawdziwym Excelu: działanie makra wydruku i szybkość przeliczania Druku przy skanowaniu.
+
+
 Aktualizacje aplikacji
 ----------------------
 Kod aplikacji jest w Twoim repozytorium GitHub (damwyg96-ui/skaner). Każda zmiana kodu na gałęzi main
