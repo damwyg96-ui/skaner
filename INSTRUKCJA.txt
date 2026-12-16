@@ -56,8 +56,9 @@ NOWOŚCI Z WERSJI 3.0 (nadal obowiązują)
     autozapis, dźwięk). Bez kodu: zostaw pole kodu puste. UWAGA: na komputerze NIE pojawia się już
     pytanie o dodanie produktu - całą obsługę masz na telefonie.
  4. COFNIJ (dół ekranu, "Cofnij ostatnią"). Pokazuje, co zostanie cofnięte, i po potwierdzeniu cofa (jak przycisk
-    Cofnij w Excelu). Wymaga jednorazowo wklejenia jednego dodatkowego modułu do Excela - KOD 7,
-    plik Kody_makr_v15_telefon.txt (instrukcja jest na jego początku, ok. 2 minuty).
+    Cofnij w Excelu). W pliku Szablon_magazyn_skaner_v15.xlsm te makra (dawny KOD 7) są JUŻ WBUDOWANE - nic
+    nie wklejasz. KOD 7 (plik Kody_makr_v15_telefon.txt) jest tylko dla starszych plików (v14 i wcześniejszych);
+    NIE wklejaj go do v15, bo nazwy makr by się powtórzyły i Excel zgłosi błąd.
  5. ZNAJDŹ KOMPUTER W SIECI. Ustawienia > "Znajdź komputer w sieci": telefon sam znajdzie komputer
     z uruchomionym odbiornikiem i wpisze adres IP (przy kilku komputerach pokaże listę z ich nazwami).
     Adres IP nie musi już być wpisywany ręcznie, nawet po zmianie przez router.
@@ -120,7 +121,8 @@ CZĘŚĆ C - pierwsze uruchomienie
 1. W aplikacji (przy pierwszym starcie otwierają się Ustawienia) dotknij "Znajdź komputer w sieci"
    (albo wpisz adres IP ręcznie), sprawdź port 5599 i PIN. Dotknij "ZAPISZ I TESTUJ".
    - Zielony komunikat "Odbiornik widzi Excela z bazą" = wszystko działa.
-   - Żółty komunikat o KOD 7 = działa wszystko oprócz cofania z telefonu (wklej KOD 7, patrz wyżej).
+   - Żółty komunikat o KOD 7 = działa wszystko oprócz cofania z telefonu (w v15 makra są wbudowane, więc
+     komunikat oznacza starszy plik - użyj v15 albo wklej KOD 7 do starego pliku, patrz wyżej).
    - Żółty komunikat "nie widzi otwartego Excela" = kody będą wpisywane, ale bez karty produktu.
      Otwórz plik w Excelu i dotknij ZAPISZ I TESTUJ jeszcze raz.
    - Żółty komunikat "stara wersja odbiornika" = na komputerze działa jeszcze stary odbiornik
@@ -171,7 +173,7 @@ Co może nie działać / ograniczenia
 - Odbiornik przyjmuje polecenia tylko z poprawnym PIN-em. Ruch w sieci Wi-Fi nie jest szyfrowany -
   używaj w zaufanej sieci (domowej/firmowej).
 - Aplikacja i odbiornik nie były testowane na prawdziwym telefonie ani na Twoim Excelu. Makra Excela
-  (w tym nowy KOD 7, uruchamianie makra DodajNowyProdukt przez odbiornik oraz zapis zmian w arkuszu Baza przy edycji) nie były uruchamiane w prawdziwym
+  (w tym wbudowane makra dla telefonu, uruchamianie makra DodajNowyProdukt przez odbiornik oraz zapis zmian w arkuszu Baza przy edycji) nie były uruchamiane w prawdziwym
   Excelu. Pierwsze uruchomienie jest testem - jeśli coś nie działa, napisz dokładnie, co widzisz.
 
 
