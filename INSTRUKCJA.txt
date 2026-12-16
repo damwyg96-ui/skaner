@@ -1,8 +1,27 @@
-﻿SKANER DO EXCELA v3.1 - INSTRUKCJA
+﻿SKANER DO EXCELA v3.2 - INSTRUKCJA
+
+CO NOWEGO W WERSJI 3.2
+======================
+Zainstaluj OBIE nowe części: aplikację (Skaner_do_Excela_v3.2.apk) i odbiornik (Odbiornik_PC_v3.2.zip).
+Nowa aplikacja ze starym odbiornikiem (i odwrotnie) działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
+
+ A. TRZECI PRZYCISK NA GÓRZE EKRANU: NOWY PRODUKT (obok DODAWANIE i USUWANIE).
+    - Dotknięcie przełącza Excela na arkusz "Nowy produkt" i ustawia kursor w B3 (tak jak przy Dodawaniu
+      i Usuwaniu dla ich arkuszy), a na telefonie od razu otwiera się formularz nowego produktu.
+    - Produkt bez kodu kreskowego: zostaw pole kodu puste, wpisz nazwę, ilość, cenę netto, jednostkę
+      i VAT, dotknij DODAJ DO BAZY. Po dodaniu Excel wraca na arkusz "Nowy produkt" (B3), a telefon
+      zostaje w trybie NOWY PRODUKT. Aby dodać kolejny produkt, dotknij NOWY PRODUKT jeszcze raz.
+    - Produkt z kodem: w trybie NOWY PRODUKT zeskanuj kod. Jeśli go nie ma w bazie, formularz otwiera się
+      od razu z tym kodem. Jeśli już jest, telefon pokaże "JUŻ JEST W BAZIE" z przyciskiem EDYTUJ PRODUKT
+      (kodu nie wpisuje do Excela).
+    - Kod można też zeskanować przy otwartym formularzu: wpisze się w puste pole kodu (gdy pole kodu jest
+      już wypełnione, kolejny skan go nie nadpisuje - wyczyść pole, jeśli chcesz zmienić kod skanerem).
+    - Przycisk "Szukaj" działa w trybach Dodawanie i Usuwanie (w trybie NOWY PRODUKT telefon o tym przypomni).
+    - Telefon pokazuje aktywny tryb także wtedy, gdy arkusz zmienisz ręcznie na komputerze.
 
 CO NOWEGO W WERSJI 3.1
-======================
-Zainstaluj OBIE nowe części: aplikację (Skaner_do_Excela_v3.1.apk) i odbiornik (Odbiornik_PC_v3.1.zip).
+----------------------
+Zainstaluj OBIE nowe części: aplikację (Skaner_do_Excela_v3.2.apk) i odbiornik (Odbiornik_PC_v3.2.zip).
 Nowa aplikacja ze starym odbiornikiem (i odwrotnie) działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
 
  0. EDYCJA PRODUKTU Z TELEFONU. Zmienisz wszystkie dane produktu: nazwę, kod kreskowy, ilość na stanie,
@@ -25,8 +44,8 @@ Nowa aplikacja ze starym odbiornikiem (i odwrotnie) działa tylko częściowo - 
 
 NOWOŚCI Z WERSJI 3.0 (nadal obowiązują)
 ----------------------------------------
- 1. PRZEŁĄCZNIK DODAWANIE / USUWANIE na górze ekranu telefonu. Jedno dotknięcie przełącza arkusz w Excelu
-    (Skanowanie <-> Usuwanie) i ustawia kursor w B3. Podświetlony przycisk pokazuje, który tryb jest aktywny
+ 1. PRZEŁĄCZNIK TRYBU na górze ekranu telefonu (DODAWANIE / USUWANIE, od wersji 3.2 także NOWY PRODUKT).
+    Jedno dotknięcie przełącza arkusz w Excelu (Skanowanie / Usuwanie / Nowy produkt) i ustawia kursor w B3. Podświetlony przycisk pokazuje, który tryb jest aktywny
     (telefon sprawdza to co kilka sekund, więc zmiana arkusza na komputerze też jest widoczna).
  2. SZUKAJ (dół ekranu, "Szukaj po nazwie"). Dla towarów bez kodu kreskowego, np. wędlin na wagę: wpisujesz fragment
     nazwy (polskie znaki niepotrzebne, np. "parowki sokolow"), dotykasz produktu z listy i podajesz ilość
@@ -65,7 +84,7 @@ otwarty z włączonymi makrami, telefon i komputer w tej samej sieci Wi-Fi.
 
 CZĘŚĆ A - instalacja aplikacji na telefonie
 -------------------------------------------
-1. Pobierz plik Skaner_do_Excela_v3.1.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
+1. Pobierz plik Skaner_do_Excela_v3.2.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
 2. Otwórz go na telefonie i zezwól na instalację z tego źródła. Zainstaluj NA WIERZCH starej wersji
    (bez odinstalowywania - ustawienia zostaną zachowane). Jeśli Google Play Protect ostrzega, wybierz
    "Zainstaluj mimo to" (aplikację zbudowano z Twojego repozytorium GitHub, nie pochodzi ze sklepu).
@@ -74,7 +93,7 @@ CZĘŚĆ A - instalacja aplikacji na telefonie
 
 CZĘŚĆ B - odbiornik na komputerze
 ---------------------------------
-1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.1.zip w stałe miejsce
+1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.2.zip w stałe miejsce
    (np. Dokumenty\Skaner). Używaj nowych plików, stare usuń.
 2. Opcjonalnie: otwórz odbiornik.ps1 w Notatniku i zmień PIN w linii  $Haslo = "1234"
    (same cyfry; ten sam PIN wpiszesz w aplikacji).
@@ -104,13 +123,15 @@ CZĘŚĆ C - pierwsze uruchomienie
    - Żółty komunikat o KOD 7 = działa wszystko oprócz cofania z telefonu (wklej KOD 7, patrz wyżej).
    - Żółty komunikat "nie widzi otwartego Excela" = kody będą wpisywane, ale bez karty produktu.
      Otwórz plik w Excelu i dotknij ZAPISZ I TESTUJ jeszcze raz.
-   - Żółty komunikat "stara wersja odbiornika" = na komputerze działa jeszcze stary odbiornik.
+   - Żółty komunikat "stara wersja odbiornika" = na komputerze działa jeszcze stary odbiornik
+     (zainstaluj odbiornik z paczki Odbiornik_PC_v3.2.zip - bez niego przycisk NOWY PRODUKT nie zadziała).
 2. Zamknij Ustawienia.
 
 
 CZĘŚĆ D - codzienne używanie
 ----------------------------
-1. W Excelu kliknij pole B3 w arkuszu Skanowanie albo Usuwanie (albo dotknij przełącznika trybu na telefonie).
+1. W Excelu kliknij pole B3 w arkuszu Skanowanie albo Usuwanie (albo dotknij przełącznika trybu na telefonie:
+   DODAWANIE, USUWANIE albo NOWY PRODUKT).
    Excel musi być aktywnym oknem (nie klikaj w inne programy).
 2. Skieruj aparat telefonu na kod. Na telefonie pojawi się karta: nazwa produktu, stan, cena, VAT.
 3. Wpisz ilość na telefonie (przyciski - i + albo klawiatura; kg można z przecinkiem) i dotknij
@@ -121,6 +142,8 @@ CZĘŚĆ D - codzienne używanie
 6. Pomyłka w ilości? "Cofnij" -> sprawdź opis -> COFNIJ.
 7. Zła nazwa, cena, VAT albo kod w bazie? "Edytuj produkt" na karcie (lub przycisk "Edytuj") -> popraw -> ZAPISZ ZMIANY.
 8. Nowy kod: karta "NIE MA W BAZIE" -> DODAJ NOWY PRODUKT -> uzupełnij nazwę i cenę -> DODAJ DO BAZY.
+9. Dużo nowych produktów (np. z faktury): dotknij NOWY PRODUKT na górze ekranu. Excel przechodzi na arkusz
+   "Nowy produkt", a telefon otwiera formularz (kod można zeskanować albo zostawić puste).
 
 Jeśli w ustawieniach wyłączysz "Wpisuj ilość na telefonie": telefon tylko pokazuje kartę, a ilość
 wpisujesz na komputerze, tak jak dotąd.
