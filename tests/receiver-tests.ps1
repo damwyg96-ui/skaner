@@ -730,6 +730,28 @@ Check "EDITPROD - zla liczba pol"            (T "1234|EDITPROD|2`tX").Reply ("ER
 Check "EDITPROD - cena nie jest liczba"      (T (Ep 3 "BANANY" "" "BANANY" "2.25" "kg" "0" "abc")).Reply ("ERR" + $tab + "Ilość, VAT i cena muszą być liczbami.")
 Check "EDITPROD - bledy nie zmieniaja Bazy"  $st.BazaWrites $before
 
+# liczby z wiecej niz 3 miejscami po przecinku: nietknieta cena/ilosc nie moze zostac zaokraglona w Bazie
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$st.Baza.SetValue(1.23456, 3, 4)
+$st.Baza.SetValue(5.9876, 3, 7)
+Check "GETPROD - liczby zaokraglone do 3 miejsc" (T "1234|GETPROD|3").Reply ("OK" + $tab + "PRODUCT" + $tab + "3" + $tab + "" + $tab + "BANANY" + $tab + "1.235" + $tab + "kg" + $tab + "5.988" + $tab + "5%")
+$r = T (Ep 3 "BANANY" "" "BANANY ZIELONE" "1.235" "kg" "5" "5.988")
+Check "EDITPROD - sama nazwa przy dlugich liczbach" $r.Reply ("OK" + $tab + "EDITED" + $tab + "Zapisano zmiany w: BANANY ZIELONE (nazwa)")
+Check "EDITPROD - zapisano tylko nazwe" $st.BazaWrites 1
+Check "EDITPROD - cena i ilosc nie zaokraglone" ([string]([double]$st.Baza.GetValue(3, 4)) + "|" + [string]([double]$st.Baza.GetValue(3, 7))) "1.23456|5.9876"
+$r = T (Ep 3 "BANANY ZIELONE" "" "BANANY ZIELONE" "1.235" "kg" "5" "6")
+Check "EDITPROD - prawdziwa zmiana ceny przy dlugich liczbach" $r.Reply ("OK" + $tab + "EDITED" + $tab + "Zapisano zmiany w: BANANY ZIELONE (cena)")
+Check "EDITPROD - nowa cena w Bazie" ([double]$st.Baza.GetValue(3, 7)) 6.0
+Check "EDITPROD - ilosc dalej nie zaokraglona" ([double]$st.Baza.GetValue(3, 4)) 1.23456
+
+# kod z literami: duplikat bez rozrozniania wielkosci liter (Excel tak samo go liczy)
+$st.Baza.SetValue("TEST A", 60, 2); $st.Baza.SetValue("abc-1", 60, 3); $st.Baza.SetValue(1.0, 60, 4)
+$st.Baza.SetValue("TEST B", 61, 2); $st.Baza.SetValue(1.0, 61, 4)
+$w = $st.BazaWrites
+Check "EDITPROD - kod zajety (inna wielkosc liter)" (T (Ep 61 "TEST B" "ABC-1" "TEST B" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Inny produkt ma już ten kod: TEST A.")
+Check "EDITPROD - odrzucony duplikat nic nie zapisal" $st.BazaWrites $w
+
 # autozapis nie moze blokowac edycji (makra wylaczone)
 $global:FakeXl = New-FakeExcel
 $global:FakeXl.State.MacroMissing = $true

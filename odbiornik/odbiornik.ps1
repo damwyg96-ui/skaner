@@ -538,7 +538,7 @@ function Edit-Product([int]$row, [string]$orig, [hashtable]$p) {
                 $k = $v[$r, 3]
                 if ($null -eq $k) { continue }
                 if ($k -is [double]) { $ks = $k.ToString("0", $Inv) } else { $ks = ([string]$k).Trim() }
-                if ($ks -ceq $p.Code) {
+                if ($ks -eq $p.Code) {   # bez rozrozniania wielkosci liter - tak jak sprawdza to Excel
                     $kto = Clean-Text $v[$r, 2]
                     if ($kto -eq "") { $kto = "(bez nazwy)" }
                     return (Result-Err ("Inny produkt ma już ten kod: " + $kto + "."))
@@ -549,11 +549,13 @@ function Edit-Product([int]$row, [string]$orig, [hashtable]$p) {
         $zm = New-Object System.Collections.ArrayList
         if ($stara.Name -cne $p.Name) { [void]$zm.Add("nazwa") }
         if ($stara.Code -cne $p.Code) { [void]$zm.Add("kod") }
-        if ([math]::Abs((Get-Number $v[$row, 4]) - $p.Qty) -gt 0.0000001) { [void]$zm.Add("ilość") }
+        # telefon dostaje liczby zaokraglone do 3 miejsc (Format-Num), wiec porownujemy tak samo - inaczej
+        # nietknieta cena 4,5714 zostalaby "zmieniona" na 4,571
+        if ([math]::Abs([math]::Round((Get-Number $v[$row, 4]), 3) - [math]::Round($p.Qty, 3)) -gt 0.0000001) { [void]$zm.Add("ilość") }
         if ($stara.Unit.ToLowerInvariant() -cne $p.Unit) { [void]$zm.Add("j.m.") }
         $vs = Get-VatPercent $v[$row, 6]
         if ($null -eq $vs -or [math]::Abs($vs - $p.Vat) -gt 0.0001) { [void]$zm.Add("VAT") }
-        if ([math]::Abs((Get-Number $v[$row, 7]) - $p.Price) -gt 0.0000001) { [void]$zm.Add("cena") }
+        if ([math]::Abs([math]::Round((Get-Number $v[$row, 7]), 3) - [math]::Round($p.Price, 3)) -gt 0.0000001) { [void]$zm.Add("cena") }
         if ($zm.Count -eq 0) { return @{ Ok = $true; Busy = $false; Text = "Bez zmian." } }
 
         $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
