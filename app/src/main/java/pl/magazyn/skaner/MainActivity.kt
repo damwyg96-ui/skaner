@@ -12,9 +12,16 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.Size
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.Camera
@@ -39,7 +46,7 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * Skaner kodów kreskowych -> komputer (Wi-Fi), wersja 2.
+ * Skaner kodów kreskowych -> komputer (Wi-Fi), wersja 3.
  *
  * Aplikacja skanuje kod aparatem i wysyła go do programu "odbiornik" na komputerze, który:
  *  - wpisuje kod (z Enterem) w aktywną komórkę Excela,
@@ -47,16 +54,23 @@ import java.util.concurrent.Executors
  *  - na życzenie przyjmuje ilość wpisaną na telefonie i wstawia ją w pole Ilość w Excelu.
  *
  * Protokół (jedna linia na żądanie, pola oddzielone tabulatorem w odpowiedzi):
- *   żądanie:  PIN|POLECENIE|treść          (POLECENIE = PING, SCAN, QTY, CANCEL)
+ *   żądanie:  PIN|POLECENIE|treść
+ *             POLECENIE = PING, SCAN, QTY, CANCEL, MODE, SEARCH, SELECT, ADDPROD, UNDOINFO, UNDO
  *   odpowiedź: OK<TAB>FOUND<TAB>tryb<TAB>nazwa<TAB>stan<TAB>j.m<TAB>cena<TAB>vat
- *              OK<TAB>NOTFOUND<TAB>tryb | OK<TAB>TYPED | OK<TAB>DONE<TAB>tekst | OK<TAB>PING<TAB>COM/NOCOM
+ *              OK<TAB>NOTFOUND<TAB>tryb | OK<TAB>TYPED | OK<TAB>DONE<TAB>tekst
+ *              OK<TAB>PING<TAB>COM/NOCOM<TAB>arkusz<TAB>wersja protokołu<TAB>wersja makr
+ *              OK<TAB>MODE<TAB>ADD/REMOVE | OK<TAB>LIST<TAB>ile<TAB>(wiersz,nazwa,stan,j.m,cena,vat)*
+ *              OK<TAB>ADDED<TAB>tekst | OK<TAB>UNDOINFO<TAB>opis | OK<TAB>NOUNDO | OK<TAB>UNDONE<TAB>tekst
  *              BUSY<TAB>WAITING|EXCEL|FOCUS | ERR<TAB>komunikat
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
-    private enum class Phase { SCANNING, BUSY, CARD, SETTINGS }
+    private enum class Phase { SCANNING, BUSY, CARD, SETTINGS, OVERLAY }
+
+    /** Rodzaj karty na dole: sama informacja, ilość, cofanie albo propozycja dodania nowego produktu. */
+    private enum class CardKind { INFO, QTY, UNDO, NEWPROD }
 
     private class Reply(val ok: Boolean, val f: List<String>, val error: String)
 
@@ -67,7 +81,14 @@ class MainActivity : AppCompatActivity() {
     private var currentMode = "OTHER"
     private var currentName = ""
     private var currentUnit = ""
-    private var qtyCardVisible = false
+    private var cardKind = CardKind.INFO
+    private var pendingCode = ""
+    private var serverSheet = ""
+    private var receiverProto = -1
+    private var pollInFlight = false
+    private var selectedVat = 23
+    private val vatChips = ArrayList<TextView>()
+    private var lastFound: List<Discovery.Found> = emptyList()
 
     private var lastCode = ""
     private var lastSentAt = 0L
@@ -75,9 +96,16 @@ class MainActivity : AppCompatActivity() {
     private val recent = ArrayList<String>()
     private val handler = Handler(Looper.getMainLooper())
     private val hideCardRunnable = Runnable { hideCard() }
+    private val pollRunnable = object : Runnable {
+        override fun run() {
+            pollOnce()
+            handler.postDelayed(this, POLL_MS)
+        }
+    }
 
     private val analysisExecutor = Executors.newSingleThreadExecutor()
     private val netExecutor = Executors.newSingleThreadExecutor()
+    private val discoveryExecutor = Executors.newSingleThreadExecutor()
 
     private val tone: ToneGenerator? by lazy {
         runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 90) }.getOrNull()
@@ -120,6 +148,7 @@ class MainActivity : AppCompatActivity() {
         binding.portInput.setText(prefs.getString("port", DEFAULT_PORT.toString()))
         binding.pinInput.setText(prefs.getString("pin", "1234"))
         binding.phoneQtySwitch.isChecked = prefs.getBoolean("phoneQty", true)
+        selectedVat = prefs.getInt("lastVat", 23)
 
         setConnection(if (binding.ipInput.text.isNullOrBlank()) CONN_NONE else CONN_UNKNOWN)
 
@@ -136,8 +165,45 @@ class MainActivity : AppCompatActivity() {
 
         binding.minusBtn.setOnClickListener { changeQty(-1.0) }
         binding.plusBtn.setOnClickListener { changeQty(1.0) }
-        binding.confirmBtn.setOnClickListener { confirmQty() }
+        binding.confirmBtn.setOnClickListener { onConfirmClicked() }
         binding.cancelBtn.setOnClickListener { cancelCard() }
+
+        binding.modeAddBtn.setOnClickListener { switchMode("ADD") }
+        binding.modeRemoveBtn.setOnClickListener { switchMode("REMOVE") }
+        renderMode()
+
+        binding.searchBtn.setOnClickListener { openSearch() }
+        binding.undoBtn.setOnClickListener { startUndo() }
+        binding.searchGoBtn.setOnClickListener { runSearch() }
+        binding.searchCloseBtn.setOnClickListener { closeSearch() }
+        binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                runSearch()
+                true
+            } else {
+                false
+            }
+        }
+
+        buildNewProductChips()
+        binding.npAddBtn.setOnClickListener { addNewProduct() }
+        binding.npCancelBtn.setOnClickListener { closeNewProduct() }
+        binding.findBtn.setOnClickListener { findComputers() }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when {
+                    binding.settingsOverlay.visibility == View.VISIBLE -> closeSettings()
+                    binding.searchOverlay.visibility == View.VISIBLE -> closeSearch()
+                    binding.newProdOverlay.visibility == View.VISIBLE -> closeNewProduct()
+                    binding.cardGroup.visibility == View.VISIBLE && phase == Phase.CARD -> cancelCard()
+                    else -> {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        })
 
         if (binding.ipInput.text.isNullOrBlank()) {
             openSettings()
@@ -148,6 +214,98 @@ class MainActivity : AppCompatActivity() {
         } else {
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        handler.removeCallbacks(pollRunnable)
+        handler.post(pollRunnable)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(pollRunnable)
+        super.onPause()
+    }
+
+    // ------------------------------------------------------------------ stan połączenia i tryb (odpytywanie PING)
+
+    private fun pollOnce() {
+        if (!pollingEnabled || phase != Phase.SCANNING || pollInFlight) return
+        if (binding.ipInput.text.isNullOrBlank()) return
+        pollInFlight = true
+        request("PING", "", POLL_TIMEOUT_MS) { r ->
+            pollInFlight = false
+            applyPing(r)
+        }
+    }
+
+    private fun applyPing(r: Reply) {
+        if (!r.ok || r.f.getOrNull(0) != "OK") {
+            setConnection(CONN_FAIL)
+            return
+        }
+        setConnection(CONN_OK)
+        receiverProto = r.f.getOrNull(4)?.toIntOrNull() ?: 2
+        val sheet = r.f.getOrNull(3)
+        if (sheet == "ADD" || sheet == "REMOVE" || sheet == "OTHER" || sheet == "NONE") {
+            serverSheet = sheet
+            renderMode()
+        }
+    }
+
+    private fun updateSheet(mode: String?) {
+        if (mode == "ADD" || mode == "REMOVE") {
+            serverSheet = mode
+            renderMode()
+        }
+    }
+
+    private fun renderMode() {
+        val add = serverSheet == "ADD"
+        val remove = serverSheet == "REMOVE"
+        binding.modeAddBtn.setBackgroundResource(if (add) R.drawable.bg_btn_green else R.drawable.bg_chip)
+        binding.modeRemoveBtn.setBackgroundResource(if (remove) R.drawable.bg_btn_red else R.drawable.bg_chip)
+        binding.modeAddBtn.setTextColor(if (add) COLOR_WHITE else COLOR_SECONDARY)
+        binding.modeRemoveBtn.setTextColor(if (remove) COLOR_WHITE else COLOR_SECONDARY)
+    }
+
+    private fun switchMode(mode: String) {
+        if (phase != Phase.SCANNING) return
+        phase = Phase.BUSY
+        request("MODE", mode, MODE_TIMEOUT_MS) { r ->
+            phase = Phase.SCANNING
+            if (!r.ok) {
+                setConnection(CONN_FAIL)
+                showCard("BŁĄD", COLOR_RED, "Nie przełączono trybu", r.error)
+                feedback(false)
+                hideCardLater(5000)
+            } else if (r.f.getOrNull(0) == "OK" && r.f.getOrNull(1) == "MODE") {
+                setConnection(CONN_OK)
+                serverSheet = r.f.getOrNull(2) ?: mode
+                renderMode()
+                feedback(true)
+            } else if (r.f.getOrNull(0) == "BUSY") {
+                showCard("CZEKAJ", COLOR_AMBER, "Nie przełączono trybu", busyText(r.f.getOrNull(1)))
+                feedback(false)
+                hideCardLater(5000)
+            } else {
+                showCard("BŁĄD", COLOR_RED, "Nie przełączono trybu", friendlyErr(r.f.getOrNull(1)))
+                feedback(false)
+                hideCardLater(6000)
+            }
+        }
+    }
+
+    private fun busyText(kind: String?): String = when (kind) {
+        "WAITING" -> "Najpierw wpisz ilość poprzedniego produktu (kursor czeka w polu Ilość na komputerze)."
+        "FOCUS" -> "Na komputerze aktywne jest inne okno niż Excel. Kliknij w Excela i spróbuj ponownie."
+        else -> "Excel jest zajęty (edycja komórki albo otwarte okno dialogowe). Zamknij je i spróbuj ponownie."
+    }
+
+    private fun friendlyErr(msg: String?): String {
+        if (msg == null) return "Sprawdź PIN w ustawieniach."
+        if (msg.startsWith("Nieznane polecenie")) return "Odbiornik na komputerze jest w starej wersji. Zainstaluj odbiornik w wersji 3."
+        return msg
     }
 
     // ------------------------------------------------------------------ aparat
@@ -262,14 +420,26 @@ class MainActivity : AppCompatActivity() {
             "OK" -> when (f.getOrNull(1)) {
                 "FOUND" -> showFound(f)
                 "NOTFOUND" -> {
-                    showCard(
-                        "NIE MA W BAZIE", COLOR_RED, "Kod: $code",
-                        "Na komputerze pojawiło się pytanie o dodanie produktu. Odpowiedz tam (OK = dodaj, Anuluj = rezygnacja)."
-                    )
+                    updateSheet(f.getOrNull(2))
                     feedback(false)
                     addRecent("Nie znaleziono: $code")
-                    phase = Phase.SCANNING
-                    hideCardLater(6000)
+                    if (receiverProto in 0..2) {
+                        // stary odbiornik wpisał kod w Excela i pokazał tam własne pytanie
+                        showCard(
+                            "NIE MA W BAZIE", COLOR_RED, "Kod: $code",
+                            "Na komputerze pojawiło się pytanie o dodanie produktu. Odpowiedz tam (OK = dodaj, Anuluj = rezygnacja)."
+                        )
+                        phase = Phase.SCANNING
+                        hideCardLater(6000)
+                    } else {
+                        pendingCode = code
+                        showCard(
+                            "NIE MA W BAZIE", COLOR_RED, "Kod: $code",
+                            "Nie ma takiego produktu w bazie. Dodać go jako nowy?",
+                            kind = CardKind.NEWPROD, confirmLabel = "DODAJ NOWY PRODUKT"
+                        )
+                        phase = Phase.CARD
+                    }
                 }
                 else -> {
                     showCard(
@@ -282,18 +452,13 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             "BUSY" -> {
-                val text = when (f.getOrNull(1)) {
-                    "WAITING" -> "Najpierw wpisz ilość poprzedniego produktu (kursor czeka w polu Ilość na komputerze)."
-                    "FOCUS" -> "Na komputerze aktywne jest inne okno niż Excel. Kliknij w Excela i zeskanuj ponownie."
-                    else -> "Excel jest zajęty (edycja komórki albo otwarte okno dialogowe). Zamknij je i zeskanuj ponownie."
-                }
-                showCard("CZEKAJ", COLOR_AMBER, "Kod nie został wpisany", text)
+                showCard("CZEKAJ", COLOR_AMBER, "Kod nie został wpisany", busyText(f.getOrNull(1)))
                 feedback(false)
                 phase = Phase.SCANNING
                 hideCardLater(5000)
             }
             else -> {
-                showCard("BŁĄD", COLOR_RED, "Komputer odrzucił kod", f.getOrNull(1) ?: "Sprawdź PIN w ustawieniach.")
+                showCard("BŁĄD", COLOR_RED, "Komputer odrzucił kod", friendlyErr(f.getOrNull(1)))
                 feedback(false)
                 phase = Phase.SCANNING
                 hideCardLater(6000)
@@ -318,6 +483,7 @@ class MainActivity : AppCompatActivity() {
         currentMode = mode
         currentName = name
         currentUnit = unit
+        updateSheet(mode)
         feedback(true)
 
         val phoneQty = binding.phoneQtySwitch.isChecked
@@ -327,7 +493,7 @@ class MainActivity : AppCompatActivity() {
                 if (remove) "USUWANIE" else "DODAWANIE",
                 if (remove) COLOR_RED else COLOR_GREEN,
                 name, info,
-                showQty = true,
+                kind = CardKind.QTY,
                 unit = unit,
                 confirmLabel = if (remove) "USUŃ" else "DODAJ",
                 confirmRed = remove
@@ -402,7 +568,7 @@ class MainActivity : AppCompatActivity() {
             phase = Phase.CARD
             val msg = when (f.getOrNull(0)) {
                 "BUSY" -> "Excel jest zajęty (edycja komórki albo okno dialogowe). Zamknij je i spróbuj ponownie."
-                else -> f.getOrNull(1) ?: "Nie udało się zapisać ilości."
+                else -> friendlyErr(f.getOrNull(1) ?: "Nie udało się zapisać ilości.")
             }
             binding.infoView.text = msg
             binding.infoView.setTextColor(COLOR_RED)
@@ -411,7 +577,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun cancelCard() {
-        if (qtyCardVisible && phase == Phase.CARD) {
+        if (cardKind == CardKind.QTY && phase == Phase.CARD) {
             // Wyczyść oczekujący kod w Excelu (nie czekamy na odpowiedź).
             request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
         }
@@ -433,13 +599,15 @@ class MainActivity : AppCompatActivity() {
         chipColor: Int,
         title: String,
         info: String,
-        showQty: Boolean = false,
+        kind: CardKind = CardKind.INFO,
         unit: String = "",
         confirmLabel: String = "",
         confirmRed: Boolean = false
     ) {
         handler.removeCallbacks(hideCardRunnable)
-        qtyCardVisible = showQty
+        cardKind = kind
+        val showQty = kind == CardKind.QTY
+        val showButtons = kind != CardKind.INFO
         binding.idleGroup.visibility = View.GONE
         binding.cardGroup.visibility = View.VISIBLE
         binding.modeChip.text = chip
@@ -449,24 +617,34 @@ class MainActivity : AppCompatActivity() {
         binding.infoView.setTextColor(COLOR_SECONDARY)
         binding.infoView.visibility = if (info.isEmpty()) View.GONE else View.VISIBLE
 
-        val vis = if (showQty) View.VISIBLE else View.GONE
-        binding.qtyRow.visibility = vis
-        binding.confirmBtn.visibility = vis
-        binding.cancelBtn.visibility = vis
-        if (showQty) {
-            binding.unitView.text = unit
+        binding.qtyRow.visibility = if (showQty) View.VISIBLE else View.GONE
+        val btnVis = if (showButtons) View.VISIBLE else View.GONE
+        binding.confirmBtn.visibility = btnVis
+        binding.cancelBtn.visibility = btnVis
+        if (showQty) binding.unitView.text = unit
+        if (showButtons) {
             binding.confirmBtn.text = confirmLabel
             binding.confirmBtn.setBackgroundResource(if (confirmRed) R.drawable.bg_btn_red else R.drawable.bg_btn_green)
+            setCardButtonsEnabled(true)
+        }
+    }
+
+    private fun onConfirmClicked() {
+        when (cardKind) {
+            CardKind.QTY -> confirmQty()
+            CardKind.UNDO -> doUndo()
+            CardKind.NEWPROD -> openNewProduct(pendingCode)
+            CardKind.INFO -> {}
         }
     }
 
     private fun hideCard() {
         handler.removeCallbacks(hideCardRunnable)
-        qtyCardVisible = false
+        cardKind = CardKind.INFO
         binding.cardGroup.visibility = View.GONE
         binding.idleGroup.visibility = View.VISIBLE
         hideKeyboard()
-        if (phase != Phase.SETTINGS) phase = Phase.SCANNING
+        if (phase != Phase.SETTINGS && phase != Phase.OVERLAY) phase = Phase.SCANNING
     }
 
     private fun hideCardLater(ms: Long) {
@@ -484,6 +662,379 @@ class MainActivity : AppCompatActivity() {
         recent.add(0, "$time  $text")
         while (recent.size > 4) recent.removeAt(recent.size - 1)
         binding.recentView.text = recent.joinToString("\n")
+    }
+
+    // ------------------------------------------------------------------ cofnij ostatnią operację
+
+    private fun startUndo() {
+        if (phase != Phase.SCANNING) return
+        phase = Phase.BUSY
+        request("UNDOINFO", "", UNDO_TIMEOUT_MS) { r -> onUndoInfo(r) }
+    }
+
+    private fun onUndoInfo(r: Reply) {
+        if (!r.ok) {
+            setConnection(CONN_FAIL)
+            showCard("BŁĄD", COLOR_RED, "Nie udało się sprawdzić historii", r.error)
+            feedback(false)
+            phase = Phase.SCANNING
+            hideCardLater(6000)
+            return
+        }
+        setConnection(CONN_OK)
+        val f = r.f
+        if (f.getOrNull(0) == "OK" && f.getOrNull(1) == "NOUNDO") {
+            showCard("COFNIJ", COLOR_AMBER, "Nie ma czego cofać", "W historii nie ma operacji do cofnięcia.")
+            phase = Phase.SCANNING
+            hideCardLater(3500)
+        } else if (f.getOrNull(0) == "OK" && f.getOrNull(1) == "UNDOINFO") {
+            showCard(
+                "COFNIJ OSTATNIĄ OPERACJĘ", COLOR_AMBER, "Cofnąć tę operację?", f.getOrNull(2) ?: "",
+                kind = CardKind.UNDO, confirmLabel = "COFNIJ", confirmRed = true
+            )
+            phase = Phase.CARD
+        } else if (f.getOrNull(0) == "BUSY") {
+            showCard("CZEKAJ", COLOR_AMBER, "Nie można cofnąć", busyText(f.getOrNull(1)))
+            feedback(false)
+            phase = Phase.SCANNING
+            hideCardLater(5000)
+        } else {
+            showCard("BŁĄD", COLOR_RED, "Nie można cofnąć", friendlyErr(f.getOrNull(1)))
+            feedback(false)
+            phase = Phase.SCANNING
+            hideCardLater(8000)
+        }
+    }
+
+    private fun doUndo() {
+        if (phase != Phase.CARD || cardKind != CardKind.UNDO) return
+        phase = Phase.BUSY
+        setCardButtonsEnabled(false)
+        request("UNDO", "", UNDO_TIMEOUT_MS) { r ->
+            setCardButtonsEnabled(true)
+            val f = r.f
+            if (r.ok && f.getOrNull(0) == "OK" && f.getOrNull(1) == "UNDONE") {
+                setConnection(CONN_OK)
+                val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Cofnięto ostatnią operację."
+                showCard("COFNIĘTO", COLOR_AMBER, text, "")
+                addRecent(text)
+                feedbackDone()
+                phase = Phase.SCANNING
+                lastSentAt = System.currentTimeMillis()
+                hideCardLater(3500)
+            } else {
+                if (!r.ok) setConnection(CONN_FAIL)
+                phase = Phase.CARD
+                binding.infoView.visibility = View.VISIBLE
+                binding.infoView.text = when {
+                    !r.ok -> r.error
+                    f.getOrNull(0) == "BUSY" -> busyText(f.getOrNull(1))
+                    else -> friendlyErr(f.getOrNull(1))
+                }
+                binding.infoView.setTextColor(COLOR_RED)
+                feedback(false)
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ szukanie po nazwie
+
+    private fun openSearch() {
+        if (phase != Phase.SCANNING) return
+        phase = Phase.OVERLAY
+        binding.searchInput.setText("")
+        binding.searchStatus.text = ""
+        binding.searchStatus.setTextColor(COLOR_SECONDARY)
+        binding.searchResults.removeAllViews()
+        binding.searchOverlay.visibility = View.VISIBLE
+        binding.searchInput.requestFocus()
+        showKeyboard(binding.searchInput)
+    }
+
+    private fun closeSearch() {
+        hideKeyboard()
+        binding.searchOverlay.visibility = View.GONE
+        phase = Phase.SCANNING
+    }
+
+    private fun runSearch() {
+        val q = binding.searchInput.text.toString().trim()
+        if (q.length < 2) {
+            binding.searchStatus.text = "Wpisz co najmniej 2 znaki."
+            binding.searchStatus.setTextColor(COLOR_AMBER)
+            return
+        }
+        hideKeyboard()
+        binding.searchStatus.text = "Szukam..."
+        binding.searchStatus.setTextColor(COLOR_SECONDARY)
+        binding.searchResults.removeAllViews()
+        request("SEARCH", q, SEARCH_TIMEOUT_MS) { r -> onSearchReply(r) }
+    }
+
+    private fun onSearchReply(r: Reply) {
+        if (binding.searchOverlay.visibility != View.VISIBLE) return
+        if (!r.ok) {
+            setConnection(CONN_FAIL)
+            showSearchError(r.error)
+            return
+        }
+        setConnection(CONN_OK)
+        val f = r.f
+        if (f.getOrNull(0) == "BUSY") {
+            showSearchError(busyText(f.getOrNull(1)))
+            return
+        }
+        if (f.getOrNull(0) != "OK" || f.getOrNull(1) != "LIST") {
+            showSearchError(friendlyErr(f.getOrNull(1)))
+            return
+        }
+        val total = f.getOrNull(2)?.toIntOrNull() ?: 0
+        val items = f.drop(3).chunked(6).filter { it.size == 6 }
+        if (total == 0 || items.isEmpty()) {
+            binding.searchStatus.text = "Nie znaleziono żadnego produktu. Spróbuj krótszego fragmentu nazwy."
+            binding.searchStatus.setTextColor(COLOR_AMBER)
+            return
+        }
+        binding.searchStatus.text = if (total > items.size) {
+            "Znaleziono $total. Pokazuję pierwsze ${items.size} - dopisz kolejne słowo, żeby zawęzić."
+        } else {
+            "Znaleziono: $total. Dotknij produktu:"
+        }
+        binding.searchStatus.setTextColor(COLOR_SECONDARY)
+        for (item in items) {
+            val row = item[0]
+            val stock = item[2].replace('.', ',').ifEmpty { "0" }
+            val price = item[4].replace('.', ',')
+            val sub = buildString {
+                append("stan: ").append(stock).append(' ').append(item[3])
+                if (price.isNotEmpty()) append("  ·  ").append(price).append(" zł")
+            }
+            val b = Button(this)
+            b.isAllCaps = false
+            b.setBackgroundResource(R.drawable.bg_btn_neutral)
+            b.setTextColor(COLOR_WHITE)
+            b.textSize = 16f
+            b.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            b.setPadding(dp(14), dp(10), dp(14), dp(10))
+            b.text = item[1] + "\n" + sub
+            b.tag = row
+            b.setOnClickListener { selectProduct(row) }
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            lp.topMargin = dp(6)
+            binding.searchResults.addView(b, lp)
+        }
+    }
+
+    private fun showSearchError(text: String) {
+        binding.searchStatus.text = text
+        binding.searchStatus.setTextColor(COLOR_RED)
+        feedback(false)
+    }
+
+    private fun setSearchEnabled(enabled: Boolean) {
+        binding.searchGoBtn.isEnabled = enabled
+        for (i in 0 until binding.searchResults.childCount) binding.searchResults.getChildAt(i).isEnabled = enabled
+    }
+
+    private fun selectProduct(row: String) {
+        setSearchEnabled(false)
+        binding.searchStatus.text = "Wybieram produkt..."
+        binding.searchStatus.setTextColor(COLOR_SECONDARY)
+        request("SELECT", row, SELECT_TIMEOUT_MS) { r ->
+            setSearchEnabled(true)
+            val f = r.f
+            if (r.ok && f.getOrNull(0) == "OK" && f.getOrNull(1) == "FOUND") {
+                setConnection(CONN_OK)
+                hideKeyboard()
+                binding.searchOverlay.visibility = View.GONE
+                phase = Phase.SCANNING
+                showFound(f)
+            } else if (!r.ok) {
+                setConnection(CONN_FAIL)
+                showSearchError(r.error)
+            } else if (f.getOrNull(0) == "BUSY") {
+                showSearchError(busyText(f.getOrNull(1)))
+            } else {
+                showSearchError(friendlyErr(f.getOrNull(1)))
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ nowy produkt z telefonu
+
+    private fun buildNewProductChips() {
+        for (u in listOf("szt.", "op.", "kg", "l", "m")) {
+            addChip(binding.npUnitRow, u) { binding.npUnit.setText(u) }
+        }
+        for (v in listOf(0, 5, 8, 23)) {
+            val chip = addChip(binding.npVatRow, "$v%") {
+                selectedVat = v
+                renderVat()
+            }
+            chip.tag = v
+            vatChips.add(chip)
+        }
+        renderVat()
+    }
+
+    private fun addChip(row: LinearLayout, label: String, onClick: () -> Unit): TextView {
+        val t = TextView(this)
+        t.text = label
+        t.textSize = 15f
+        t.gravity = Gravity.CENTER
+        t.setTextColor(COLOR_WHITE)
+        t.setBackgroundResource(R.drawable.bg_chip)
+        t.isClickable = true
+        t.isFocusable = true
+        t.setOnClickListener { onClick() }
+        val lp = LinearLayout.LayoutParams(0, dp(44), 1f)
+        lp.marginEnd = dp(6)
+        row.addView(t, lp)
+        return t
+    }
+
+    private fun renderVat() {
+        for (c in vatChips) {
+            val sel = (c.tag as? Int) == selectedVat
+            c.setBackgroundResource(if (sel) R.drawable.bg_btn_green else R.drawable.bg_chip)
+        }
+    }
+
+    private fun openNewProduct(code: String) {
+        hideCard()
+        phase = Phase.OVERLAY
+        binding.npCode.setText(code)
+        binding.npName.setText("")
+        binding.npQty.setText("1")
+        binding.npPrice.setText("")
+        binding.npUnit.setText("szt.")
+        binding.npStatus.text = ""
+        binding.npStatus.setTextColor(COLOR_SECONDARY)
+        binding.npAddBtn.isEnabled = true
+        renderVat()
+        binding.newProdOverlay.visibility = View.VISIBLE
+        binding.npName.requestFocus()
+        showKeyboard(binding.npName)
+    }
+
+    private fun closeNewProduct() {
+        hideKeyboard()
+        binding.newProdOverlay.visibility = View.GONE
+        phase = Phase.SCANNING
+    }
+
+    private fun npError(text: String) {
+        binding.npStatus.text = text
+        binding.npStatus.setTextColor(COLOR_RED)
+    }
+
+    private fun addNewProduct() {
+        if (phase != Phase.OVERLAY) return
+        val name = binding.npName.text.toString().replace(Regex("[\\t\\r\\n]+"), " ").trim()
+        val code = binding.npCode.text.toString().replace(Regex("[\\t\\r\\n]+"), " ").trim()
+        val unit = binding.npUnit.text.toString().trim()
+        val qtyText = binding.npQty.text.toString().trim().replace(',', '.')
+        val priceText = binding.npPrice.text.toString().trim().replace(',', '.')
+        if (name.isEmpty()) return npError("Wpisz nazwę produktu.")
+        if (unit.isEmpty()) return npError("Wpisz jednostkę miary (np. szt.).")
+        val qty = qtyText.toDoubleOrNull()
+        if (qty == null || qty < 0.0) return npError("Ilość musi być liczbą (może być 0).")
+        if (priceText.isEmpty()) return npError("Wpisz cenę brutto (może być 0).")
+        val price = priceText.toDoubleOrNull()
+        if (price == null || price < 0.0) return npError("Cena musi być liczbą (np. 4,50).")
+
+        hideKeyboard()
+        binding.npAddBtn.isEnabled = false
+        binding.npStatus.text = "Dodaję do bazy..."
+        binding.npStatus.setTextColor(COLOR_SECONDARY)
+        val payload = listOf(code, name, qtyText, unit, selectedVat.toString(), priceText).joinToString("\t")
+        request("ADDPROD", payload, ADDPROD_TIMEOUT_MS) { r ->
+            binding.npAddBtn.isEnabled = true
+            val f = r.f
+            if (r.ok && f.getOrNull(0) == "OK" && f.getOrNull(1) == "ADDED") {
+                setConnection(CONN_OK)
+                getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("lastVat", selectedVat).apply()
+                val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Dodano do bazy: $name"
+                binding.newProdOverlay.visibility = View.GONE
+                phase = Phase.SCANNING
+                showCard("DODANO DO BAZY", COLOR_GREEN, text, "")
+                addRecent(text)
+                feedbackDone()
+                lastSentAt = System.currentTimeMillis()
+                hideCardLater(4500)
+            } else {
+                if (!r.ok) setConnection(CONN_FAIL)
+                feedback(false)
+                npError(
+                    when {
+                        !r.ok -> r.error
+                        f.getOrNull(0) == "BUSY" -> busyText(f.getOrNull(1))
+                        else -> friendlyErr(f.getOrNull(1))
+                    }
+                )
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ znajdowanie komputera w sieci
+
+    private fun findComputers() {
+        binding.findBtn.isEnabled = false
+        binding.findList.removeAllViews()
+        binding.settingsStatus.text = "Szukam komputera w sieci Wi-Fi..."
+        binding.settingsStatus.setTextColor(COLOR_SECONDARY)
+        discoveryExecutor.execute {
+            val found = runCatching { Discovery.find(Discovery.broadcastTargets(), DISCOVERY_MS) }.getOrDefault(emptyList())
+            runOnUiThread { onDiscovered(found) }
+        }
+    }
+
+    private fun onDiscovered(list: List<Discovery.Found>) {
+        binding.findBtn.isEnabled = true
+        lastFound = list
+        when (list.size) {
+            0 -> {
+                binding.settingsStatus.text = "Nie znalazłem komputera. Sprawdź, czy odbiornik jest uruchomiony, a telefon jest w tej samej sieci Wi-Fi " +
+                    "(albo wpisz adres IP ręcznie)."
+                binding.settingsStatus.setTextColor(COLOR_AMBER)
+                feedback(false)
+            }
+            1 -> useComputer(list[0], true)
+            else -> {
+                binding.settingsStatus.text = "Znaleziono ${list.size} komputery. Wybierz właściwy:"
+                binding.settingsStatus.setTextColor(COLOR_SECONDARY)
+                for (c in list) {
+                    val b = Button(this)
+                    b.isAllCaps = false
+                    b.setBackgroundResource(R.drawable.bg_btn_neutral)
+                    b.setTextColor(COLOR_WHITE)
+                    b.textSize = 15f
+                    b.text = c.name + "  (" + c.ip + ")"
+                    b.setOnClickListener { useComputer(c, true) }
+                    val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48))
+                    lp.topMargin = dp(6)
+                    binding.findList.addView(b, lp)
+                }
+            }
+        }
+    }
+
+    private fun useComputer(c: Discovery.Found, test: Boolean) {
+        binding.ipInput.setText(c.ip)
+        binding.portInput.setText(c.port.toString())
+        binding.findList.removeAllViews()
+        binding.settingsStatus.text = "Znaleziono komputer: ${c.name} (${c.ip})."
+        binding.settingsStatus.setTextColor(COLOR_GREEN)
+        if (test) saveAndTest()
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun showKeyboard(v: View) {
+        v.postDelayed({
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showSoftInput(v, InputMethodManager.SHOW_IMPLICIT)
+        }, 150)
     }
 
     // ------------------------------------------------------------------ ustawienia
@@ -516,7 +1067,7 @@ class MainActivity : AppCompatActivity() {
         hideKeyboard()
         binding.settingsStatus.text = "Łączę z komputerem..."
         binding.settingsStatus.setTextColor(COLOR_SECONDARY)
-        request("PING", "", PING_TIMEOUT_MS) { r ->
+        request("PING", "FULL", PING_TIMEOUT_MS) { r ->
             if (!r.ok) {
                 setConnection(CONN_FAIL)
                 binding.settingsStatus.text = r.error
@@ -524,13 +1075,24 @@ class MainActivity : AppCompatActivity() {
                 feedback(false)
             } else if (r.f.getOrNull(0) == "OK") {
                 setConnection(CONN_OK)
+                applyPing(r)
                 val com = r.f.getOrNull(2) == "COM"
-                binding.settingsStatus.text = if (com) {
-                    "Połączono. Odbiornik widzi Excela z bazą, więc karta produktu będzie działać."
+                val macroVer = r.f.getOrNull(5)?.toIntOrNull() ?: 0
+                val oldReceiver = receiverProto in 0..2
+                val text = StringBuilder()
+                if (com) {
+                    text.append("Połączono. Odbiornik widzi Excela z bazą, więc karta produktu będzie działać.")
+                    if (oldReceiver) {
+                        text.append(" Uwaga: na komputerze działa stara wersja odbiornika - zainstaluj wersję 3, żeby korzystać ze wszystkich funkcji.")
+                    } else if (macroVer < 1) {
+                        text.append(" Cofanie z telefonu wymaga jeszcze wklejenia KOD 7 do Excela (opis w instrukcji).")
+                    }
                 } else {
-                    "Połączono, ale odbiornik nie widzi otwartego Excela z arkuszem \"Baza\". Kody będą wpisywane, bez karty produktu. Otwórz plik w Excelu na komputerze i kliknij Zapisz i testuj ponownie."
+                    text.append("Połączono, ale odbiornik nie widzi otwartego Excela z arkuszem \"Baza\". Kody będą wpisywane, bez karty produktu. Otwórz plik w Excelu na komputerze i kliknij Zapisz i testuj ponownie.")
                 }
-                binding.settingsStatus.setTextColor(if (com) COLOR_GREEN else COLOR_AMBER)
+                binding.settingsStatus.text = text.toString()
+                val warn = !com || oldReceiver || macroVer < 1
+                binding.settingsStatus.setTextColor(if (warn) COLOR_AMBER else COLOR_GREEN)
                 feedback(true)
             } else {
                 setConnection(CONN_FAIL)
@@ -586,15 +1148,28 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacksAndMessages(null)
         analysisExecutor.shutdown()
         netExecutor.shutdown()
+        discoveryExecutor.shutdown()
         runCatching { scanner.close() }
         runCatching { tone?.release() }
     }
 
     companion object {
+        /** Okresowe sprawdzanie połączenia (PING). Testy automatyczne wyłączają je, żeby liczyć żądania. */
+        @Volatile
+        var pollingEnabled = true
+
         private const val PREFS = "cfg"
         private const val DEFAULT_PORT = 5599
         private const val CONNECT_TIMEOUT_MS = 2500
         private const val PING_TIMEOUT_MS = 6000
+        private const val POLL_MS = 5000L
+        private const val POLL_TIMEOUT_MS = 3500
+        private const val MODE_TIMEOUT_MS = 8000
+        private const val SEARCH_TIMEOUT_MS = 15000
+        private const val SELECT_TIMEOUT_MS = 10000
+        private const val ADDPROD_TIMEOUT_MS = 30000
+        private const val UNDO_TIMEOUT_MS = 15000
+        private const val DISCOVERY_MS = 2600
         private const val SCAN_TIMEOUT_MS = 6000
         private const val QTY_TIMEOUT_MS = 20000
         private const val CANCEL_TIMEOUT_MS = 4000

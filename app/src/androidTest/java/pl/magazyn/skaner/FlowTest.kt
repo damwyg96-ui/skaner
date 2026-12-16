@@ -3,7 +3,9 @@ package pl.magazyn.skaner
 import android.Manifest
 import android.content.Context
 import android.os.ParcelFileDescriptor
+import android.graphics.Color
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
@@ -12,12 +14,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -58,6 +64,42 @@ class MockPc(port: Int, private val handler: (String) -> String) {
     }
 }
 
+/** Atrapa odbiornika w roli "wykrywanie komputera" (UDP 5598): odpowiada na SKANER?. */
+class MockUdp(port: Int, private val reply: String) {
+    @Volatile
+    private var running = true
+    private val socket = DatagramSocket(port, InetAddress.getByName("127.0.0.1"))
+    val received = CopyOnWriteArrayList<String>()
+
+    init {
+        Thread {
+            val buf = ByteArray(256)
+            while (running) {
+                try {
+                    val p = DatagramPacket(buf, buf.size)
+                    socket.receive(p)
+                    val msg = String(p.data, 0, p.length, Charsets.UTF_8).trim()
+                    received.add(msg)
+                    if (msg == "SKANER?") {
+                        val out = reply.toByteArray(Charsets.UTF_8)
+                        socket.send(DatagramPacket(out, out.size, p.address, p.port))
+                    }
+                } catch (e: Exception) {
+                    // zamknięcie gniazda kończy pętlę
+                }
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    fun stop() {
+        running = false
+        runCatching { socket.close() }
+    }
+}
+
 @RunWith(AndroidJUnit4::class)
 class FlowTest {
 
@@ -65,20 +107,31 @@ class FlowTest {
     val permission: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
 
     private var pc: MockPc? = null
+    private var udp: MockUdp? = null
 
     private val code = "5900000000017"
     private val foundReply = "OK\tFOUND\tADD\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%"
     private val doneReply = "OK\tDONE\tDodano 2 szt. do: SOKOŁÓW PARÓWKI (było 25, jest 27)"
 
+    @Before
+    fun setUp() {
+        MainActivity.pollingEnabled = false
+        Discovery.targetsOverride = null
+    }
+
     @After
     fun tearDown() {
         pc?.stop()
+        udp?.stop()
+        MainActivity.pollingEnabled = false
+        Discovery.targetsOverride = null
     }
 
     private fun startPc(overrides: Map<String, String> = emptyMap()): MockPc {
         val mock = MockPc(5599) { line ->
             overrides[line] ?: when (line) {
-                "1234|PING|" -> "OK\tPING\tCOM"
+                "1234|PING|" -> "OK\tPING\tCOM\tADD\t3\t1"
+                "1234|PING|FULL" -> "OK\tPING\tCOM\tADD\t3\t1"
                 "1234|SCAN|$code" -> foundReply
                 "1234|SCAN|5900000000099" -> "OK\tNOTFOUND\tADD"
                 "1234|SCAN|5900000000031" -> "BUSY\tWAITING"
@@ -123,6 +176,42 @@ class FlowTest {
         sc.onActivity { it.findViewById<View>(id).performClick() }
     }
 
+    private fun clickChild(sc: ActivityScenario<MainActivity>, containerId: Int, index: Int) {
+        sc.onActivity { (it.findViewById<ViewGroup>(containerId)).getChildAt(index).performClick() }
+    }
+
+    private fun clickChipWithText(sc: ActivityScenario<MainActivity>, containerId: Int, label: String) {
+        sc.onActivity {
+            val g = it.findViewById<ViewGroup>(containerId)
+            for (i in 0 until g.childCount) {
+                val v = g.getChildAt(i)
+                if (v is TextView && v.text.toString() == label) v.performClick()
+            }
+        }
+    }
+
+    private fun childCount(sc: ActivityScenario<MainActivity>, id: Int): Int {
+        var n = 0
+        sc.onActivity { n = it.findViewById<ViewGroup>(id).childCount }
+        return n
+    }
+
+    private fun childText(sc: ActivityScenario<MainActivity>, id: Int, index: Int): String {
+        var s = ""
+        sc.onActivity { s = (it.findViewById<ViewGroup>(id).getChildAt(index) as TextView).text.toString() }
+        return s
+    }
+
+    private fun setText(sc: ActivityScenario<MainActivity>, id: Int, value: String) {
+        sc.onActivity { it.findViewById<EditText>(id).setText(value) }
+    }
+
+    private fun textColor(sc: ActivityScenario<MainActivity>, id: Int): Int {
+        var c = 0
+        sc.onActivity { c = it.findViewById<TextView>(id).currentTextColor }
+        return c
+    }
+
     private fun waitFor(desc: String, timeoutMs: Long = 8000, cond: () -> Boolean) {
         val end = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < end) {
@@ -153,7 +242,7 @@ class FlowTest {
         assertTrue(text(sc, R.id.settingsStatus).contains("widzi Excela"))
         assertEquals("● Połączono", text(sc, R.id.statusChip))
         shot("01_ustawienia")
-        assertTrue(pc!!.received.contains("1234|PING|"))
+        assertTrue(pc!!.received.contains("1234|PING|FULL"))
         sc.close()
     }
 
@@ -199,6 +288,8 @@ class FlowTest {
         waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
         assertTrue(text(sc, R.id.nameView).contains("5900000000099"))
         assertFalse(visible(sc, R.id.qtyRow))
+        assertTrue(visible(sc, R.id.confirmBtn))
+        assertEquals("DODAJ NOWY PRODUKT", text(sc, R.id.confirmBtn))
         shot("05_nie_ma_w_bazie")
         sc.close()
     }
@@ -291,6 +382,242 @@ class FlowTest {
         waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
         assertEquals("● Nie skonfigurowano", text(sc, R.id.statusChip))
         shot("08_pierwsze_uruchomienie")
+        sc.close()
+    }
+
+    // ---------------------------------------------------------------- wersja 3
+
+    @Test
+    fun k_przelacznik_trybu_wysyla_mode_i_podswietla_przycisk() {
+        val mock = startPc(mapOf("1234|MODE|REMOVE" to "OK\tMODE\tREMOVE", "1234|MODE|ADD" to "OK\tMODE\tADD"))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.modeRemoveBtn)
+        waitFor("tryb USUWANIE") { mock.received.contains("1234|MODE|REMOVE") && textColor(sc, R.id.modeRemoveBtn) == Color.WHITE }
+        assertTrue(textColor(sc, R.id.modeAddBtn) != Color.WHITE)
+        shot("09_tryb_usuwanie")
+        click(sc, R.id.modeAddBtn)
+        waitFor("tryb DODAWANIE") { mock.received.contains("1234|MODE|ADD") && textColor(sc, R.id.modeAddBtn) == Color.WHITE }
+        assertTrue(textColor(sc, R.id.modeRemoveBtn) != Color.WHITE)
+        sc.close()
+    }
+
+    @Test
+    fun l_okresowy_ping_pokazuje_tryb_z_komputera() {
+        startPc(mapOf("1234|PING|" to "OK\tPING\tCOM\tREMOVE\t3\t1"))
+        setPrefs()
+        MainActivity.pollingEnabled = true
+        val sc = launch()
+        waitFor("tryb z komputera") { textColor(sc, R.id.modeRemoveBtn) == Color.WHITE }
+        assertEquals("● Połączono", text(sc, R.id.statusChip))
+        sc.close()
+    }
+
+    @Test
+    fun m_nowy_produkt_z_telefonu() {
+        val line = "1234|ADDPROD|5900000000099\tNOWA BUŁKA\t12\tszt.\t5\t1.2"
+        val mock = startPc(mapOf(line to "OK\tADDED\tDodano do bazy: NOWA BUŁKA (5900000000099), wiersz 9"))
+        setPrefs()
+        val sc = launch()
+        sc.onActivity { it.onCode("5900000000099") }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        click(sc, R.id.confirmBtn)
+        waitFor("formularz nowego produktu") { visible(sc, R.id.newProdOverlay) }
+        assertEquals("5900000000099", text(sc, R.id.npCode))
+        assertEquals("1", text(sc, R.id.npQty))
+        assertEquals("szt.", text(sc, R.id.npUnit))
+
+        click(sc, R.id.npAddBtn)
+        assertEquals("Wpisz nazwę produktu.", text(sc, R.id.npStatus))
+        setText(sc, R.id.npName, "NOWA BUŁKA")
+        click(sc, R.id.npAddBtn)
+        assertEquals("Wpisz cenę brutto (może być 0).", text(sc, R.id.npStatus))
+        Thread.sleep(300)
+        assertFalse(mock.received.any { it.contains("|ADDPROD|") })
+
+        setText(sc, R.id.npPrice, "1,2")
+        setText(sc, R.id.npQty, "12")
+        clickChipWithText(sc, R.id.npVatRow, "5%")
+        shot("10_nowy_produkt")
+        click(sc, R.id.npAddBtn)
+        waitFor("potwierdzenie dodania") { text(sc, R.id.modeChip) == "DODANO DO BAZY" }
+        assertTrue(text(sc, R.id.nameView).contains("NOWA BUŁKA"))
+        assertFalse(visible(sc, R.id.newProdOverlay))
+        assertTrue(mock.received.contains(line))
+        sc.close()
+    }
+
+    @Test
+    fun n_nowy_produkt_blad_z_komputera_zostaje_w_formularzu() {
+        val line = "1234|ADDPROD|\tSER\t1\tkg\t23\t10"
+        startPc(mapOf(line to "ERR\tNazwa nie może zaczynać się od znaku = + - lub @."))
+        setPrefs()
+        val sc = launch()
+        sc.onActivity { it.onCode("5900000000099") }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        click(sc, R.id.confirmBtn)
+        waitFor("formularz") { visible(sc, R.id.newProdOverlay) }
+        setText(sc, R.id.npCode, "")
+        setText(sc, R.id.npName, "SER")
+        setText(sc, R.id.npPrice, "10")
+        clickChipWithText(sc, R.id.npUnitRow, "kg")
+        assertEquals("kg", text(sc, R.id.npUnit))
+        click(sc, R.id.npAddBtn)
+        waitFor("komunikat o bledzie") { text(sc, R.id.npStatus).contains("Nazwa nie może") }
+        assertTrue(visible(sc, R.id.newProdOverlay))
+        click(sc, R.id.npCancelBtn)
+        assertFalse(visible(sc, R.id.newProdOverlay))
+        sc.close()
+    }
+
+    @Test
+    fun o_szukanie_po_nazwie_wybor_i_dodanie_ilosci() {
+        val list = "OK\tLIST\t2\t2\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%\t17\tPARÓWKI CIENKIE\t3\tszt.\t6\t8%"
+        val mock = startPc(mapOf("1234|SEARCH|parowki" to list, "1234|SELECT|2" to foundReply))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        setText(sc, R.id.searchInput, "parowki")
+        click(sc, R.id.searchGoBtn)
+        waitFor("lista wyników") { childCount(sc, R.id.searchResults) == 2 }
+        assertTrue(childText(sc, R.id.searchResults, 0).contains("SOKOŁÓW PARÓWKI"))
+        assertTrue(childText(sc, R.id.searchResults, 0).contains("stan: 25 szt."))
+        assertTrue(childText(sc, R.id.searchResults, 1).contains("PARÓWKI CIENKIE"))
+        assertTrue(text(sc, R.id.searchStatus).contains("Znaleziono: 2"))
+        shot("11_szukanie")
+
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("karta wybranego produktu") { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        assertFalse(visible(sc, R.id.searchOverlay))
+        assertTrue(mock.received.contains("1234|SELECT|2"))
+        assertTrue(visible(sc, R.id.qtyRow))
+        click(sc, R.id.plusBtn)
+        click(sc, R.id.confirmBtn)
+        waitFor("potwierdzenie zapisu") { text(sc, R.id.modeChip) == "DODANO" }
+        assertTrue(mock.received.contains("1234|QTY|2"))
+        sc.close()
+    }
+
+    @Test
+    fun p_szukanie_bez_wynikow_i_za_krotki_tekst() {
+        val mock = startPc(mapOf("1234|SEARCH|zzzz" to "OK\tLIST\t0"))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        setText(sc, R.id.searchInput, "a")
+        click(sc, R.id.searchGoBtn)
+        assertEquals("Wpisz co najmniej 2 znaki.", text(sc, R.id.searchStatus))
+        setText(sc, R.id.searchInput, "zzzz")
+        click(sc, R.id.searchGoBtn)
+        waitFor("brak wyników") { text(sc, R.id.searchStatus).contains("Nie znaleziono") }
+        assertEquals(0, childCount(sc, R.id.searchResults))
+        assertTrue(mock.received.contains("1234|SEARCH|zzzz"))
+        assertFalse(mock.received.contains("1234|SEARCH|a"))
+        click(sc, R.id.searchCloseBtn)
+        assertFalse(visible(sc, R.id.searchOverlay))
+        sc.close()
+    }
+
+    @Test
+    fun q_cofnij_ostatnia_operacje() {
+        val mock = startPc(
+            mapOf(
+                "1234|UNDOINFO|" to "OK\tUNDOINFO\tDODANO 2 szt.: SOKOŁÓW PARÓWKI. Stan teraz 27 szt., po cofnięciu 25 szt.",
+                "1234|UNDO|" to "OK\tUNDONE\tCofnięto: DODANO 2 szt. - SOKOŁÓW PARÓWKI"
+            )
+        )
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.undoBtn)
+        waitFor("karta cofania") { text(sc, R.id.modeChip) == "COFNIJ OSTATNIĄ OPERACJĘ" }
+        assertEquals("COFNIJ", text(sc, R.id.confirmBtn))
+        assertTrue(text(sc, R.id.infoView).contains("po cofnięciu 25 szt."))
+        shot("12_cofnij")
+        click(sc, R.id.confirmBtn)
+        waitFor("potwierdzenie cofnięcia") { text(sc, R.id.modeChip) == "COFNIĘTO" }
+        assertTrue(text(sc, R.id.nameView).contains("Cofnięto: DODANO 2 szt."))
+        assertTrue(mock.received.contains("1234|UNDO|"))
+        sc.close()
+    }
+
+    @Test
+    fun r_cofnij_gdy_nie_ma_czego_cofac_i_gdy_brak_modulu_makr() {
+        startPc(mapOf("1234|UNDOINFO|" to "OK\tNOUNDO"))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.undoBtn)
+        waitFor("karta: nie ma czego cofać") { text(sc, R.id.nameView) == "Nie ma czego cofać" }
+        assertFalse(visible(sc, R.id.confirmBtn))
+        sc.close()
+        pc?.stop()
+
+        val mock2 = startPc(mapOf("1234|UNDOINFO|" to "ERR\tCofanie z telefonu wymaga dodatkowego modułu makr w Excelu (KOD 7 - patrz instrukcja)."))
+        val sc2 = launch()
+        click(sc2, R.id.undoBtn)
+        waitFor("karta: brak modułu") { text(sc2, R.id.modeChip) == "BŁĄD" }
+        assertTrue(text(sc2, R.id.infoView).contains("KOD 7"))
+        assertTrue(mock2.received.contains("1234|UNDOINFO|"))
+        sc2.close()
+    }
+
+    @Test
+    fun s_znajdz_komputer_w_sieci() {
+        startPc()
+        udp = MockUdp(5598, "SKANER!\tKASA-PC\t5599\t3")
+        Discovery.targetsOverride = listOf(InetAddress.getByName("127.0.0.1"))
+        setPrefs(ip = "")
+        val sc = launch()
+        waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
+        click(sc, R.id.findBtn)
+        waitFor("adres znalezionego komputera") { text(sc, R.id.ipInput) == "127.0.0.1" }
+        assertEquals("5599", text(sc, R.id.portInput))
+        waitFor("test połączenia po znalezieniu") { text(sc, R.id.settingsStatus).contains("Połączono") }
+        assertTrue(udp!!.received.contains("SKANER?"))
+        assertEquals("● Połączono", text(sc, R.id.statusChip))
+        shot("13_znaleziono_komputer")
+        sc.close()
+    }
+
+    @Test
+    fun t_znajdz_komputer_gdy_nikt_nie_odpowiada() {
+        Discovery.targetsOverride = listOf(InetAddress.getByName("127.0.0.1"))
+        setPrefs(ip = "")
+        val sc = launch()
+        waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
+        click(sc, R.id.findBtn)
+        waitFor("komunikat o braku komputera", 12000) { text(sc, R.id.settingsStatus).contains("Nie znalazłem komputera") }
+        assertEquals("", text(sc, R.id.ipInput))
+        sc.close()
+    }
+
+    @Test
+    fun u_stary_odbiornik_ostrzezenie_i_stary_komunikat_o_nieznanym_kodzie() {
+        startPc(mapOf("1234|PING|FULL" to "OK\tPING\tCOM"))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.settingsBtn)
+        waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
+        click(sc, R.id.saveBtn)
+        waitFor("ostrzeżenie o starej wersji") { text(sc, R.id.settingsStatus).contains("stara wersja odbiornika") }
+        click(sc, R.id.closeBtn)
+        sc.onActivity { it.onCode("5900000000099") }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        assertFalse(visible(sc, R.id.confirmBtn))
+        assertTrue(text(sc, R.id.infoView).contains("Odpowiedz tam"))
+        sc.close()
+    }
+
+    @Test
+    fun v_brak_modulu_makr_jest_zgloszony_w_ustawieniach() {
+        startPc(mapOf("1234|PING|FULL" to "OK\tPING\tCOM\tADD\t3\t0"))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.settingsBtn)
+        waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
+        click(sc, R.id.saveBtn)
+        waitFor("informacja o KOD 7") { text(sc, R.id.settingsStatus).contains("KOD 7") }
         sc.close()
     }
 }
