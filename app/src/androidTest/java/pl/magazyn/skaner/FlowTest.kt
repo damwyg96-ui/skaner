@@ -110,7 +110,7 @@ class FlowTest {
     private var udp: MockUdp? = null
 
     private val code = "5900000000017"
-    private val foundReply = "OK\tFOUND\tADD\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%"
+    private val foundReply = "OK\tFOUND\tADD\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%\t2\t5900000000017"
     private val doneReply = "OK\tDONE\tDodano 2 szt. do: SOKOŁÓW PARÓWKI (było 25, jest 27)"
 
     @Before
@@ -135,7 +135,7 @@ class FlowTest {
                 "1234|SCAN|$code" -> foundReply
                 "1234|SCAN|5900000000099" -> "OK\tNOTFOUND\tADD"
                 "1234|SCAN|5900000000031" -> "BUSY\tWAITING"
-                "1234|SCAN|5900000000048" -> "OK\tFOUND\tADD\tBANANY\t1.5\tkg\t5.99\t5%"
+                "1234|SCAN|5900000000048" -> "OK\tFOUND\tADD\tBANANY\t1.5\tkg\t5.99\t5%\t3\t"
                 "1234|QTY|2" -> doneReply
                 "1234|CANCEL|" -> "OK\tCANCELED"
                 else -> "ERR\tBłąd testu: $line"
@@ -259,7 +259,7 @@ class FlowTest {
         assertEquals("DODAWANIE", text(sc, R.id.modeChip))
         val info = text(sc, R.id.infoView)
         assertTrue(info, info.contains("Stan: 25 szt."))
-        assertTrue(info, info.contains("cena: 4,5 zł"))
+        assertTrue(info, info.contains("cena netto: 4,5 zł"))
         assertTrue(info, info.contains("VAT 5%"))
         assertTrue(visible(sc, R.id.qtyRow))
         assertEquals("DODAJ", text(sc, R.id.confirmBtn))
@@ -432,7 +432,7 @@ class FlowTest {
         assertEquals("Wpisz nazwę produktu.", text(sc, R.id.npStatus))
         setText(sc, R.id.npName, "NOWA BUŁKA")
         click(sc, R.id.npAddBtn)
-        assertEquals("Wpisz cenę brutto (może być 0).", text(sc, R.id.npStatus))
+        assertEquals("Wpisz cenę netto (może być 0).", text(sc, R.id.npStatus))
         Thread.sleep(300)
         assertFalse(mock.received.any { it.contains("|ADDPROD|") })
 
@@ -647,6 +647,124 @@ class FlowTest {
         click(sc, R.id.confirmBtn)
         waitFor("potwierdzenie zapisu") { text(sc, R.id.modeChip) == "DODANO" }
         assertTrue(mock.received.contains("1234|QTY|1.5"))
+        sc.close()
+    }
+
+    // ---------------------------------------------------------------- edycja produktu (3.1)
+
+    private val product = "OK\tPRODUCT\t2\t5900000000017\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%"
+
+    @Test
+    fun x_edytuj_produkt_z_karty() {
+        val editLine = "1234|EDITPROD|2\tSOKOŁÓW PARÓWKI\t5900000000017\tSOKOŁÓW PARÓWKI\t25\tszt.\t5\t5.25"
+        val mock = startPc(mapOf("1234|GETPROD|2" to product, editLine to "OK\tEDITED\tZapisano zmiany w: SOKOŁÓW PARÓWKI (cena)"))
+        setPrefs()
+        val sc = launch()
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta produktu") { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        assertTrue(visible(sc, R.id.editBtn))
+        click(sc, R.id.editBtn)
+        waitFor("formularz edycji") { visible(sc, R.id.newProdOverlay) }
+        assertEquals("Edytuj produkt", text(sc, R.id.npTitle))
+        assertEquals("ZAPISZ ZMIANY", text(sc, R.id.npAddBtn))
+        assertEquals("5900000000017", text(sc, R.id.npCode))
+        assertEquals("SOKOŁÓW PARÓWKI", text(sc, R.id.npName))
+        assertEquals("25", text(sc, R.id.npQty))
+        assertEquals("szt.", text(sc, R.id.npUnit))
+        assertEquals("4,5", text(sc, R.id.npPrice))
+        assertTrue(mock.received.indexOf("1234|CANCEL|") in 0 until mock.received.indexOf("1234|GETPROD|2"))
+
+        setText(sc, R.id.npPrice, "5,25")
+        shot("14_edycja_produktu")
+        click(sc, R.id.npAddBtn)
+        waitFor("potwierdzenie zapisu") { text(sc, R.id.modeChip) == "ZAPISANO" }
+        assertTrue(text(sc, R.id.nameView).contains("(cena)"))
+        assertFalse(visible(sc, R.id.newProdOverlay))
+        assertTrue(mock.received.contains(editLine))
+        sc.close()
+    }
+
+    @Test
+    fun y_edytuj_produkt_przez_wyszukiwanie_i_anuluj() {
+        val list = "OK\tLIST\t1\t2\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%"
+        val mock = startPc(mapOf("1234|SEARCH|parowki" to list, "1234|GETPROD|2" to product))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.editSearchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        assertEquals("Edytuj produkt", text(sc, R.id.searchTitle))
+        setText(sc, R.id.searchInput, "parowki")
+        click(sc, R.id.searchGoBtn)
+        waitFor("lista wyników") { childCount(sc, R.id.searchResults) == 1 }
+        assertTrue(text(sc, R.id.searchStatus).contains("do edycji"))
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("formularz edycji") { visible(sc, R.id.newProdOverlay) }
+        assertFalse(visible(sc, R.id.searchOverlay))
+        assertEquals("Edytuj produkt", text(sc, R.id.npTitle))
+        assertEquals("SOKOŁÓW PARÓWKI", text(sc, R.id.npName))
+        click(sc, R.id.npCancelBtn)
+        assertFalse(visible(sc, R.id.newProdOverlay))
+        Thread.sleep(300)
+        assertFalse(mock.received.any { it.contains("|EDITPROD|") })
+        assertFalse(mock.received.any { it.contains("|SELECT|") })
+        sc.close()
+    }
+
+    @Test
+    fun z_edycja_nietypowy_vat_i_blad_z_komputera() {
+        val editLine = "1234|EDITPROD|2\tSOKOŁÓW PARÓWKI\t5900000000017\tSOKOŁÓW PARÓWKI\t25\tszt.\t23\t4.5"
+        val mock = startPc(
+            mapOf(
+                "1234|GETPROD|2" to "OK\tPRODUCT\t2\t5900000000017\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\tzw.",
+                editLine to "ERR\tInny produkt ma już ten kod: SER."
+            )
+        )
+        setPrefs()
+        val sc = launch()
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta produktu") { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        click(sc, R.id.editBtn)
+        waitFor("formularz edycji") { visible(sc, R.id.newProdOverlay) }
+        assertTrue(text(sc, R.id.npStatus).contains("nietypowa"))
+        click(sc, R.id.npAddBtn)
+        assertEquals("Wybierz stawkę VAT.", text(sc, R.id.npStatus))
+        Thread.sleep(300)
+        assertFalse(mock.received.any { it.contains("|EDITPROD|") })
+        clickChipWithText(sc, R.id.npVatRow, "23%")
+        click(sc, R.id.npAddBtn)
+        waitFor("komunikat o błędzie") { text(sc, R.id.npStatus).contains("Inny produkt ma już ten kod") }
+        assertTrue(visible(sc, R.id.newProdOverlay))
+        assertTrue(mock.received.contains(editLine))
+        sc.close()
+    }
+
+    @Test
+    fun za_edycja_bez_zmian_i_blad_pobrania_danych() {
+        val same = "1234|EDITPROD|2\tSOKOŁÓW PARÓWKI\t5900000000017\tSOKOŁÓW PARÓWKI\t25\tszt.\t5\t4.5"
+        startPc(mapOf("1234|GETPROD|2" to product, same to "OK\tEDITED\tBez zmian."))
+        setPrefs()
+        val sc = launch()
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta produktu") { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        click(sc, R.id.editBtn)
+        waitFor("formularz edycji") { visible(sc, R.id.newProdOverlay) }
+        click(sc, R.id.npAddBtn)
+        waitFor("informacja o braku zmian") { text(sc, R.id.modeChip) == "BEZ ZMIAN" }
+        sc.close()
+        pc?.stop()
+    }
+
+    @Test
+    fun zb_edycja_gdy_produktu_nie_ma_juz_w_bazie() {
+        startPc(mapOf("1234|GETPROD|2" to "ERR\tTego produktu nie ma już w Bazie. Wyszukaj ponownie."))
+        setPrefs()
+        val sc = launch()
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta produktu") { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        click(sc, R.id.editBtn)
+        waitFor("karta z błędem") { text(sc, R.id.modeChip) == "BŁĄD" }
+        assertTrue(text(sc, R.id.infoView).contains("nie ma już w Bazie"))
+        assertFalse(visible(sc, R.id.newProdOverlay))
         sc.close()
     }
 }

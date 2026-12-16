@@ -161,10 +161,22 @@
                     android:id="@+id/searchBtn"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_btn_neutral"
-                    android:text="Szukaj po nazwie"
+                    android:text="Szukaj"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/editSearchBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_neutral"
+                    android:text="Edytuj"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
@@ -172,10 +184,10 @@
                     android:id="@+id/undoBtn"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_btn_neutral"
-                    android:text="Cofnij ostatnią"
+                    android:text="Cofnij"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -295,6 +307,17 @@
                 android:text="Anuluj"
                 android:textColor="@color/text_primary"
                 android:textSize="15sp"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/editBtn"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_btn_neutral"
+                android:text="Edytuj produkt"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
@@ -505,6 +528,7 @@
                 android:padding="16dp">
 
                 <TextView
+                    android:id="@+id/searchTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Szukaj produktu po nazwie"
@@ -513,6 +537,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/searchHint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -600,6 +625,7 @@
                 android:padding="16dp">
 
                 <TextView
+                    android:id="@+id/npTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Nowy produkt"
@@ -697,7 +723,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Cena brutto (zł)"
+                            android:text="Cena netto (zł)"
                             android:textColor="@color/text_secondary"
                             android:textSize="13sp" />
 

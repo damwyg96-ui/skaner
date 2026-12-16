@@ -20,6 +20,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -87,6 +88,11 @@ class MainActivity : AppCompatActivity() {
     private var receiverProto = -1
     private var pollInFlight = false
     private var selectedVat = 23
+    private var currentRow = 0
+    private var canEditCurrent = false
+    private var searchForEdit = false
+    private var formEditRow = 0          // 0 = formularz nowego produktu, >= 2 = edycja wiersza z Bazy
+    private var formOrigName = ""
     private val vatChips = ArrayList<TextView>()
     private var lastFound: List<Discovery.Found> = emptyList()
 
@@ -172,7 +178,9 @@ class MainActivity : AppCompatActivity() {
         binding.modeRemoveBtn.setOnClickListener { switchMode("REMOVE") }
         renderMode()
 
-        binding.searchBtn.setOnClickListener { openSearch() }
+        binding.searchBtn.setOnClickListener { openSearch(false) }
+        binding.editSearchBtn.setOnClickListener { openSearch(true) }
+        binding.editBtn.setOnClickListener { editFromCard() }
         binding.undoBtn.setOnClickListener { startUndo() }
         binding.searchGoBtn.setOnClickListener { runSearch() }
         binding.searchCloseBtn.setOnClickListener { closeSearch() }
@@ -478,13 +486,15 @@ class MainActivity : AppCompatActivity() {
 
         val info = buildString {
             append("Stan: ").append(if (stock.isEmpty()) "0" else stock).append(' ').append(unit)
-            if (price.isNotEmpty()) append("   ·   cena: ").append(price).append(" zł")
+            if (price.isNotEmpty()) append("   ·   cena netto: ").append(price).append(" zł")
             if (vat.isNotEmpty()) append("   ·   VAT ").append(vat)
         }
 
         currentMode = mode
         currentName = name
         currentUnit = unit
+        currentRow = f.getOrNull(8)?.toIntOrNull() ?: 0
+        canEditCurrent = currentRow >= 2
         updateSheet(mode)
         feedback(true)
 
@@ -596,6 +606,7 @@ class MainActivity : AppCompatActivity() {
     private fun setCardButtonsEnabled(enabled: Boolean) {
         binding.confirmBtn.isEnabled = enabled
         binding.cancelBtn.isEnabled = enabled
+        binding.editBtn.isEnabled = enabled
         binding.minusBtn.isEnabled = enabled
         binding.plusBtn.isEnabled = enabled
         binding.qtyInput.isEnabled = enabled
@@ -631,6 +642,7 @@ class MainActivity : AppCompatActivity() {
         binding.confirmBtn.visibility = btnVis
         binding.cancelBtn.visibility = btnVis
         if (showQty) binding.unitView.text = unit
+        binding.editBtn.visibility = if (kind == CardKind.QTY && canEditCurrent) View.VISIBLE else View.GONE
         if (showButtons) {
             binding.confirmBtn.text = confirmLabel
             binding.confirmBtn.setBackgroundResource(if (confirmRed) R.drawable.bg_btn_red else R.drawable.bg_btn_green)
@@ -748,9 +760,16 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ szukanie po nazwie
 
-    private fun openSearch() {
+    private fun openSearch(forEdit: Boolean) {
         if (phase != Phase.SCANNING) return
         phase = Phase.OVERLAY
+        searchForEdit = forEdit
+        binding.searchTitle.text = if (forEdit) "Edytuj produkt" else "Szukaj produktu po nazwie"
+        binding.searchHint.text = if (forEdit) {
+            "Wpisz fragment nazwy i dotknij produktu, który chcesz edytować (zmienisz nazwę, kod, ilość, jednostkę, VAT i cenę)."
+        } else {
+            "Dla towarów bez kodu kreskowego (np. wędliny na wagę). Wpisz fragment nazwy, polskie znaki nie są potrzebne."
+        }
         binding.searchInput.setText("")
         binding.searchStatus.text = ""
         binding.searchStatus.setTextColor(COLOR_SECONDARY)
@@ -807,7 +826,7 @@ class MainActivity : AppCompatActivity() {
         binding.searchStatus.text = if (total > items.size) {
             "Znaleziono $total. Pokazuję pierwsze ${items.size} - dopisz kolejne słowo, żeby zawęzić."
         } else {
-            "Znaleziono: $total. Dotknij produktu:"
+            if (searchForEdit) "Znaleziono: $total. Dotknij produktu do edycji:" else "Znaleziono: $total. Dotknij produktu:"
         }
         binding.searchStatus.setTextColor(COLOR_SECONDARY)
         for (item in items) {
@@ -846,6 +865,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun selectProduct(row: String) {
+        if (searchForEdit) {
+            setSearchEnabled(false)
+            binding.searchStatus.text = "Pobieram dane produktu..."
+            binding.searchStatus.setTextColor(COLOR_SECONDARY)
+            request("GETPROD", row, SELECT_TIMEOUT_MS) { r ->
+                setSearchEnabled(true)
+                onProductForEdit(r) { msg -> showSearchError(msg) }
+            }
+            return
+        }
         setSearchEnabled(false)
         binding.searchStatus.text = "Wybieram produkt..."
         binding.searchStatus.setTextColor(COLOR_SECONDARY)
@@ -912,6 +941,12 @@ class MainActivity : AppCompatActivity() {
     private fun openNewProduct(code: String) {
         hideCard()
         phase = Phase.OVERLAY
+        formEditRow = 0
+        formOrigName = ""
+        binding.npTitle.text = "Nowy produkt"
+        binding.npAddBtn.text = "DODAJ DO BAZY"
+        selectedVat = getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("lastVat", 23)
+        (binding.newProdOverlay.getChildAt(0) as? ScrollView)?.scrollTo(0, 0)
         binding.npCode.setText(code)
         binding.npName.setText("")
         binding.npQty.setText("1")
@@ -937,6 +972,66 @@ class MainActivity : AppCompatActivity() {
         binding.npStatus.setTextColor(COLOR_RED)
     }
 
+    // ------------------------------------------------------------------ edycja produktu
+
+    /** Z karty produktu (po skanowaniu / wyborze z listy): czyści oczekujący kod w Excelu i pobiera świeże dane. */
+    private fun editFromCard() {
+        if (phase != Phase.CARD || cardKind != CardKind.QTY || currentRow < 2) return
+        phase = Phase.BUSY
+        setCardButtonsEnabled(false)
+        request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
+        request("GETPROD", currentRow.toString(), SELECT_TIMEOUT_MS) { r ->
+            setCardButtonsEnabled(true)
+            onProductForEdit(r) { msg ->
+                // oczekujący kod został już wyczyszczony w Excelu, więc karta z ilością traci sens
+                showCard("BŁĄD", COLOR_RED, "Nie można edytować produktu", msg)
+                feedback(false)
+                phase = Phase.SCANNING
+                hideCardLater(6000)
+            }
+        }
+    }
+
+    private fun onProductForEdit(r: Reply, onError: (String) -> Unit) {
+        val f = r.f
+        if (!r.ok) {
+            setConnection(CONN_FAIL)
+            onError(r.error)
+        } else if (f.getOrNull(0) == "OK" && f.getOrNull(1) == "PRODUCT") {
+            setConnection(CONN_OK)
+            openEditForm(f)
+        } else if (f.getOrNull(0) == "BUSY") {
+            onError(busyText(f.getOrNull(1)))
+        } else {
+            onError(friendlyErr(f.getOrNull(1)))
+        }
+    }
+
+    /** f: OK, PRODUCT, wiersz, kod, nazwa, stan, j.m., cena, VAT */
+    private fun openEditForm(f: List<String>) {
+        hideCard()
+        hideKeyboard()
+        binding.searchOverlay.visibility = View.GONE
+        phase = Phase.OVERLAY
+        formEditRow = f.getOrNull(2)?.toIntOrNull() ?: 0
+        formOrigName = f.getOrNull(4) ?: ""
+        binding.npTitle.text = "Edytuj produkt"
+        binding.npAddBtn.text = "ZAPISZ ZMIANY"
+        (binding.newProdOverlay.getChildAt(0) as? ScrollView)?.scrollTo(0, 0)
+        binding.npCode.setText(f.getOrNull(3) ?: "")
+        binding.npName.setText(formOrigName)
+        binding.npQty.setText((f.getOrNull(5) ?: "").replace('.', ','))
+        binding.npUnit.setText(f.getOrNull(6) ?: "")
+        binding.npPrice.setText((f.getOrNull(7) ?: "").replace('.', ','))
+        val vat = (f.getOrNull(8) ?: "").replace("%", "").replace(',', '.').trim().toDoubleOrNull()
+        selectedVat = if (vat != null && vat == Math.floor(vat) && vat.toInt() in listOf(0, 5, 8, 23)) vat.toInt() else -1
+        binding.npStatus.text = if (selectedVat < 0) "Stawka VAT w Excelu jest nietypowa - wybierz właściwą." else ""
+        binding.npStatus.setTextColor(if (selectedVat < 0) COLOR_AMBER else COLOR_SECONDARY)
+        binding.npAddBtn.isEnabled = true
+        renderVat()
+        binding.newProdOverlay.visibility = View.VISIBLE
+    }
+
     private fun addNewProduct() {
         if (phase != Phase.OVERLAY) return
         val name = binding.npName.text.toString().replace(Regex("[\\t\\r\\n]+"), " ").trim()
@@ -951,16 +1046,36 @@ class MainActivity : AppCompatActivity() {
         if (priceText.isEmpty()) return npError("Wpisz cenę brutto (może być 0).")
         val price = priceText.toDoubleOrNull()
         if (price == null || price < 0.0) return npError("Cena musi być liczbą (np. 4,50).")
+        if (selectedVat < 0) return npError("Wybierz stawkę VAT.")
 
         hideKeyboard()
         binding.npAddBtn.isEnabled = false
-        binding.npStatus.text = "Dodaję do bazy..."
+        val editing = formEditRow >= 2
+        binding.npStatus.text = if (editing) "Zapisuję zmiany..." else "Dodaję do bazy..."
         binding.npStatus.setTextColor(COLOR_SECONDARY)
-        val payload = listOf(code, name, qtyText, unit, selectedVat.toString(), priceText).joinToString("\t")
-        request("ADDPROD", payload, ADDPROD_TIMEOUT_MS) { r ->
+        val payload = if (editing) {
+            listOf(formEditRow.toString(), formOrigName, code, name, qtyText, unit, selectedVat.toString(), priceText).joinToString("\t")
+        } else {
+            listOf(code, name, qtyText, unit, selectedVat.toString(), priceText).joinToString("\t")
+        }
+        request(if (editing) "EDITPROD" else "ADDPROD", payload, ADDPROD_TIMEOUT_MS) { r ->
             binding.npAddBtn.isEnabled = true
             val f = r.f
-            if (r.ok && f.getOrNull(0) == "OK" && f.getOrNull(1) == "ADDED") {
+            if (r.ok && editing && f.getOrNull(0) == "OK" && f.getOrNull(1) == "EDITED") {
+                setConnection(CONN_OK)
+                val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Zapisano zmiany."
+                binding.newProdOverlay.visibility = View.GONE
+                phase = Phase.SCANNING
+                if (text.startsWith("Bez zmian")) {
+                    showCard("BEZ ZMIAN", COLOR_SECONDARY, "Nic nie zmieniono", "Dane produktu są takie same jak w Excelu.")
+                } else {
+                    showCard("ZAPISANO", COLOR_GREEN, text, "")
+                    addRecent(text)
+                    feedbackDone()
+                }
+                lastSentAt = System.currentTimeMillis()
+                hideCardLater(4500)
+            } else if (r.ok && !editing && f.getOrNull(0) == "OK" && f.getOrNull(1) == "ADDED") {
                 setConnection(CONN_OK)
                 getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("lastVat", selectedVat).apply()
                 val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Dodano do bazy: $name"
