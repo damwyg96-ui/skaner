@@ -247,7 +247,9 @@ class MainActivity : AppCompatActivity() {
         setConnection(CONN_OK)
         receiverProto = r.f.getOrNull(4)?.toIntOrNull() ?: 2
         val sheet = r.f.getOrNull(3)
-        if (sheet == "ADD" || sheet == "REMOVE" || sheet == "OTHER" || sheet == "NONE") {
+        val excelSeen = r.f.getOrNull(2) == "COM"
+        // "NONE" przy działającym Excelu = chwilowo zajęty (edycja komórki) - zostaw poprzedni tryb
+        if (sheet == "ADD" || sheet == "REMOVE" || sheet == "OTHER" || (sheet == "NONE" && !excelSeen)) {
             serverSheet = sheet
             renderMode()
         }

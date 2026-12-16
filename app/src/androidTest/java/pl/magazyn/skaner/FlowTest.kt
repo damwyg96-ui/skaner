@@ -543,7 +543,7 @@ class FlowTest {
     }
 
     @Test
-    fun r_cofnij_gdy_nie_ma_czego_cofac_i_gdy_brak_modulu_makr() {
+    fun r_cofnij_gdy_nie_ma_czego_cofac() {
         startPc(mapOf("1234|UNDOINFO|" to "OK\tNOUNDO"))
         setPrefs()
         val sc = launch()
@@ -551,15 +551,18 @@ class FlowTest {
         waitFor("karta: nie ma czego cofać") { text(sc, R.id.nameView) == "Nie ma czego cofać" }
         assertFalse(visible(sc, R.id.confirmBtn))
         sc.close()
-        pc?.stop()
+    }
 
-        val mock2 = startPc(mapOf("1234|UNDOINFO|" to "ERR\tCofanie z telefonu wymaga dodatkowego modułu makr w Excelu (KOD 7 - patrz instrukcja)."))
-        val sc2 = launch()
-        click(sc2, R.id.undoBtn)
-        waitFor("karta: brak modułu") { text(sc2, R.id.modeChip) == "BŁĄD" }
-        assertTrue(text(sc2, R.id.infoView).contains("KOD 7"))
-        assertTrue(mock2.received.contains("1234|UNDOINFO|"))
-        sc2.close()
+    @Test
+    fun r2_cofnij_gdy_brak_modulu_makr() {
+        val mock = startPc(mapOf("1234|UNDOINFO|" to "ERR\tCofanie z telefonu wymaga dodatkowego modułu makr w Excelu (KOD 7 - patrz instrukcja)."))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.undoBtn)
+        waitFor("karta: brak modułu") { text(sc, R.id.modeChip) == "BŁĄD" }
+        assertTrue(text(sc, R.id.infoView).contains("KOD 7"))
+        assertTrue(mock.received.contains("1234|UNDOINFO|"))
+        sc.close()
     }
 
     @Test
