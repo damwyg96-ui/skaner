@@ -130,8 +130,8 @@ class FlowTest {
     private fun startPc(overrides: Map<String, String> = emptyMap()): MockPc {
         val mock = MockPc(5599) { line ->
             overrides[line] ?: when (line) {
-                "1234|PING|" -> "OK\tPING\tCOM\tADD\t3\t1"
-                "1234|PING|FULL" -> "OK\tPING\tCOM\tADD\t3\t1"
+                "1234|PING|" -> "OK\tPING\tCOM\tADD\t5\t1"
+                "1234|PING|FULL" -> "OK\tPING\tCOM\tADD\t5\t1"
                 "1234|SCAN|$code" -> foundReply
                 "1234|SCAN|5900000000099" -> "OK\tNOTFOUND\tADD"
                 "1234|SCAN|5900000000031" -> "BUSY\tWAITING"
@@ -615,7 +615,7 @@ class FlowTest {
 
     @Test
     fun v_brak_modulu_makr_jest_zgloszony_w_ustawieniach() {
-        startPc(mapOf("1234|PING|FULL" to "OK\tPING\tCOM\tADD\t3\t0"))
+        startPc(mapOf("1234|PING|FULL" to "OK\tPING\tCOM\tADD\t5\t0"))
         setPrefs()
         val sc = launch()
         click(sc, R.id.settingsBtn)
@@ -764,6 +764,142 @@ class FlowTest {
         click(sc, R.id.editBtn)
         waitFor("karta z błędem") { text(sc, R.id.modeChip) == "BŁĄD" }
         assertTrue(text(sc, R.id.infoView).contains("nie ma już w Bazie"))
+        assertFalse(visible(sc, R.id.newProdOverlay))
+        sc.close()
+    }
+
+    // ---------------------------------------------------------------- tryb Nowy produkt (3.2)
+
+    @Test
+    fun zc_tryb_nowy_produkt_przelacza_excela_i_otwiera_formularz() {
+        val line = "1234|ADDPROD|\tCIASTO DROŻDŻOWE\t3\tszt.\t5\t8.5"
+        val mock = startPc(
+            mapOf(
+                "1234|MODE|NEWPROD" to "OK\tMODE\tNEWPROD",
+                line to "OK\tADDED\tDodano do bazy: CIASTO DROŻDŻOWE (bez kodu), wiersz 9"
+            )
+        )
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.modeNewBtn)
+        waitFor("formularz nowego produktu") { visible(sc, R.id.newProdOverlay) }
+        assertEquals("Nowy produkt", text(sc, R.id.npTitle))
+        assertEquals("", text(sc, R.id.npCode))
+        assertTrue(mock.received.contains("1234|MODE|NEWPROD"))
+        setText(sc, R.id.npName, "CIASTO DROŻDŻOWE")
+        setText(sc, R.id.npQty, "3")
+        setText(sc, R.id.npPrice, "8,5")
+        clickChipWithText(sc, R.id.npVatRow, "5%")
+        click(sc, R.id.npAddBtn)
+        waitFor("potwierdzenie dodania") { text(sc, R.id.modeChip) == "DODANO DO BAZY" }
+        assertFalse(visible(sc, R.id.newProdOverlay))
+        assertTrue(mock.received.contains(line))
+        sc.close()
+    }
+
+    @Test
+    fun zd_w_trybie_nowy_produkt_nieznany_kod_od_razu_otwiera_formularz_a_skan_wypelnia_tylko_puste_pole() {
+        val mock = startPc(
+            mapOf(
+                "1234|MODE|NEWPROD" to "OK\tMODE\tNEWPROD",
+                "1234|SCAN|5900000000099" to "OK\tNOTFOUND\tNEWPROD"
+            )
+        )
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.modeNewBtn)
+        waitFor("formularz nowego produktu") { visible(sc, R.id.newProdOverlay) }
+        click(sc, R.id.npCancelBtn)
+        waitFor("zamknięcie formularza") { !visible(sc, R.id.newProdOverlay) }
+        assertTrue(text(sc, R.id.idleHint).contains("Nowy produkt"))
+        shot("15_tryb_nowy_produkt")
+
+        sc.onActivity { it.onCode("5900000000099") }
+        waitFor("formularz z zeskanowanym kodem") { visible(sc, R.id.newProdOverlay) && text(sc, R.id.npCode) == "5900000000099" }
+        assertEquals("Nowy produkt", text(sc, R.id.npTitle))
+        assertFalse(text(sc, R.id.modeChip) == "NIE MA W BAZIE")
+
+        // kod już wpisany - kolejny skan go nie nadpisuje i nie jest wysyłany do komputera
+        sc.onActivity { it.onCode(code) }
+        Thread.sleep(400)
+        assertEquals("5900000000099", text(sc, R.id.npCode))
+        assertFalse(mock.received.contains("1234|SCAN|$code"))
+
+        // puste pole kodu - skan je wypełnia (też bez wysyłania do komputera)
+        setText(sc, R.id.npCode, "")
+        sc.onActivity { it.onCode("5900000000055") }
+        waitFor("kod z aparatu w formularzu") { text(sc, R.id.npCode) == "5900000000055" }
+        assertTrue(text(sc, R.id.npStatus).contains("5900000000055"))
+        assertFalse(mock.received.contains("1234|SCAN|5900000000055"))
+        sc.close()
+    }
+
+    @Test
+    fun ze_w_trybie_nowy_produkt_znany_kod_pokazuje_ze_jest_w_bazie_i_pozwala_edytowac() {
+        val mock = startPc(
+            mapOf(
+                "1234|MODE|NEWPROD" to "OK\tMODE\tNEWPROD",
+                "1234|SCAN|$code" to "OK\tFOUND\tNEWPROD\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%\t2\t5900000000017",
+                "1234|GETPROD|2" to "OK\tPRODUCT\t2\t5900000000017\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%"
+            )
+        )
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.modeNewBtn)
+        waitFor("formularz nowego produktu") { visible(sc, R.id.newProdOverlay) }
+        click(sc, R.id.npCancelBtn)
+        waitFor("zamknięcie formularza") { !visible(sc, R.id.newProdOverlay) }
+
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta: już jest w bazie") { text(sc, R.id.modeChip) == "JUŻ JEST W BAZIE" }
+        assertEquals("SOKOŁÓW PARÓWKI", text(sc, R.id.nameView))
+        assertEquals("EDYTUJ PRODUKT", text(sc, R.id.confirmBtn))
+        assertFalse(visible(sc, R.id.qtyRow))
+        assertFalse(visible(sc, R.id.editBtn))
+        assertFalse(visible(sc, R.id.newProdOverlay))
+        shot("16_juz_jest_w_bazie")
+
+        click(sc, R.id.confirmBtn)
+        waitFor("formularz edycji") { visible(sc, R.id.newProdOverlay) }
+        assertEquals("Edytuj produkt", text(sc, R.id.npTitle))
+        assertEquals("SOKOŁÓW PARÓWKI", text(sc, R.id.npName))
+        assertTrue(mock.received.contains("1234|GETPROD|2"))
+        sc.close()
+    }
+
+    @Test
+    fun zf_szukanie_w_trybie_nowy_produkt_podpowiada_inny_tryb() {
+        val mock = startPc(mapOf("1234|MODE|NEWPROD" to "OK\tMODE\tNEWPROD"))
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.modeNewBtn)
+        waitFor("formularz nowego produktu") { visible(sc, R.id.newProdOverlay) }
+        click(sc, R.id.npCancelBtn)
+        waitFor("zamknięcie formularza") { !visible(sc, R.id.newProdOverlay) }
+        click(sc, R.id.searchBtn)
+        waitFor("podpowiedź o trybie") { text(sc, R.id.modeChip) == "WYBIERZ TRYB" }
+        assertFalse(visible(sc, R.id.searchOverlay))
+        assertFalse(mock.received.any { it.contains("|SEARCH|") })
+        sc.close()
+    }
+
+    @Test
+    fun zg_starszy_odbiornik_bez_trybu_nowy_produkt_ostrzezenie_i_komunikat() {
+        startPc(
+            mapOf(
+                "1234|PING|FULL" to "OK\tPING\tCOM\tADD\t4\t1",
+                "1234|MODE|NEWPROD" to "ERR\tNieznany tryb."
+            )
+        )
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.settingsBtn)
+        waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
+        click(sc, R.id.saveBtn)
+        waitFor("ostrzeżenie o starszej wersji") { text(sc, R.id.settingsStatus).contains("zainstaluj wersję 3.2") }
+        click(sc, R.id.closeBtn)
+        click(sc, R.id.modeNewBtn)
+        waitFor("komunikat o starszym odbiorniku") { text(sc, R.id.infoView).contains("Zainstaluj odbiornik w wersji 3.2") }
         assertFalse(visible(sc, R.id.newProdOverlay))
         sc.close()
     }

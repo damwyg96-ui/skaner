@@ -71,7 +71,7 @@ class MainActivity : AppCompatActivity() {
     private enum class Phase { SCANNING, BUSY, CARD, SETTINGS, OVERLAY }
 
     /** Rodzaj karty na dole: sama informacja, ilość, cofanie albo propozycja dodania nowego produktu. */
-    private enum class CardKind { INFO, QTY, UNDO, NEWPROD }
+    private enum class CardKind { INFO, QTY, UNDO, NEWPROD, EXISTS }
 
     private class Reply(val ok: Boolean, val f: List<String>, val error: String)
 
@@ -176,6 +176,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.modeAddBtn.setOnClickListener { switchMode("ADD") }
         binding.modeRemoveBtn.setOnClickListener { switchMode("REMOVE") }
+        binding.modeNewBtn.setOnClickListener { switchMode("NEWPROD") }
         renderMode()
 
         binding.searchBtn.setOnClickListener { openSearch(false) }
@@ -257,14 +258,14 @@ class MainActivity : AppCompatActivity() {
         val sheet = r.f.getOrNull(3)
         val excelSeen = r.f.getOrNull(2) == "COM"
         // "NONE" przy działającym Excelu = chwilowo zajęty (edycja komórki) - zostaw poprzedni tryb
-        if (sheet == "ADD" || sheet == "REMOVE" || sheet == "OTHER" || (sheet == "NONE" && !excelSeen)) {
+        if (sheet == "ADD" || sheet == "REMOVE" || sheet == "NEWPROD" || sheet == "OTHER" || (sheet == "NONE" && !excelSeen)) {
             serverSheet = sheet
             renderMode()
         }
     }
 
     private fun updateSheet(mode: String?) {
-        if (mode == "ADD" || mode == "REMOVE") {
+        if (mode == "ADD" || mode == "REMOVE" || mode == "NEWPROD") {
             serverSheet = mode
             renderMode()
         }
@@ -273,10 +274,14 @@ class MainActivity : AppCompatActivity() {
     private fun renderMode() {
         val add = serverSheet == "ADD"
         val remove = serverSheet == "REMOVE"
+        val newProd = serverSheet == "NEWPROD"
         binding.modeAddBtn.setBackgroundResource(if (add) R.drawable.bg_btn_green else R.drawable.bg_chip)
         binding.modeRemoveBtn.setBackgroundResource(if (remove) R.drawable.bg_btn_red else R.drawable.bg_chip)
+        binding.modeNewBtn.setBackgroundResource(if (newProd) R.drawable.bg_btn_blue else R.drawable.bg_chip)
         binding.modeAddBtn.setTextColor(if (add) COLOR_WHITE else COLOR_SECONDARY)
         binding.modeRemoveBtn.setTextColor(if (remove) COLOR_WHITE else COLOR_SECONDARY)
+        binding.modeNewBtn.setTextColor(if (newProd) COLOR_WHITE else COLOR_SECONDARY)
+        binding.idleHint.text = if (newProd) "Nowy produkt: zeskanuj jego kod albo dotknij NOWY PRODUKT" else "Skieruj aparat na kod kreskowy"
     }
 
     private fun switchMode(mode: String) {
@@ -294,12 +299,18 @@ class MainActivity : AppCompatActivity() {
                 serverSheet = r.f.getOrNull(2) ?: mode
                 renderMode()
                 feedback(true)
+                if (serverSheet == "NEWPROD") openNewProduct("")   // Excel jest już na arkuszu "Nowy produkt" (B3)
             } else if (r.f.getOrNull(0) == "BUSY") {
                 showCard("CZEKAJ", COLOR_AMBER, "Nie przełączono trybu", busyText(r.f.getOrNull(1)))
                 feedback(false)
                 hideCardLater(5000)
             } else {
-                showCard("BŁĄD", COLOR_RED, "Nie przełączono trybu", friendlyErr(r.f.getOrNull(1)))
+                val msg = if (mode == "NEWPROD" && receiverProto in 0..4) {
+                    "Na komputerze działa starsza wersja odbiornika. Zainstaluj odbiornik w wersji 3.2."
+                } else {
+                    friendlyErr(r.f.getOrNull(1))
+                }
+                showCard("BŁĄD", COLOR_RED, "Nie przełączono trybu", msg)
                 feedback(false)
                 hideCardLater(6000)
             }
@@ -363,6 +374,10 @@ class MainActivity : AppCompatActivity() {
 
     // Wywoływane na wątku głównym (domyślny executor listenerów ML Kit).
     internal fun onCode(code: String) {
+        if (phase == Phase.OVERLAY && binding.newProdOverlay.visibility == View.VISIBLE) {
+            fillCodeFromScan(code)
+            return
+        }
         if (phase != Phase.SCANNING) return
         val now = System.currentTimeMillis()
         if (now - lastSentAt < MIN_GAP_MS) return
@@ -431,6 +446,12 @@ class MainActivity : AppCompatActivity() {
                 "FOUND" -> showFound(f)
                 "NOTFOUND" -> {
                     updateSheet(f.getOrNull(2))
+                    if (f.getOrNull(2) == "NEWPROD") {
+                        // tryb Nowy produkt: od razu formularz z zeskanowanym kodem
+                        feedback(true)
+                        openNewProduct(code)
+                        return
+                    }
                     feedback(false)
                     addRecent("Nie znaleziono: $code")
                     if (receiverProto in 0..2) {
@@ -488,6 +509,18 @@ class MainActivity : AppCompatActivity() {
             append("Stan: ").append(if (stock.isEmpty()) "0" else stock).append(' ').append(unit)
             if (price.isNotEmpty()) append("   ·   cena netto: ").append(price).append(" zł")
             if (vat.isNotEmpty()) append("   ·   VAT ").append(vat)
+        }
+
+        if (mode == "NEWPROD") {
+            // tryb Nowy produkt: kod jest już w bazie - nic nie wpisujemy, można go tylko edytować
+            currentName = name
+            currentRow = f.getOrNull(8)?.toIntOrNull() ?: 0
+            canEditCurrent = currentRow >= 2
+            updateSheet(mode)
+            feedback(false)
+            showCard("JUŻ JEST W BAZIE", COLOR_AMBER, name, info, kind = CardKind.EXISTS, confirmLabel = "EDYTUJ PRODUKT")
+            phase = Phase.CARD
+            return
         }
 
         currentMode = mode
@@ -655,6 +688,7 @@ class MainActivity : AppCompatActivity() {
             CardKind.QTY -> confirmQty()
             CardKind.UNDO -> doUndo()
             CardKind.NEWPROD -> openNewProduct(pendingCode)
+            CardKind.EXISTS -> editFromCard()
             CardKind.INFO -> {}
         }
     }
@@ -762,6 +796,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun openSearch(forEdit: Boolean) {
         if (phase != Phase.SCANNING) return
+        if (!forEdit && serverSheet == "NEWPROD") {
+            // wybór produktu z listy wpisuje go w Skanowanie/Usuwanie - w arkuszu Nowy produkt to nie ma sensu
+            showCard("WYBIERZ TRYB", COLOR_AMBER, "Szukanie działa w trybie Dodawanie lub Usuwanie", "Dotknij DODAWANIE albo USUWANIE na górze ekranu.")
+            hideCardLater(5000)
+            return
+        }
         phase = Phase.OVERLAY
         searchForEdit = forEdit
         binding.searchTitle.text = if (forEdit) "Edytuj produkt" else "Szukaj produktu po nazwie"
@@ -961,6 +1001,17 @@ class MainActivity : AppCompatActivity() {
         showKeyboard(binding.npName)
     }
 
+    /** Kod zeskanowany przy otwartym formularzu (nowy produkt / edycja): wpisuje się, ale tylko do pustego pola kodu. */
+    private fun fillCodeFromScan(code: String) {
+        if (!Regex("^[0-9A-Za-z .\\-_/]{1,64}$").matches(code)) return
+        val current = binding.npCode.text.toString().trim()
+        if (current.isNotEmpty()) return   // żeby przypadkowy kod w kadrze nie nadpisał wpisanego
+        binding.npCode.setText(code)
+        binding.npStatus.text = "Kod z aparatu: $code"
+        binding.npStatus.setTextColor(COLOR_SECONDARY)
+        feedback(true)
+    }
+
     private fun closeNewProduct() {
         hideKeyboard()
         binding.newProdOverlay.visibility = View.GONE
@@ -976,7 +1027,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Z karty produktu (po skanowaniu / wyborze z listy): czyści oczekujący kod w Excelu i pobiera świeże dane. */
     private fun editFromCard() {
-        if (phase != Phase.CARD || cardKind != CardKind.QTY || currentRow < 2) return
+        if (phase != Phase.CARD || (cardKind != CardKind.QTY && cardKind != CardKind.EXISTS) || currentRow < 2) return
         phase = Phase.BUSY
         setCardButtonsEnabled(false)
         request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
@@ -1203,11 +1254,14 @@ class MainActivity : AppCompatActivity() {
                 val com = r.f.getOrNull(2) == "COM"
                 val macroVer = r.f.getOrNull(5)?.toIntOrNull() ?: 0
                 val oldReceiver = receiverProto in 0..2
+                val midReceiver = receiverProto in 3..4   // odbiornik 3.0/3.1: bez trybu Nowy produkt
                 val text = StringBuilder()
                 if (com) {
                     text.append("Połączono. Odbiornik widzi Excela z bazą, więc karta produktu będzie działać.")
                     if (oldReceiver) {
                         text.append(" Uwaga: na komputerze działa stara wersja odbiornika - zainstaluj wersję 3, żeby korzystać ze wszystkich funkcji.")
+                    } else if (midReceiver) {
+                        text.append(" Uwaga: na komputerze działa starsza wersja odbiornika - zainstaluj wersję 3.2, żeby korzystać z trybu Nowy produkt.")
                     } else if (macroVer < 1) {
                         text.append(" Cofanie z telefonu wymaga jeszcze wklejenia KOD 7 do Excela (opis w instrukcji).")
                     }
@@ -1215,7 +1269,7 @@ class MainActivity : AppCompatActivity() {
                     text.append("Połączono, ale odbiornik nie widzi otwartego Excela z arkuszem \"Baza\". Kody będą wpisywane, bez karty produktu. Otwórz plik w Excelu na komputerze i kliknij Zapisz i testuj ponownie.")
                 }
                 binding.settingsStatus.text = text.toString()
-                val warn = !com || oldReceiver || macroVer < 1
+                val warn = !com || oldReceiver || midReceiver || macroVer < 1
                 binding.settingsStatus.setTextColor(if (warn) COLOR_AMBER else COLOR_GREEN)
                 feedback(true)
             } else {
