@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.3.1)
+#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.3.2)
 #  - wpisuje kody z telefonu (z Enterem) w aktywne okno Excela,
 #  - odsyla do telefonu nazwe i stan produktu z arkusza "Baza",
 #  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc,
@@ -7,7 +7,9 @@
 #    dodaje nowe produkty do Bazy, edytuje istniejace i cofa ostatnia operacje (z telefonu),
 #  - odpowiada na zapytanie telefonu "gdzie jest komputer?" (wykrywanie w sieci),
 #  - przekazuje telefonowi cala liste produktow (szukanie na telefonie), przypisuje kod do istniejacego produktu,
-#    zeruje stany przed remanentem (z kopia zapasowa pliku).
+#    zeruje stany przed remanentem (z kopia zapasowa pliku),
+#  - zapisuje plik Excela na polecenie telefonu ("Zapisz teraz"), podaje telefonowi stan zapisu
+#    i prowadzi dziennik operacji (odbiornik-dziennik.txt).
 # ============================================================
 
 # ---------- USTAWIENIA (mozesz zmienic) ----------
@@ -20,9 +22,10 @@ $MaxWyniki       = 15       # ile wynikow szukania pokazac na telefonie
 $BusyWaitMs      = 3000     # ile ms czekac, az Excel przestanie byc zajety (np. zapisuje plik), zanim telefon dostanie "Excel zajety"
 $PoZapisieMs     = 10000    # po wpisaniu ilosci: tyle ms czekac na odczyt potwierdzenia (telefon nie moze dostac BUSY po udanym zapisie)
 $ZapisujCzasy    = $true    # zapis czasow polecen do pliku odbiornik-czasy.txt (obok odbiornika)
+$ZapisujDziennik = $true    # dziennik operacji z telefonu (ilosci, nowe produkty, edycje...) w pliku odbiornik-dziennik.txt - zabezpieczenie na wypadek awarii Excela
 # --------------------------------------------------
 
-$WersjaProtokolu = 6
+$WersjaProtokolu = 7
 $LiczbaWPorcji   = 500     # ile wierszy Bazy telefon pobiera w jednej porcji (lista produktow)
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -94,6 +97,8 @@ $script:TmCom  = 0
 $script:TmBusy = 0
 # Do kiedy wolno czekac na zajety Excel w biezacym poleceniu (ustawia Handle-Line).
 $script:BusyUntil = [DateTime]::MinValue
+# Ile operacji z telefonu wykonano od ostatniego zapisu pliku (do informacji "niezapisane operacje" w aplikacji).
+$script:OpsBezZapisu = 0
 
 # Excel bywa chwilowo zajety (np. zapisuje plik w tle) - wtedy odrzuca wywolania. Zwraca $true, gdy po krotkiej
 # pauzie warto sprobowac jeszcze raz; $false, gdy czas oczekiwania dla tego polecenia minal.
@@ -357,9 +362,9 @@ function Set-Quantity([double]$q) {
             return @{ Ok = $false; Busy = $false; Text = "Excel nie przyjął ilości. Sprawdź komunikat na komputerze." }
         }
         $txt = Clean-Text (Get-P (Get-P $ws "Range" @("B18")) "Value2")
-        return @{ Ok = $true; Busy = $false; Text = $txt }
+        return @{ Ok = $true; Busy = $false; Text = $txt; Item = $b3 }
     } catch {
-        return @{ Ok = $true; Busy = $false; Text = "Ilość wpisana do Excela, ale nie udało się odczytać potwierdzenia (Excel zajęty). Sprawdź stan produktu na komputerze." }
+        return @{ Ok = $true; Busy = $false; Text = "Ilość wpisana do Excela, ale nie udało się odczytać potwierdzenia (Excel zajęty). Sprawdź stan produktu na komputerze."; Item = $b3 }
     }
 }
 
@@ -792,6 +797,32 @@ function Split-MacroReply([string]$s) {
     return @{ Kind = $s.Substring(0, $i); Text = (Clean-Text $s.Substring($i + 1)) }
 }
 
+# Stan zapisu skoroszytu: Saved = "1" (zapisany) / "0" (sa niezapisane zmiany) / "" (nieznany); Last = godzina ostatniego zapisu pliku (HH:mm:ss).
+function Get-SaveState($wb) {
+    $s = @{ Saved = ""; Last = "" }
+    try {
+        $sv = Get-P $wb "Saved"
+        if ($sv -eq $true) { $s.Saved = "1" } else { $s.Saved = "0" }
+        $full = [string](Get-P $wb "FullName")
+        if ($full -ne "" -and [System.IO.File]::Exists($full)) { $s.Last = [System.IO.File]::GetLastWriteTime($full).ToString("HH:mm:ss") }
+    } catch { }
+    return $s
+}
+
+# Zapisuje plik od razu makrem TelefonZapisz (przycisk "Zapisz teraz" w aplikacji).
+function Invoke-Save {
+    return (Invoke-Xl {
+        param($xl, $wb, $a)
+        try { $s = [string](Run-Macro $xl $wb "TelefonZapisz") } catch {
+            if (Test-ComBusy $_.Exception) { throw }
+            return (Result-Err "Ten plik Excela nie ma funkcji zapisu z telefonu. Użyj skoroszytu Szablon_magazyn_skaner_v18 (lub nowszego).")
+        }
+        $m = Split-MacroReply $s
+        if ($m.Kind -eq "OK") { return @{ Ok = $true; Busy = $false; Text = $m.Text } }
+        return (Result-Err $m.Text)
+    })
+}
+
 function Get-MacroVersion {
     $r = Invoke-Xl {
         param($xl, $wb, $a)
@@ -846,7 +877,7 @@ function Found-Reply([string]$mode, $i) {
 
 # Obsluga jednej wiadomosci z telefonu. Zwraca @{ Reply = tekst odpowiedzi; Tekst = co wpisac klawiatura albo $null }.
 function Handle-Line([string]$line) {
-    $out = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null; Cmd = "" }
+    $out = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null; Cmd = ""; Log = "" }
 
     if ([string]::IsNullOrEmpty($line)) {
         $out.Reply = "ERR`tPusta wiadomość."
@@ -867,7 +898,7 @@ function Handle-Line([string]$line) {
     $script:TmBusy = 0
     $czekaj = $BusyWaitMs
     if ($cmd -ceq "PING" -or $cmd -ceq "CANCEL") { $czekaj = 0 }
-    elseif ($cmd -ceq "QTY" -or $cmd -ceq "UNDO" -or $cmd -ceq "ADDPROD" -or $cmd -ceq "EDITPROD" -or $cmd -ceq "ASSIGNCODE" -or $cmd -ceq "ZEROALL") { $czekaj = $BusyWaitMs * 2 }
+    elseif ($cmd -ceq "QTY" -or $cmd -ceq "UNDO" -or $cmd -ceq "ADDPROD" -or $cmd -ceq "EDITPROD" -or $cmd -ceq "ASSIGNCODE" -or $cmd -ceq "ZEROALL" -or $cmd -ceq "SAVE") { $czekaj = $BusyWaitMs * 2 }
     $script:BusyUntil = [DateTime]::UtcNow.AddMilliseconds($czekaj)
     $raw = ""
     if ($parts.Count -ge 3) { $raw = $parts[2] }
@@ -901,7 +932,16 @@ function Handle-Line([string]$line) {
         if ($ctx.Status -eq "NOCOM") { $status = "NOCOM" } elseif ($ctx.Sheet -ne "") { $sheet = $ctx.Sheet }
         $mac = 0
         if ($payload -ceq "FULL" -and $status -eq "COM") { $mac = Get-MacroVersion }
-        $out.Reply = "OK`tPING`t" + $status + "`t" + $sheet + "`t" + $WersjaProtokolu + "`t" + $mac
+        # stan zapisu pliku (od protokolu 7): zapisany 1/0, godzina ostatniego zapisu, ile operacji z telefonu czeka na zapis
+        $sv = ""; $lastSave = ""
+        if ($status -eq "COM" -and $ctx.Status -ne "BUSY") {
+            $rs = Invoke-Xl { param($xl, $wb, $a) return @{ Ok = $true; Busy = $false; Text = ""; S = (Get-SaveState $wb) } }
+            if ($rs.Ok) {
+                $sv = $rs.S.Saved; $lastSave = $rs.S.Last
+                if ($sv -eq "1") { $script:OpsBezZapisu = 0 }
+            }
+        }
+        $out.Reply = "OK`tPING`t" + $status + "`t" + $sheet + "`t" + $WersjaProtokolu + "`t" + $mac + "`t" + $sv + "`t" + $lastSave + "`t" + $script:OpsBezZapisu
         if ($payload -ceq "FULL") { Write-Host ((Stamp) + "  test polaczenia z telefonu: " + $ctx.Status) -ForegroundColor Green }
         return $out
     }
@@ -949,6 +989,8 @@ function Handle-Line([string]$line) {
         $res = Set-Quantity $q
         if ($res.Ok) {
             $out.Reply = "OK`tDONE`t" + $res.Text
+            $script:OpsBezZapisu++
+            $out.Log = "ILOSC   " + $res.Text + "   [pole B3: " + $res.Item + "]"
             Write-Host ((Stamp) + "  ilosc z telefonu: " + $q + "  ->  " + $res.Text) -ForegroundColor Green
         } elseif ($res.Busy) {
             $out.Reply = "BUSY`tEXCEL"
@@ -1046,6 +1088,8 @@ function Handle-Line([string]$line) {
         $res = Assign-Code $row $f[1].Trim() $kod
         if ($res.Ok) {
             $out.Reply = "OK`tASSIGNED`t" + $res.Text
+            $script:OpsBezZapisu++
+            $out.Log = "KOD   " + $res.Text + "   [wiersz " + $row + "; kod=" + $kod + "]"
             Write-Host ((Stamp) + "  " + $res.Text) -ForegroundColor Green
         } elseif ($res.Busy) {
             $out.Reply = "BUSY`tEXCEL"
@@ -1055,6 +1099,23 @@ function Handle-Line([string]$line) {
         } else {
             $out.Reply = "ERR`t" + $res.Text
             Write-Host ((Stamp) + "  kod nie przypisany: " + $res.Text) -ForegroundColor Yellow
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "SAVE") {
+        $res = Invoke-Save
+        if ($res.Ok) {
+            $out.Reply = "OK`tSAVED`t" + $res.Text
+            $script:OpsBezZapisu = 0
+            $out.Log = "ZAPIS   " + $res.Text
+            Write-Host ((Stamp) + "  zapis pliku z telefonu: " + $res.Text) -ForegroundColor Green
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+            Write-Host ((Stamp) + "  Excel zajety - nie zapisano pliku") -ForegroundColor Yellow
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+            Write-Host ((Stamp) + "  zapis pliku nie wykonany: " + $res.Text) -ForegroundColor Yellow
         }
         return $out
     }
@@ -1077,6 +1138,8 @@ function Handle-Line([string]$line) {
         $res = Invoke-ZeroAll $n
         if ($res.Ok) {
             $out.Reply = "OK`tZEROED`t" + $res.Text
+            $script:OpsBezZapisu = 0
+            $out.Log = "ZEROWANIE STANOW   " + $res.Text
             Write-Host ((Stamp) + "  ZEROWANIE STANOW z telefonu: " + $res.Text) -ForegroundColor Yellow
         } elseif ($res.Busy) {
             $out.Reply = "BUSY`tEXCEL"
@@ -1116,6 +1179,8 @@ function Handle-Line([string]$line) {
             $t = $res.Text
             if ($t -eq "") { $t = "Dodano do bazy: " + $p.Name }
             $out.Reply = "OK`tADDED`t" + $t
+            $script:OpsBezZapisu++
+            $out.Log = "NOWY PRODUKT   " + $t + "   [kod=" + $p.Code + "; nazwa=" + $p.Name + "; ilosc=" + $p.Qty.ToString("0.###", $Inv) + "; j.m.=" + $p.Unit + "; VAT=" + $p.Vat.ToString("0.##", $Inv) + "%; cena=" + $p.Price.ToString("0.00", $Inv) + "]"
             Write-Host ((Stamp) + "  nowy produkt z telefonu: " + $p.Name) -ForegroundColor Green
         } elseif ($res.Busy) {
             $out.Reply = "BUSY`tEXCEL"
@@ -1171,6 +1236,8 @@ function Handle-Line([string]$line) {
         $res = Edit-Product $row $f[1].Trim() $p
         if ($res.Ok) {
             $out.Reply = "OK`tEDITED`t" + $res.Text
+            $script:OpsBezZapisu++
+            $out.Log = "EDYCJA   " + $res.Text + "   [wiersz " + $row + "; kod=" + $p.Code + "; nazwa=" + $p.Name + "; ilosc=" + $p.Qty.ToString("0.###", $Inv) + "; j.m.=" + $p.Unit + "; VAT=" + $p.Vat.ToString("0.##", $Inv) + "%; cena=" + $p.Price.ToString("0.00", $Inv) + "]"
             Write-Host ((Stamp) + "  edycja z telefonu: " + $res.Text) -ForegroundColor Green
         } elseif ($res.Busy) {
             $out.Reply = "BUSY`tEXCEL"
@@ -1198,6 +1265,8 @@ function Handle-Line([string]$line) {
         $res = Invoke-Undo
         if ($res.Ok) {
             $out.Reply = "OK`tUNDONE`t" + $res.Text
+            $script:OpsBezZapisu++
+            $out.Log = "COFNIECIE   " + $res.Text
             Write-Host ((Stamp) + "  cofnieto z telefonu: " + $res.Text) -ForegroundColor Green
         } elseif ($res.Busy) {
             $out.Reply = "BUSY`tEXCEL"
@@ -1231,6 +1300,23 @@ function Write-Czas([string]$cmd, [long]$razem, [long]$excel, [long]$czekanie, [
     }
 }
 
+# Dziennik operacji z telefonu: kazda zmiana danych (ilosc, nowy produkt, edycja, kod, cofniecie, zerowanie, zapis) trafia od razu
+# do pliku tekstowego. Excel zapisuje plik z opoznieniem, wiec po awarii Excela tu mozna sprawdzic, co jeszcze nie zdazylo sie zapisac.
+$PlikDziennika = $null
+try { if ($PSScriptRoot) { $PlikDziennika = Join-Path $PSScriptRoot "odbiornik-dziennik.txt" } } catch { }
+$script:DziennikOstrzezono = $false
+function Write-Dziennik([string]$tekst) {
+    if (-not $ZapisujDziennik -or [string]::IsNullOrEmpty($tekst) -or $null -eq $PlikDziennika) { return }
+    try {
+        Add-Content -LiteralPath $PlikDziennika -Value ((Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "  " + $tekst) -Encoding UTF8 -ErrorAction Stop
+    } catch {
+        if (-not $script:DziennikOstrzezono) {
+            $script:DziennikOstrzezono = $true
+            Write-Host ("UWAGA: nie mozna zapisac dziennika operacji (" + $PlikDziennika + "): " + $_.Exception.Message) -ForegroundColor Red
+        }
+    }
+}
+
 # Testy automatyczne wczytuja tylko funkcje (bez uruchamiania nasluchu).
 if ($env:SKANER_NOLOOP -eq "1") { return }
 
@@ -1258,7 +1344,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.3.1) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.3.2) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
 Write-Host ("Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): " + $env:COMPUTERNAME) -ForegroundColor Cyan
 Write-Host ""
@@ -1278,6 +1364,7 @@ Write-Host "To okno mozesz zminimalizowac (klikniecie w nie nie zatrzymuje juz o
 Write-Host "Aby zakonczyc: zamknij to okno."
 Write-Host ""
 
+Write-Dziennik "START odbiornika 3.3.2"
 try { if ($null -ne $PlikCzasow -and (Test-Path -LiteralPath $PlikCzasow) -and (Get-Item -LiteralPath $PlikCzasow).Length -gt 400000) { Remove-Item -LiteralPath $PlikCzasow -Force } } catch { }
 
 # ---------- petla glowna ----------
@@ -1307,7 +1394,7 @@ while ($true) {
 
     $client = $listener.AcceptTcpClient()
     $stream = $null
-    $res    = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null; Cmd = "" }
+    $res    = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null; Cmd = ""; Log = "" }
     $msCmd  = 0; $msXl = 0; $msBusy = 0
 
     try {
@@ -1334,6 +1421,8 @@ while ($true) {
         }
     } catch { }
     try { $client.Close() } catch { }
+
+    try { Write-Dziennik ([string]$res.Log) } catch { }
 
     $msKeys = 0
     if ($null -ne $res.Tekst) {

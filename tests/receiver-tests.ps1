@@ -54,6 +54,10 @@ public class FakeState {
     public int BusyCode = -2147418111;
     public int BusyTimes = 0;         // pierwsze N wywolan zglasza "Excel zajety", potem dziala normalnie (np. Excel zapisuje plik)
     public int BusyAfterQty = 0;      // po wykonaniu makra ilosci: nastepnych N wywolan zglasza "Excel zajety"
+    public bool Saved = true;         // czy skoroszyt jest zapisany (Workbook.Saved)
+    public string FullName = "";      // sciezka pliku (do odczytu godziny ostatniego zapisu)
+    public int SaveCalls = 0;         // ile razy wywolano makro TelefonZapisz
+    public bool SaveFails = false;    // TelefonZapisz zglasza blad
     public int CellsRead = 0;         // ile komorek Bazy odczytano (odbiornik ma czytac tylko to, co potrzebne)
     public int Checks = 0;            // ile wywolan Excela wykonano (do sprawdzenia, ze PING nie czeka)
     public Hashtable Cells = new Hashtable();
@@ -124,12 +128,19 @@ public class FakeState {
         LastOp = (sheet == "Usuwanie") ? "USUNIETO" : "DODANO";
         LastRow = found; LastQty = qty; LastBefore = stan;
         BusyTimes = BusyAfterQty;
+        Saved = false;
     }
 
     public object RunMacro(string name) {
         if (name.StartsWith("Telefon") && TelefonMissing) throw new COMException("Cannot run the macro", -2146827284);
         if (name == "AutoZapis") { AutoSaves++; return null; }
         if (name == "TelefonWersja") return MacroVersion;
+        if (name == "TelefonZapisz") {
+            SaveCalls++;
+            if (SaveFails) return "ERR|Zapis nie powiodl sie (plik tylko do odczytu).";
+            Saved = true;
+            return "OK|Zapisano o 12:34:56 (zapis trwal 0,1 s)";
+        }
         if (name == "TelefonZeruj") {
             ZeroCalls++;
             if (ZeroFails) return "ERR|Nie udalo sie zapisac kopii zapasowej - stany NIE zostaly wyzerowane.";
@@ -257,6 +268,8 @@ public class FakeWorkbook {
     private FakeState st;
     public FakeWorkbook(FakeState s) { st = s; }
     public string Name { get { st.Check(); return "magazyn.xlsm"; } }
+    public bool Saved { get { st.Check(); return st.Saved; } }
+    public string FullName { get { st.Check(); return st.FullName; } }
     public FakeSheets Worksheets { get { st.Check(); return new FakeSheets(st); } }
     public object Activate() { st.Check(); return true; }
 }
@@ -290,6 +303,7 @@ public class FakeExcel {
 
 function global:New-FakeExcel {
     param([string]$ActiveSheet = "Skanowanie", [int]$Row = 3, [int]$Col = 2)
+    $script:OpsBezZapisu = 0
     $st = New-Object FakeState
     $st.ActiveSheetName = $ActiveSheet
     $st.Row = $Row
@@ -324,17 +338,17 @@ Check "zly PIN"                  (T "9999|PING|").Reply ("ERR" + $tab + "Zły PI
 Check "pusta wiadomosc"          (T "").Reply ("ERR" + $tab + "Pusta wiadomość.")
 Check "zly format"               (T "abc").Reply ("ERR" + $tab + "Zły format wiadomości.")
 Check "nieznane polecenie"       (T "1234|FOO|x").Reply ("ERR" + $tab + "Nieznane polecenie.")
-Check "PING z Excelem (arkusz Skanowanie)" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "6" + $tab + "0")
+Check "PING z Excelem (arkusz Skanowanie)" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl = New-FakeExcel -ActiveSheet "Usuwanie"
-Check "PING - arkusz Usuwanie"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "REMOVE" + $tab + "6" + $tab + "0")
+Check "PING - arkusz Usuwanie"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "REMOVE" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl = New-FakeExcel -ActiveSheet "Baza"
-Check "PING - inny arkusz"       (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "OTHER" + $tab + "6" + $tab + "0")
+Check "PING - inny arkusz"       (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "OTHER" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl = New-FakeExcel
-Check "PING FULL - wersja modulu makr" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "6" + $tab + "2")
+Check "PING FULL - wersja modulu makr" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "2" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl.State.TelefonMissing = $true
-Check "PING FULL - brak modulu makr (KOD 7)" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "6" + $tab + "0")
+Check "PING FULL - brak modulu makr (KOD 7)" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl = $null
-Check "PING bez Excela"          (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "6" + $tab + "0")
+Check "PING bez Excela"          (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
 
 # --- 2. skan: bez Excela ---
 $r = T "1234|SCAN|$code"
@@ -394,7 +408,7 @@ foreach ($hr in @(-2147418111, -2146777998, -2147417846)) {
 }
 $global:FakeXl = New-FakeExcel
 $global:FakeXl.State.BusyHr = -2147418111
-Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "6" + $tab + "0")
+Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
 
 # Excel zajmuje sie dopiero przy czytaniu Bazy (po tym, jak odpowiadal na wczesniejsze pytania)
 $global:FakeXl = New-FakeExcel
@@ -546,7 +560,7 @@ Check "MODE NEWPROD - odpowiedz"          $r.Reply ("OK" + $tab + "MODE" + $tab 
 Check "MODE NEWPROD - aktywny arkusz"     $st.ActiveSheetName "Nowy produkt"
 Check "MODE NEWPROD - kursor w B3"        ("" + $st.Row + "," + $st.Col) "3,2"
 Check "MODE NEWPROD - czysci oczekujace pozycje" ($null -eq $st.Cells["Skanowanie!B3"]) $true
-Check "PING - arkusz Nowy produkt"        (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NEWPROD" + $tab + "6" + $tab + "0")
+Check "PING - arkusz Nowy produkt"        (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NEWPROD" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $r = T "1234|SCAN|5900000000017"
 Check "SCAN w trybie NEWPROD - znany kod" $r.Reply ("OK" + $tab + "FOUND" + $tab + "NEWPROD" + $tab + "SOKOŁÓW PARÓWKI" + $tab + "25" + $tab + "szt." + $tab + "4.5" + $tab + "5%" + $tab + "2" + $tab + "5900000000017")
 Check "SCAN w trybie NEWPROD - nic nie wpisano klawiatura" ($null -eq $r.Tekst) $true
@@ -1044,9 +1058,65 @@ $st.BusyTimes = 0
 $st.BusyAfterQty = 0
 $global:FakeXl = New-FakeExcel
 
+# --- 6g. v3.3.2: zapis z telefonu (SAVE), stan zapisu w PING, dziennik operacji ---
+$tmpFile = Join-Path $env:TEMP "skaner-test-zapis.xlsm"
+Set-Content -LiteralPath $tmpFile -Value "x"
+$last = [System.IO.File]::GetLastWriteTime($tmpFile).ToString("HH:mm:ss")
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$st.FullName = $tmpFile
+$st.Cells["Skanowanie!B3"] = $code
+$r = T "1234|QTY|2"
+Check "QTY - wpis do dziennika" $r.Log ("ILOSC   Dodano 2 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 27)   [pole B3: " + $code + "]")
+Check "PING po operacji - niezapisane, godzina zapisu pliku, 1 operacja" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "0" + $tab + $last + $tab + "1")
+$st.Cells["Skanowanie!B3"] = $code
+$null = T "1234|QTY|1"
+Check "PING - druga operacja bez zapisu = 2"  (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "0" + $tab + $last + $tab + "2")
+$r = T "1234|SAVE|"
+Check "SAVE - odpowiedz" $r.Reply ("OK" + $tab + "SAVED" + $tab + "Zapisano o 12:34:56 (zapis trwal 0,1 s)")
+Check "SAVE - makro uruchomione raz" $st.SaveCalls 1
+Check "SAVE - wpis do dziennika" $r.Log "ZAPIS   Zapisano o 12:34:56 (zapis trwal 0,1 s)"
+Check "PING po zapisie - zapisane, 0 operacji" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + $last + $tab + "0")
+$st.SaveFails = $true
+Check "SAVE - blad zapisu"      (T "1234|SAVE|").Reply ("ERR" + $tab + "Zapis nie powiodl sie (plik tylko do odczytu).")
+$st.SaveFails = $false
+$st.TelefonMissing = $true
+Check "SAVE - stary plik bez makra" (T "1234|SAVE|").Reply ("ERR" + $tab + "Ten plik Excela nie ma funkcji zapisu z telefonu. Użyj skoroszytu Szablon_magazyn_skaner_v18 (lub nowszego).")
+$st.TelefonMissing = $false
+$st.BusyHr = -2147418111
+Check "SAVE - Excel zajety"     (T "1234|SAVE|").Reply ("BUSY" + $tab + "EXCEL")
+$global:FakeXl = $null
+Check "SAVE bez Excela"         (T "1234|SAVE|").Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+Remove-Item -LiteralPath $tmpFile -ErrorAction SilentlyContinue
+
+# wpisy do dziennika dla pozostalych operacji
+$global:FakeXl = New-FakeExcel
+$r = T (Np "" "TEST DZIENNIKA" "2" "szt." "5" "1.5")
+Check "ADDPROD - wpis do dziennika"  ($r.Log -like "NOWY PRODUKT   *[kod=; nazwa=TEST DZIENNIKA; ilosc=2; j.m.=szt.; VAT=5%; cena=1.50]") $true
+$r = T "1234|UNDO|"
+Check "UNDO - wpis do dziennika"     ($r.Log -like "COFNIECIE   Cofnieto:*") $true
+
+# funkcja dziennika: zapis do pliku, polskie znaki, pusty wpis pomijany, wylaczenie, blad zapisu nie przerywa pracy
+$PlikDziennika = Join-Path $env:TEMP "skaner-test-dziennik.txt"
+Remove-Item -LiteralPath $PlikDziennika -ErrorAction SilentlyContinue
+Write-Dziennik "ILOSC   test wpisu ĄĘŚ"
+Write-Dziennik ""
+$txt = @(Get-Content -LiteralPath $PlikDziennika -Encoding UTF8)
+Check "dziennik - jedna linia (pusty wpis pominiety)" $txt.Count 1
+Check "dziennik - tresc i polskie znaki"            ($txt[0] -like "20??-??-?? ??:??:??  ILOSC   test wpisu ĄĘŚ") $true
+$ZapisujDziennik = $false
+Write-Dziennik "NIE POWINNO SIE ZAPISAC"
+$ZapisujDziennik = $true
+Check "dziennik - wylaczony nie zapisuje"           @(Get-Content -LiteralPath $PlikDziennika -Encoding UTF8).Count 1
+Remove-Item -LiteralPath $PlikDziennika -ErrorAction SilentlyContinue
+$PlikDziennika = Join-Path $env:TEMP "skaner-nie-ma-takiego-folderu\dziennik.txt"
+Write-Dziennik "x"
+Check "dziennik - blad zapisu nie przerywa pracy (ostrzezenie raz)" $script:DziennikOstrzezono $true
+$global:FakeXl = New-FakeExcel
+
 # --- wykrywanie komputera ---
-Check "Wykrywanie - odpowiedz na SKANER?"     (Handle-Discovery "SKANER?") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "6")
-Check "Wykrywanie - tolerancja bialych znakow" (Handle-Discovery "SKANER?`r`n") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "6")
+Check "Wykrywanie - odpowiedz na SKANER?"     (Handle-Discovery "SKANER?") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "7")
+Check "Wykrywanie - tolerancja bialych znakow" (Handle-Discovery "SKANER?`r`n") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "7")
 Check "Wykrywanie - ignoruje inne wiadomosci" ($null -eq (Handle-Discovery "cos innego")) $true
 Check "Wykrywanie - wielkosc liter ma znaczenie" ($null -eq (Handle-Discovery "skaner?")) $true
 
@@ -1107,7 +1177,7 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 Check "proces odbiornika nasluchuje na porcie" $ready $true
 if ($ready) {
-    Check "TCP: PING"                     (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "6" + $tab + "0")
+    Check "TCP: PING"                     (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
     Check "TCP: zly PIN (polskie znaki)"  (Send-Line "0000|PING|") ("ERR" + $tab + "Zły PIN.")
     Check "TCP: niedozwolone znaki"       (Send-Line "1234|SCAN|a+b") ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
     Check "TCP: QTY bez Excela"           (Send-Line "1234|QTY|2") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
@@ -1125,9 +1195,9 @@ if ($ready) {
         } catch { $odp = $null }
     }
     $uc.Close()
-    Check "UDP: odpowiedz na SKANER?" $odp ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "6")
+    Check "UDP: odpowiedz na SKANER?" $odp ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "7")
     Start-Sleep -Milliseconds 800
-    Check "TCP: proces zyje po wpisaniu klawiszy (PING)" (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "6" + $tab + "0")
+    Check "TCP: proces zyje po wpisaniu klawiszy (PING)" (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
     Check "TCP: MODE bez Excela"          (Send-Line "1234|MODE|REMOVE") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
     Check "TCP: SEARCH bez Excela"        (Send-Line "1234|SEARCH|parowki") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
     Check "TCP: nowy produkt - polskie znaki w nazwie"  (Send-Line ("1234|ADDPROD|" + $tab + "ŻÓŁTY SER" + $tab + "1" + $tab + "szt." + $tab + "23" + $tab + "5")) ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
