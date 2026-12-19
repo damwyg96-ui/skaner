@@ -28,6 +28,11 @@ jobs:
         with:
           gradle-version: 8.5
 
+      - name: Testy jednostkowe (szukanie, lista produktów)
+        run: |
+          set -o pipefail
+          gradle testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee unit.log
+
       - name: Build debug APK
         run: |
           set -o pipefail
@@ -44,6 +49,8 @@ jobs:
         run: |
           mkdir -p /tmp/out
           cp build.log /tmp/out/build.log || true
+          cp unit.log /tmp/out/unit.log || true
+          mkdir -p /tmp/out/unit-reports && cp -r app/build/test-results/testDebugUnitTest/. /tmp/out/unit-reports/ || true
           cp app/build/outputs/apk/debug/*.apk /tmp/out/skaner.apk || true
           echo "$GITHUB_SHA" > /tmp/out/commit.txt
           cd /tmp/out

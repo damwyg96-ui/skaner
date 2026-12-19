@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Typeface
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Bundle
@@ -11,6 +12,12 @@ import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.text.Editable
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.TextWatcher
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.util.Size
 import android.view.Gravity
 import android.view.View
@@ -24,6 +31,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
@@ -38,6 +46,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import pl.magazyn.skaner.databinding.ActivityMainBinding
+import java.io.File
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
@@ -56,12 +65,15 @@ import java.util.concurrent.Executors
  *
  * Protokół (jedna linia na żądanie, pola oddzielone tabulatorem w odpowiedzi):
  *   żądanie:  PIN|POLECENIE|treść
- *             POLECENIE = PING, SCAN, QTY, CANCEL, MODE, SEARCH, SELECT, ADDPROD, UNDOINFO, UNDO
+ *             POLECENIE = PING, SCAN, QTY, CANCEL, MODE, SEARCH, SELECT, ADDPROD, GETPROD, EDITPROD, UNDOINFO, UNDO,
+ *                         LISTALL, ASSIGNCODE, ZEROINFO, ZEROALL (od protokołu 6 / odbiornika 3.3)
  *   odpowiedź: OK<TAB>FOUND<TAB>tryb<TAB>nazwa<TAB>stan<TAB>j.m<TAB>cena<TAB>vat
  *              OK<TAB>NOTFOUND<TAB>tryb | OK<TAB>TYPED | OK<TAB>DONE<TAB>tekst
  *              OK<TAB>PING<TAB>COM/NOCOM<TAB>arkusz<TAB>wersja protokołu<TAB>wersja makr
  *              OK<TAB>MODE<TAB>ADD/REMOVE | OK<TAB>LIST<TAB>ile<TAB>(wiersz,nazwa,stan,j.m,cena,vat)*
  *              OK<TAB>ADDED<TAB>tekst | OK<TAB>UNDOINFO<TAB>opis | OK<TAB>NOUNDO | OK<TAB>UNDONE<TAB>tekst
+ *              OK<TAB>PLIST<TAB>od<TAB>następny<TAB>ile<TAB>(wiersz,kod,nazwa,stan,j.m,cena,vat,symbol,alias)* | OK<TAB>STALE<TAB>tekst
+ *              OK<TAB>ASSIGNED<TAB>tekst | OK<TAB>ZEROINFO<TAB>ile<TAB>wartość | OK<TAB>ZEROED<TAB>tekst
  *              BUSY<TAB>WAITING|EXCEL|FOCUS | ERR<TAB>komunikat
  */
 class MainActivity : AppCompatActivity() {
@@ -90,7 +102,27 @@ class MainActivity : AppCompatActivity() {
     private var selectedVat = 23
     private var currentRow = 0
     private var canEditCurrent = false
-    private var searchForEdit = false
+    private enum class SearchMode { PICK, EDIT, ASSIGN }
+    private var searchMode = SearchMode.PICK
+    private var assignCode = ""              // kod zeskanowany, do którego szukamy produktu (tryb ASSIGN)
+    private var noCodeOnly = false
+    private var shownCount = 0
+    private var lastHits: List<Hit> = emptyList()
+    private var searchNotice = ""            // komunikat nad wynikami (np. "lista była nieaktualna"), znika po wpisaniu czegoś
+    private var suppressWatcher = false
+    /** Otwarte okienko potwierdzenia (przypisanie kodu / zerowanie) - testy na emulatorze klikają jego przyciski. */
+    @Volatile
+    internal var openDialog: AlertDialog? = null
+    // kopia Bazy na telefonie
+    private var products: List<Product> = emptyList()
+    private var index: ProductIndex? = null
+    private var cacheKey = ""
+    private var lastSyncAt = 0L
+    private var lastSyncTryAt = 0L
+    private var syncing = false
+    private var syncGen = 0
+    private var syncError = ""
+    private var listDirty = false
     private var formEditRow = 0          // 0 = formularz nowego produktu, >= 2 = edycja wiersza z Bazy
     private var formOrigName = ""
     private val vatChips = ArrayList<TextView>()
@@ -102,6 +134,7 @@ class MainActivity : AppCompatActivity() {
     private val recent = ArrayList<String>()
     private val handler = Handler(Looper.getMainLooper())
     private val hideCardRunnable = Runnable { hideCard() }
+    private val searchRunnable = Runnable { if (binding.searchOverlay.visibility == View.VISIBLE && liveSearch()) renderLocalResults() }
     private val pollRunnable = object : Runnable {
         override fun run() {
             pollOnce()
@@ -157,6 +190,7 @@ class MainActivity : AppCompatActivity() {
         selectedVat = prefs.getInt("lastVat", 23)
 
         setConnection(if (binding.ipInput.text.isNullOrBlank()) CONN_NONE else CONN_UNKNOWN)
+        loadCacheIfNeeded()
 
         binding.settingsBtn.setOnClickListener { openSettings() }
         binding.closeBtn.setOnClickListener { closeSettings() }
@@ -179,15 +213,28 @@ class MainActivity : AppCompatActivity() {
         binding.modeNewBtn.setOnClickListener { switchMode("NEWPROD") }
         renderMode()
 
-        binding.searchBtn.setOnClickListener { openSearch(false) }
-        binding.editSearchBtn.setOnClickListener { openSearch(true) }
-        binding.editBtn.setOnClickListener { editFromCard() }
+        binding.searchBtn.setOnClickListener { openSearch(SearchMode.PICK) }
+        binding.editSearchBtn.setOnClickListener { openSearch(SearchMode.EDIT) }
+        binding.editBtn.setOnClickListener { onExtraClicked() }
         binding.undoBtn.setOnClickListener { startUndo() }
-        binding.searchGoBtn.setOnClickListener { runSearch() }
+        binding.searchGoBtn.setOnClickListener { onSearchGo() }
         binding.searchCloseBtn.setOnClickListener { closeSearch() }
+        binding.noCodeChip.setOnClickListener { toggleNoCode() }
+        binding.refreshChip.setOnClickListener {
+            searchNotice = ""
+            if (syncing) return@setOnClickListener
+            if (receiverProto in 0..5) return@setOnClickListener
+            syncProducts()
+        }
+        binding.zeroBtn.setOnClickListener { startZero() }
+        binding.searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = onSearchTextChanged()
+        })
         binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                runSearch()
+                onSearchGo()
                 true
             } else {
                 false
@@ -257,6 +304,7 @@ class MainActivity : AppCompatActivity() {
         receiverProto = r.f.getOrNull(4)?.toIntOrNull() ?: 2
         val sheet = r.f.getOrNull(3)
         val excelSeen = r.f.getOrNull(2) == "COM"
+        if (receiverProto >= 6 && excelSeen) maybeBackgroundSync()
         // "NONE" przy działającym Excelu = chwilowo zajęty (edycja komórki) - zostaw poprzedni tryb
         if (sheet == "ADD" || sheet == "REMOVE" || sheet == "NEWPROD" || sheet == "OTHER" || (sheet == "NONE" && !excelSeen)) {
             serverSheet = sheet
@@ -383,9 +431,13 @@ class MainActivity : AppCompatActivity() {
         if (now - lastSentAt < MIN_GAP_MS) return
         if (code == lastCode && now - lastSentAt < SAME_CODE_GAP_MS) return
 
+        sendScan(code)
+    }
+
+    private fun sendScan(code: String) {
         phase = Phase.BUSY
         lastCode = code
-        lastSentAt = now
+        lastSentAt = System.currentTimeMillis()
         request("SCAN", code, SCAN_TIMEOUT_MS) { reply -> onScanReply(code, reply) }
     }
 
@@ -675,12 +727,19 @@ class MainActivity : AppCompatActivity() {
         binding.confirmBtn.visibility = btnVis
         binding.cancelBtn.visibility = btnVis
         if (showQty) binding.unitView.text = unit
-        binding.editBtn.visibility = if (kind == CardKind.QTY && canEditCurrent) View.VISIBLE else View.GONE
+        val canAssign = kind == CardKind.NEWPROD && receiverProto >= 6 && pendingCode.isNotEmpty()
+        binding.editBtn.text = if (canAssign) "Przypisz do istniejącego produktu" else "Edytuj produkt"
+        binding.editBtn.visibility = if ((kind == CardKind.QTY && canEditCurrent) || canAssign) View.VISIBLE else View.GONE
         if (showButtons) {
             binding.confirmBtn.text = confirmLabel
             binding.confirmBtn.setBackgroundResource(if (confirmRed) R.drawable.bg_btn_red else R.drawable.bg_btn_green)
             setCardButtonsEnabled(true)
         }
+    }
+
+    /** Trzeci przycisk karty: "Edytuj produkt" (karta z ilością) albo "Przypisz do istniejącego produktu" (nieznany kod). */
+    private fun onExtraClicked() {
+        if (cardKind == CardKind.NEWPROD) startAssign() else editFromCard()
     }
 
     private fun onConfirmClicked() {
@@ -792,40 +851,331 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ------------------------------------------------------------------ szukanie po nazwie
+    // ------------------------------------------------------------------ lista produktów na telefonie (kopia Bazy)
 
-    private fun openSearch(forEdit: Boolean) {
+    private fun currentHost(): String = binding.ipInput.text.toString().trim()
+
+    private fun currentPort(): Int = binding.portInput.text.toString().trim().toIntOrNull() ?: DEFAULT_PORT
+
+    private fun cacheFile(): File? {
+        val host = currentHost()
+        return if (host.isEmpty()) null else File(filesDir, ProductSync.cacheFileName(host, currentPort()))
+    }
+
+    /** Wczytuje zapamiętaną listę dla bieżącego komputera (po zmianie adresu w ustawieniach - listę innego komputera). */
+    private fun loadCacheIfNeeded() {
+        val key = currentHost() + ":" + currentPort()
+        if (key == cacheKey) return
+        cacheKey = key
+        syncGen++          // porcja w drodze z poprzedniego komputera zostanie zignorowana
+        syncing = false
+        products = emptyList()
+        index = null
+        lastSyncAt = 0L
+        listDirty = false
+        val file = cacheFile() ?: return
+        val list = ProductSync.load(file)
+        if (list.isNotEmpty()) {
+            products = list
+            index = ProductIndex(list)
+        }
+    }
+
+    private fun syncProducts() {
+        if (receiverProto in 0..5 || syncing || currentHost().isEmpty()) return
+        loadCacheIfNeeded()
+        syncing = true
+        syncError = ""
+        lastSyncTryAt = System.currentTimeMillis()
+        syncChunk(2, ArrayList(), ++syncGen)
+        renderFilterChips()
+    }
+
+    /** Lista jest pobierana porcjami, każda to osobne żądanie - skanowanie nie czeka na całość. */
+    private fun syncChunk(from: Int, acc: ArrayList<ProductSync.Chunk>, gen: Int) {
+        request("LISTALL", from.toString(), LISTALL_TIMEOUT_MS) { r ->
+            if (gen != syncGen) return@request
+            val f = r.f
+            val chunk = if (r.ok) ProductSync.parseChunk(f) else null
+            if (chunk == null) {
+                syncing = false
+                syncError = when {
+                    !r.ok -> r.error
+                    f.getOrNull(0) == "BUSY" -> busyText(f.getOrNull(1))
+                    f.getOrNull(0) == "ERR" -> friendlyErr(f.getOrNull(1))
+                    else -> "Odpowiedź komputera z listą produktów jest uszkodzona."
+                }
+                if (!r.ok) setConnection(CONN_FAIL)
+                onSyncFinished()
+                return@request
+            }
+            setConnection(CONN_OK)
+            acc.add(chunk)
+            if (chunk.next == 0) {
+                finishSync(acc)
+            } else if (chunk.next > from && acc.size < MAX_LIST_CHUNKS) {
+                syncChunk(chunk.next, acc, gen)
+            } else {
+                syncing = false
+                syncError = "Lista produktów jest dłuższa niż oczekiwano. Odśwież jeszcze raz."
+                onSyncFinished()
+            }
+        }
+    }
+
+    private fun finishSync(acc: List<ProductSync.Chunk>) {
+        val merged = ProductSync.merge(acc)
+        syncing = false
+        if (merged.isEmpty() && products.isNotEmpty()) {
+            // pusta lista przy niepustej kopii to raczej błąd (np. otwarty zły plik) - nie kasujemy kopii
+            syncError = "Komputer przysłał pustą listę produktów (czy otwarty jest plik z bazą?). Zostawiam poprzednią."
+            onSyncFinished()
+            return
+        }
+        products = merged
+        index = ProductIndex(merged)
+        lastSyncAt = System.currentTimeMillis()
+        listDirty = false
+        syncError = ""
+        val file = cacheFile()
+        if (file != null) netExecutor.execute { runCatching { ProductSync.save(file, merged) } }
+        onSyncFinished()
+    }
+
+    private fun onSyncFinished() {
+        renderFilterChips()
+        if (binding.searchOverlay.visibility == View.VISIBLE && liveSearch()) renderLocalResults()
+    }
+
+    /** Po zmianach w Bazie zrobionych z tego telefonu lista jest odświeżana od razu (w tle). */
+    private fun markListDirty() {
+        listDirty = true
+        if (receiverProto >= 6) syncProducts()
+    }
+
+    private fun maybeBackgroundSync() {
+        if (syncing) return
+        if (System.currentTimeMillis() - lastSyncTryAt < SYNC_RETRY_MS) return
+        loadCacheIfNeeded()
+        if (index == null || listDirty) syncProducts()
+    }
+
+    // ------------------------------------------------------------------ szukanie produktu
+
+    /** Szukanie na telefonie: odbiornik 3.3+ albo (zanim komputer odpowie na PING) kopia listy zapamiętana wcześniej. */
+    private fun liveSearch(): Boolean = receiverProto >= 6 || (receiverProto < 0 && index != null)
+
+    private fun openSearch(mode: SearchMode, code: String = "") {
         if (phase != Phase.SCANNING) return
-        if (!forEdit && serverSheet == "NEWPROD") {
+        if (mode == SearchMode.PICK && serverSheet == "NEWPROD") {
             // wybór produktu z listy wpisuje go w Skanowanie/Usuwanie - w arkuszu Nowy produkt to nie ma sensu
             showCard("WYBIERZ TRYB", COLOR_AMBER, "Szukanie działa w trybie Dodawanie lub Usuwanie", "Dotknij DODAWANIE albo USUWANIE na górze ekranu.")
             hideCardLater(5000)
             return
         }
         phase = Phase.OVERLAY
-        searchForEdit = forEdit
-        binding.searchTitle.text = if (forEdit) "Edytuj produkt" else "Szukaj produktu po nazwie"
-        binding.searchHint.text = if (forEdit) {
-            "Wpisz fragment nazwy i dotknij produktu, który chcesz edytować (zmienisz nazwę, kod, ilość, jednostkę, VAT i cenę)."
-        } else {
-            "Dla towarów bez kodu kreskowego (np. wędliny na wagę). Wpisz fragment nazwy, polskie znaki nie są potrzebne."
+        searchMode = mode
+        assignCode = code
+        searchNotice = ""
+        val live = liveSearch()
+        noCodeOnly = live && mode == SearchMode.ASSIGN
+        binding.searchTitle.text = when (mode) {
+            SearchMode.EDIT -> "Edytuj produkt"
+            SearchMode.ASSIGN -> "Przypisz kod do produktu"
+            SearchMode.PICK -> if (live) "Szukaj produktu" else "Szukaj produktu po nazwie"
         }
+        binding.searchHint.text = when (mode) {
+            SearchMode.EDIT -> "Wpisz fragment nazwy i dotknij produktu, który chcesz edytować (zmienisz nazwę, kod, ilość, jednostkę, VAT i cenę)."
+            SearchMode.ASSIGN -> "Kod $code nie ma jeszcze produktu. Znajdź w bazie produkt, do którego ma należeć, i dotknij go. Nic się nie zmieni, dopóki nie potwierdzisz."
+            SearchMode.PICK -> if (live) {
+                "Wpisz nazwę (wielkość liter i polskie znaki nie mają znaczenia) albo końcówkę kodu."
+            } else {
+                "Dla towarów bez kodu kreskowego (np. wędliny na wagę). Wpisz fragment nazwy, polskie znaki nie są potrzebne."
+            }
+        }
+        suppressWatcher = true
         binding.searchInput.setText("")
+        suppressWatcher = false
         binding.searchStatus.text = ""
         binding.searchStatus.setTextColor(COLOR_SECONDARY)
         binding.searchResults.removeAllViews()
+        lastHits = emptyList()
+        shownCount = 0
+        binding.searchFilterRow.visibility = if (live) View.VISIBLE else View.GONE
         binding.searchOverlay.visibility = View.VISIBLE
         binding.searchInput.requestFocus()
         showKeyboard(binding.searchInput)
+        if (live) {
+            loadCacheIfNeeded()
+            val stale = System.currentTimeMillis() - lastSyncAt > SYNC_MIN_AGE_MS
+            if (!syncing && (index == null || listDirty || stale)) syncProducts()
+            renderFilterChips()
+            renderLocalResults()
+        }
     }
 
     private fun closeSearch() {
+        handler.removeCallbacks(searchRunnable)
         hideKeyboard()
         binding.searchOverlay.visibility = View.GONE
         phase = Phase.SCANNING
     }
 
-    private fun runSearch() {
+    private fun onSearchGo() {
+        if (liveSearch()) {
+            handler.removeCallbacks(searchRunnable)
+            hideKeyboard()
+            renderLocalResults()
+        } else {
+            runSearchLegacy()
+        }
+    }
+
+    private fun onSearchTextChanged() {
+        if (suppressWatcher || !liveSearch()) return
+        searchNotice = ""
+        handler.removeCallbacks(searchRunnable)
+        handler.postDelayed(searchRunnable, SEARCH_DEBOUNCE_MS)
+    }
+
+    private fun toggleNoCode() {
+        if (!liveSearch()) return
+        noCodeOnly = !noCodeOnly
+        renderFilterChips()
+        renderLocalResults()
+    }
+
+    private fun renderFilterChips() {
+        binding.noCodeChip.setBackgroundResource(if (noCodeOnly) R.drawable.bg_btn_green else R.drawable.bg_chip)
+        binding.noCodeChip.setTextColor(if (noCodeOnly) COLOR_WHITE else COLOR_SECONDARY)
+        binding.refreshChip.text = when {
+            syncing -> "Odświeżam listę..."
+            lastSyncAt > 0 -> "Odśwież · lista z " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(lastSyncAt))
+            else -> "Odśwież listę"
+        }
+    }
+
+    private fun setStatus(text: String, color: Int = COLOR_SECONDARY) {
+        binding.searchStatus.text = if (searchNotice.isEmpty()) text else searchNotice + "\n" + text
+        binding.searchStatus.setTextColor(if (searchNotice.isEmpty()) color else COLOR_AMBER)
+    }
+
+    /** Szukanie na liście z telefonu - działa od razu przy pisaniu, bez pytania komputera. */
+    private fun renderLocalResults() {
+        val idx = index
+        binding.searchResults.removeAllViews()
+        lastHits = emptyList()
+        shownCount = 0
+        if (idx == null) {
+            if (syncing) {
+                setStatus("Pobieram listę produktów z komputera (jednorazowo, kilka sekund)...")
+            } else if (syncError.isNotEmpty()) {
+                setStatus(syncError + " Dotknij \"Odśwież listę\", żeby spróbować ponownie.", COLOR_RED)
+            } else {
+                setStatus("Brak listy produktów. Dotknij \"Odśwież listę\".", COLOR_AMBER)
+            }
+            return
+        }
+        val q = binding.searchInput.text.toString().trim()
+        if (q.isEmpty() && !noCodeOnly) {
+            setStatus(if (searchMode == SearchMode.ASSIGN) "Wpisz nazwę produktu." else "Wpisz nazwę, fragment nazwy albo końcówkę kodu (np. 4 ostatnie cyfry).")
+            return
+        }
+        if (q.isNotEmpty() && TextFold.fold(q).length < 2) {
+            setStatus("Wpisz co najmniej 2 znaki.", COLOR_AMBER)
+            return
+        }
+        val hits = idx.search(q, noCodeOnly)
+        lastHits = hits
+        if (hits.isEmpty()) {
+            setStatus(
+                if (noCodeOnly) "Nie znaleziono produktu bez kodu pasującego do \"$q\". Wyłącz \"Tylko bez kodu\" albo spróbuj krótszego fragmentu."
+                else "Nie znaleziono żadnego produktu. Spróbuj krótszego fragmentu nazwy.",
+                COLOR_AMBER
+            )
+            return
+        }
+        appendHits(PAGE_SIZE)
+        binding.searchScroll.post { binding.searchScroll.scrollTo(0, 0) }
+    }
+
+    private fun appendHits(count: Int) {
+        val res = binding.searchResults
+        res.findViewWithTag<View>(TAG_MORE)?.let { res.removeView(it) }
+        val q = TextFold.fold(binding.searchInput.text.toString().trim())
+        val numeric = q.isNotEmpty() && q.all { it.isDigit() || it == ' ' }
+        val end = minOf(shownCount + count, lastHits.size)
+        for (i in shownCount until end) addResultRow(lastHits[i].product, numeric)
+        shownCount = end
+        if (shownCount < lastHits.size) {
+            val b = Button(this)
+            b.isAllCaps = false
+            b.tag = TAG_MORE
+            b.setBackgroundResource(R.drawable.bg_btn_blue)
+            b.setTextColor(COLOR_WHITE)
+            b.textSize = 15f
+            b.text = "Pokaż więcej (jeszcze " + (lastHits.size - shownCount) + ")"
+            b.setOnClickListener { appendHits(PAGE_SIZE) }
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48))
+            lp.topMargin = dp(8)
+            res.addView(b, lp)
+        }
+        val total = lastHits.size
+        val what = if (noCodeOnly) "bez kodu: " else ""
+        val action = when (searchMode) {
+            SearchMode.EDIT -> "Dotknij produktu do edycji:"
+            SearchMode.ASSIGN -> "Dotknij produktu, do którego ma należeć kod:"
+            SearchMode.PICK -> "Dotknij produktu:"
+        }
+        val partial = if (shownCount < total) " Pokazuję pierwsze $shownCount, reszta pod przyciskiem." else ""
+        setStatus("Znaleziono $what$total.$partial $action")
+    }
+
+    private fun addResultRow(p: Product, numeric: Boolean) {
+        val stock = p.stock.replace('.', ',').ifEmpty { "0" }
+        val price = p.price.replace('.', ',')
+        val sub = buildString {
+            append("stan: ").append(stock).append(' ').append(p.unit)
+            if (price.isNotEmpty()) append("  ·  ").append(price).append(" zł")
+            if (p.vat.isNotEmpty()) append("  ·  ").append(p.vat)
+            if (numeric || (searchMode == SearchMode.ASSIGN && p.hasCode)) {
+                if (p.hasCode) append("\nkod: ").append(p.code)
+                if (p.symbol.isNotEmpty()) append(if (p.hasCode) "  ·  " else "\n").append("symbol: ").append(p.symbol)
+            }
+        }
+        val sb = SpannableStringBuilder(p.name).append('\n').append(sub)
+        if (!p.hasCode) {
+            val start = sb.length + 3
+            sb.append("   BEZ KODU")
+            sb.setSpan(ForegroundColorSpan(COLOR_AMBER), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(StyleSpan(Typeface.BOLD), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val b = Button(this)
+        b.isAllCaps = false
+        b.setBackgroundResource(R.drawable.bg_btn_neutral)
+        b.setTextColor(if (searchMode == SearchMode.ASSIGN && p.hasCode) COLOR_SECONDARY else COLOR_WHITE)
+        b.textSize = 16f
+        b.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        b.setPadding(dp(14), dp(10), dp(14), dp(10))
+        b.text = sb
+        b.tag = p.row
+        b.setOnClickListener { onProductPicked(p) }
+        val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        lp.topMargin = dp(6)
+        binding.searchResults.addView(b, lp)
+    }
+
+    private fun onProductPicked(p: Product) {
+        when (searchMode) {
+            SearchMode.PICK -> pickProduct(p.row, p.name)
+            SearchMode.EDIT -> editPicked(p.row, p.name)
+            SearchMode.ASSIGN -> confirmAssign(p)
+        }
+    }
+
+    // --- stary sposób (odbiornik sprzed wersji 3.3): szukanie robi komputer
+
+    private fun runSearchLegacy() {
         val q = binding.searchInput.text.toString().trim()
         if (q.length < 2) {
             binding.searchStatus.text = "Wpisz co najmniej 2 znaki."
@@ -866,7 +1216,7 @@ class MainActivity : AppCompatActivity() {
         binding.searchStatus.text = if (total > items.size) {
             "Znaleziono $total. Pokazuję pierwsze ${items.size} - dopisz kolejne słowo, żeby zawęzić."
         } else {
-            if (searchForEdit) "Znaleziono: $total. Dotknij produktu do edycji:" else "Znaleziono: $total. Dotknij produktu:"
+            if (searchMode == SearchMode.EDIT) "Znaleziono: $total. Dotknij produktu do edycji:" else "Znaleziono: $total. Dotknij produktu:"
         }
         binding.searchStatus.setTextColor(COLOR_SECONDARY)
         for (item in items) {
@@ -886,7 +1236,8 @@ class MainActivity : AppCompatActivity() {
             b.setPadding(dp(14), dp(10), dp(14), dp(10))
             b.text = item[1] + "\n" + sub
             b.tag = row
-            b.setOnClickListener { selectProduct(row) }
+            val rowNo = row.toIntOrNull() ?: 0
+            b.setOnClickListener { if (searchMode == SearchMode.EDIT) editPicked(rowNo, null) else pickProduct(rowNo, null) }
             val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             lp.topMargin = dp(6)
             binding.searchResults.addView(b, lp)
@@ -904,21 +1255,23 @@ class MainActivity : AppCompatActivity() {
         for (i in 0 until binding.searchResults.childCount) binding.searchResults.getChildAt(i).isEnabled = enabled
     }
 
-    private fun selectProduct(row: String) {
-        if (searchForEdit) {
-            setSearchEnabled(false)
-            binding.searchStatus.text = "Pobieram dane produktu..."
-            binding.searchStatus.setTextColor(COLOR_SECONDARY)
-            request("GETPROD", row, SELECT_TIMEOUT_MS) { r ->
-                setSearchEnabled(true)
-                onProductForEdit(r) { msg -> showSearchError(msg) }
-            }
-            return
-        }
+    /** Odpowiedź "OK STALE": produkt na komputerze nie jest już tym, który widać na liście telefonu. */
+    private fun onStale(text: String?) {
+        feedback(false)
+        searchNotice = text?.takeIf { it.isNotBlank() } ?: "Lista produktów na telefonie była nieaktualna. Odświeżam."
+        listDirty = true
+        if (!syncing) syncProducts()
+        if (liveSearch()) renderLocalResults() else setStatus("")
+    }
+
+    // --- wybór produktu z listy (dodawanie / usuwanie)
+
+    /** name = nazwa z listy telefonu; odbiornik sprawdza, czy wiersz w Excelu nadal ma tę nazwę (null = stary odbiornik). */
+    private fun pickProduct(row: Int, name: String?) {
         setSearchEnabled(false)
         binding.searchStatus.text = "Wybieram produkt..."
         binding.searchStatus.setTextColor(COLOR_SECONDARY)
-        request("SELECT", row, SELECT_TIMEOUT_MS) { r ->
+        request("SELECT", if (name == null) row.toString() else "$row\t$name", SELECT_TIMEOUT_MS) { r ->
             setSearchEnabled(true)
             val f = r.f
             if (r.ok && f.getOrNull(0) == "OK" && f.getOrNull(1) == "FOUND") {
@@ -932,10 +1285,94 @@ class MainActivity : AppCompatActivity() {
                 showSearchError(r.error)
             } else if (f.getOrNull(0) == "BUSY") {
                 showSearchError(busyText(f.getOrNull(1)))
+            } else if (f.getOrNull(0) == "OK" && f.getOrNull(1) == "STALE") {
+                setConnection(CONN_OK)
+                onStale(f.getOrNull(2))
             } else {
                 showSearchError(friendlyErr(f.getOrNull(1)))
             }
         }
+    }
+
+    // --- wybór produktu do edycji
+
+    private fun editPicked(row: Int, name: String?) {
+        setSearchEnabled(false)
+        binding.searchStatus.text = "Pobieram dane produktu..."
+        binding.searchStatus.setTextColor(COLOR_SECONDARY)
+        request("GETPROD", row.toString(), SELECT_TIMEOUT_MS) { r ->
+            setSearchEnabled(true)
+            onProductForEdit(r, name) { msg -> showSearchError(msg) }
+        }
+    }
+
+    // --- przypisanie zeskanowanego kodu do istniejącego produktu
+
+    /** Z karty "Nie ma w bazie": szukanie produktu, do którego należy zeskanowany kod. */
+    private fun startAssign() {
+        if (phase != Phase.CARD || cardKind != CardKind.NEWPROD || pendingCode.isEmpty()) return
+        val code = pendingCode
+        hideCard()
+        openSearch(SearchMode.ASSIGN, code)
+    }
+
+    private fun confirmAssign(p: Product) {
+        if (p.hasCode) {
+            showSearchError("Ten produkt ma już kod (${p.code}). Jeśli ma być inny, zmień go przez Edytuj produkt.")
+            return
+        }
+        val stock = p.stock.replace('.', ',').ifEmpty { "0" }
+        val price = p.price.replace('.', ',')
+        val details = buildString {
+            append("stan: ").append(stock).append(' ').append(p.unit)
+            if (price.isNotEmpty()) append(", cena netto: ").append(price).append(" zł")
+            if (p.vat.isNotEmpty()) append(", VAT ").append(p.vat)
+        }
+        openDialog = AlertDialog.Builder(this)
+            .setTitle("Przypisać kod do tego produktu?")
+            .setMessage("Kod: $assignCode\n\nProdukt:\n${p.name}\n($details)\n\nKod można później zmienić przez Edytuj produkt.")
+            .setPositiveButton("PRZYPISZ") { _, _ -> doAssign(p) }
+            .setNegativeButton("Anuluj", null)
+            .setOnDismissListener { openDialog = null }
+            .show()
+    }
+
+    private fun doAssign(p: Product) {
+        val code = assignCode
+        setSearchEnabled(false)
+        binding.searchStatus.text = "Przypisuję kod..."
+        binding.searchStatus.setTextColor(COLOR_SECONDARY)
+        request("ASSIGNCODE", "${p.row}\t${p.name}\t$code", ADDPROD_TIMEOUT_MS) { r ->
+            setSearchEnabled(true)
+            val f = r.f
+            when {
+                !r.ok -> {
+                    setConnection(CONN_FAIL)
+                    showSearchError(r.error)
+                }
+                f.getOrNull(0) == "OK" && f.getOrNull(1) == "ASSIGNED" -> {
+                    setConnection(CONN_OK)
+                    onAssigned(code, f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Przypisano kod $code do: ${p.name}")
+                }
+                f.getOrNull(0) == "OK" && f.getOrNull(1) == "STALE" -> {
+                    setConnection(CONN_OK)
+                    onStale(f.getOrNull(2))
+                }
+                f.getOrNull(0) == "BUSY" -> showSearchError(busyText(f.getOrNull(1)))
+                else -> showSearchError(friendlyErr(f.getOrNull(1)))
+            }
+        }
+    }
+
+    private fun onAssigned(code: String, text: String) {
+        closeSearch()
+        addRecent(text)
+        feedbackDone()
+        markListDirty()
+        showCard("KOD PRZYPISANY", COLOR_GREEN, text, "Sprawdzam produkt po kodzie...")
+        // od razu to samo, co zeskanowanie kodu: karta produktu z nazwą (do sprawdzenia, czy to na pewno ten) i ilością
+        lastSentAt = 0L
+        sendScan(code)
     }
 
     // ------------------------------------------------------------------ nowy produkt z telefonu
@@ -1033,7 +1470,7 @@ class MainActivity : AppCompatActivity() {
         request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
         request("GETPROD", currentRow.toString(), SELECT_TIMEOUT_MS) { r ->
             setCardButtonsEnabled(true)
-            onProductForEdit(r) { msg ->
+            onProductForEdit(r, null) { msg ->
                 // oczekujący kod został już wyczyszczony w Excelu, więc karta z ilością traci sens
                 showCard("BŁĄD", COLOR_RED, "Nie można edytować produktu", msg)
                 feedback(false)
@@ -1043,13 +1480,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun onProductForEdit(r: Reply, onError: (String) -> Unit) {
+    /** expectedName = nazwa z listy na telefonie (null = nie sprawdzaj): gdy w Excelu wiersz jest już innym produktem, nie otwieramy edycji. */
+    private fun onProductForEdit(r: Reply, expectedName: String? = null, onError: (String) -> Unit) {
         val f = r.f
         if (!r.ok) {
             setConnection(CONN_FAIL)
             onError(r.error)
         } else if (f.getOrNull(0) == "OK" && f.getOrNull(1) == "PRODUCT") {
             setConnection(CONN_OK)
+            if (expectedName != null && f.getOrNull(4) != expectedName) {
+                onStale("Produkt w bazie zmienił się w międzyczasie. Odświeżam listę.")
+                return
+            }
             openEditForm(f)
         } else if (f.getOrNull(0) == "BUSY") {
             onError(busyText(f.getOrNull(1)))
@@ -1117,6 +1559,7 @@ class MainActivity : AppCompatActivity() {
                 val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Zapisano zmiany."
                 binding.newProdOverlay.visibility = View.GONE
                 phase = Phase.SCANNING
+                markListDirty()
                 if (text.startsWith("Bez zmian")) {
                     showCard("BEZ ZMIAN", COLOR_SECONDARY, "Nic nie zmieniono", "Dane produktu są takie same jak w Excelu.")
                 } else {
@@ -1132,6 +1575,7 @@ class MainActivity : AppCompatActivity() {
                 val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Dodano do bazy: $name"
                 binding.newProdOverlay.visibility = View.GONE
                 phase = Phase.SCANNING
+                markListDirty()
                 showCard("DODANO DO BAZY", COLOR_GREEN, text, "")
                 addRecent(text)
                 feedbackDone()
@@ -1235,6 +1679,117 @@ class MainActivity : AppCompatActivity() {
             .putString("pin", binding.pinInput.text.toString().trim())
             .putBoolean("phoneQty", binding.phoneQtySwitch.isChecked)
             .apply()
+        loadCacheIfNeeded()
+    }
+
+    // ------------------------------------------------------------------ zerowanie stanów przed remanentem
+
+    private fun zeroStatus(text: String, color: Int) {
+        binding.settingsStatus.text = text
+        binding.settingsStatus.setTextColor(color)
+    }
+
+    private fun startZero() {
+        saveSettings()
+        hideKeyboard()
+        binding.zeroBtn.isEnabled = false
+        zeroStatus("Sprawdzam połączenie i stany na komputerze...", COLOR_SECONDARY)
+        request("PING", "FULL", PING_TIMEOUT_MS) { r ->
+            if (!r.ok || r.f.getOrNull(0) != "OK") {
+                binding.zeroBtn.isEnabled = true
+                setConnection(CONN_FAIL)
+                zeroStatus(if (!r.ok) r.error else "Komputer odrzucił połączenie: ${r.f.getOrNull(1) ?: "sprawdź PIN"}.", COLOR_RED)
+                return@request
+            }
+            setConnection(CONN_OK)
+            applyPing(r)
+            val proto = r.f.getOrNull(4)?.toIntOrNull() ?: 0
+            val macro = r.f.getOrNull(5)?.toIntOrNull() ?: 0
+            when {
+                r.f.getOrNull(2) != "COM" -> {
+                    binding.zeroBtn.isEnabled = true
+                    zeroStatus("Odbiornik nie widzi otwartego Excela z arkuszem \"Baza\". Otwórz plik z bazą i spróbuj ponownie.", COLOR_AMBER)
+                }
+                proto < 6 -> {
+                    binding.zeroBtn.isEnabled = true
+                    zeroStatus("Zerowanie stanów wymaga odbiornika w wersji 3.3 (na komputerze działa starszy).", COLOR_AMBER)
+                }
+                macro < 2 -> {
+                    binding.zeroBtn.isEnabled = true
+                    zeroStatus("Zerowanie wymaga pliku Excela w wersji v16 lub nowszej. Otwórz Szablon_magazyn_skaner_v16, kliknij Zapisz i testuj.", COLOR_AMBER)
+                }
+                else -> request("ZEROINFO", "", ZERO_INFO_TIMEOUT_MS) { z -> onZeroInfo(z) }
+            }
+        }
+    }
+
+    private fun onZeroInfo(r: Reply) {
+        binding.zeroBtn.isEnabled = true
+        val f = r.f
+        if (!r.ok) {
+            setConnection(CONN_FAIL)
+            zeroStatus(r.error, COLOR_RED)
+            return
+        }
+        setConnection(CONN_OK)
+        if (f.getOrNull(0) == "BUSY") {
+            zeroStatus(busyText(f.getOrNull(1)), COLOR_RED)
+            return
+        }
+        if (f.getOrNull(0) != "OK" || f.getOrNull(1) != "ZEROINFO") {
+            zeroStatus(friendlyErr(f.getOrNull(1)), COLOR_RED)
+            return
+        }
+        val n = f.getOrNull(2)?.toIntOrNull() ?: 0
+        val value = (f.getOrNull(3) ?: "0.00").replace('.', ',')
+        if (n == 0) {
+            zeroStatus("Wszystkie stany są już zerowe - nie ma czego zerować.", COLOR_GREEN)
+            return
+        }
+        zeroStatus("Czekam na potwierdzenie.", COLOR_SECONDARY)
+        openDialog = AlertDialog.Builder(this)
+            .setTitle("Wyzerować wszystkie stany?")
+            .setMessage(
+                "Pozycji ze stanem różnym od zera: $n (wartość według cen netto: $value zł).\n\n" +
+                    "Najpierw komputer zapisze kopię całego pliku w folderze \"Kopie zapasowe\\Przed zerowaniem\" obok pliku z bazą. " +
+                    "Dopiero potem wyzeruje kolumnę Stan. Nazwy, kody i ceny zostają. Jeśli kopia się nie zapisze, nic nie zostanie wyzerowane.\n\n" +
+                    "Cofnięcie jest możliwe tylko przez otwarcie tej kopii."
+            )
+            .setPositiveButton("ZERUJ STANY ($n)") { _, _ -> doZero(n) }
+            .setNegativeButton("Anuluj") { _, _ -> zeroStatus("Anulowano - stany bez zmian.", COLOR_SECONDARY) }
+            .setCancelable(true)
+            .setOnCancelListener { zeroStatus("Anulowano - stany bez zmian.", COLOR_SECONDARY) }
+            .setOnDismissListener { openDialog = null }
+            .show()
+    }
+
+    private fun doZero(n: Int) {
+        binding.zeroBtn.isEnabled = false
+        zeroStatus("Zapisuję kopię zapasową i zeruję stany (może to potrwać kilka sekund)...", COLOR_SECONDARY)
+        request("ZEROALL", n.toString(), ZERO_TIMEOUT_MS) { r ->
+            binding.zeroBtn.isEnabled = true
+            val f = r.f
+            when {
+                !r.ok -> {
+                    setConnection(CONN_FAIL)
+                    zeroStatus(r.error + " Sprawdź na komputerze, czy stany zostały wyzerowane.", COLOR_RED)
+                }
+                f.getOrNull(0) == "OK" && f.getOrNull(1) == "ZEROED" -> {
+                    setConnection(CONN_OK)
+                    zeroStatus(f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Wyzerowano stany.", COLOR_GREEN)
+                    feedbackDone()
+                    markListDirty()
+                }
+                f.getOrNull(0) == "BUSY" -> {
+                    feedback(false)
+                    zeroStatus(busyText(f.getOrNull(1)) + " Nic nie zostało wyzerowane.", COLOR_RED)
+                }
+                else -> {
+                    feedback(false)
+                    zeroStatus(friendlyErr(f.getOrNull(1)), COLOR_RED)
+                }
+            }
+        }
     }
 
     private fun saveAndTest() {
@@ -1255,6 +1810,7 @@ class MainActivity : AppCompatActivity() {
                 val macroVer = r.f.getOrNull(5)?.toIntOrNull() ?: 0
                 val oldReceiver = receiverProto in 0..2
                 val midReceiver = receiverProto in 3..4   // odbiornik 3.0/3.1: bez trybu Nowy produkt
+                val prevReceiver = receiverProto == 5     // odbiornik 3.2: bez szukania na telefonie, przypisywania kodów i zerowania
                 val text = StringBuilder()
                 if (com) {
                     text.append("Połączono. Odbiornik widzi Excela z bazą, więc karta produktu będzie działać.")
@@ -1262,14 +1818,18 @@ class MainActivity : AppCompatActivity() {
                         text.append(" Uwaga: na komputerze działa stara wersja odbiornika - zainstaluj wersję 3, żeby korzystać ze wszystkich funkcji.")
                     } else if (midReceiver) {
                         text.append(" Uwaga: na komputerze działa starsza wersja odbiornika - zainstaluj wersję 3.2, żeby korzystać z trybu Nowy produkt.")
+                    } else if (prevReceiver) {
+                        text.append(" Uwaga: na komputerze działa odbiornik 3.2 - zainstaluj 3.3, żeby szukać na żywo, przypisywać kody i zerować stany.")
                     } else if (macroVer < 1) {
-                        text.append(" Cofanie z telefonu wymaga jeszcze wklejenia KOD 7 do Excela (opis w instrukcji).")
+                        text.append(" Cofanie z telefonu wymaga makr z pliku Szablon_magazyn_skaner_v15 lub nowszego (opis w instrukcji).")
+                    } else if (macroVer < 2) {
+                        text.append(" Zerowanie stanów z telefonu wymaga pliku Szablon_magazyn_skaner_v16 lub nowszego.")
                     }
                 } else {
                     text.append("Połączono, ale odbiornik nie widzi otwartego Excela z arkuszem \"Baza\". Kody będą wpisywane, bez karty produktu. Otwórz plik w Excelu na komputerze i kliknij Zapisz i testuj ponownie.")
                 }
                 binding.settingsStatus.text = text.toString()
-                val warn = !com || oldReceiver || midReceiver || macroVer < 1
+                val warn = !com || oldReceiver || midReceiver || prevReceiver || macroVer < 1
                 binding.settingsStatus.setTextColor(if (warn) COLOR_AMBER else COLOR_GREEN)
                 feedback(true)
             } else {
@@ -1345,6 +1905,15 @@ class MainActivity : AppCompatActivity() {
         private const val POLL_TIMEOUT_MS = 3500
         private const val MODE_TIMEOUT_MS = 8000
         private const val SEARCH_TIMEOUT_MS = 15000
+        private const val LISTALL_TIMEOUT_MS = 20000
+        private const val ZERO_INFO_TIMEOUT_MS = 15000
+        private const val ZERO_TIMEOUT_MS = 60000
+        private const val PAGE_SIZE = 40
+        private const val SEARCH_DEBOUNCE_MS = 120L
+        private const val SYNC_MIN_AGE_MS = 20000L
+        private const val SYNC_RETRY_MS = 30000L
+        private const val MAX_LIST_CHUNKS = 20
+        private const val TAG_MORE = "more"
         private const val SELECT_TIMEOUT_MS = 10000
         private const val ADDPROD_TIMEOUT_MS = 30000
         private const val UNDO_TIMEOUT_MS = 15000

@@ -117,6 +117,7 @@ class FlowTest {
     fun setUp() {
         MainActivity.pollingEnabled = false
         Discovery.targetsOverride = null
+        clearProductCache()
     }
 
     @After
@@ -125,6 +126,13 @@ class FlowTest {
         udp?.stop()
         MainActivity.pollingEnabled = false
         Discovery.targetsOverride = null
+        clearProductCache()
+    }
+
+    /** Kopia listy produktów na telefonie przeżywa między testami (ten sam adres 127.0.0.1), więc każdy test zaczyna bez niej. */
+    private fun clearProductCache() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        ctx.filesDir.listFiles()?.filter { it.name.startsWith("produkty_") }?.forEach { it.delete() }
     }
 
     private fun startPc(overrides: Map<String, String> = emptyMap()): MockPc {
@@ -615,13 +623,13 @@ class FlowTest {
 
     @Test
     fun v_brak_modulu_makr_jest_zgloszony_w_ustawieniach() {
-        startPc(mapOf("1234|PING|FULL" to "OK\tPING\tCOM\tADD\t5\t0"))
+        startPc(mapOf("1234|PING|FULL" to "OK\tPING\tCOM\tADD\t6\t0"))
         setPrefs()
         val sc = launch()
         click(sc, R.id.settingsBtn)
         waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
         click(sc, R.id.saveBtn)
-        waitFor("informacja o KOD 7") { text(sc, R.id.settingsStatus).contains("KOD 7") }
+        waitFor("informacja o makrach") { text(sc, R.id.settingsStatus).contains("makr z pliku Szablon_magazyn_skaner_v15") }
         sc.close()
     }
 
@@ -901,6 +909,298 @@ class FlowTest {
         click(sc, R.id.modeNewBtn)
         waitFor("komunikat o starszym odbiorniku") { text(sc, R.id.infoView).contains("Zainstaluj odbiornik w wersji 3.2") }
         assertFalse(visible(sc, R.id.newProdOverlay))
+        sc.close()
+    }
+
+    // ------------------------------------------------------------------ wersja 3.3: lista na telefonie, przypisanie kodu, zerowanie
+
+    private val pA = listOf("2", "5900000000017", "SOKOŁÓW PARÓWKI", "25", "szt.", "4.5", "5%", "123456", "")
+    private val pB = listOf("3", "", "ŁUKÓW PARÓWKI EKSTRA", "3", "szt.", "6", "8%", "234567", "")
+    private val pC = listOf("4", "", "BANANY", "1.5", "kg", "5.99", "5%", "345678", "owoce")
+
+    private fun plist(from: Int, next: Int, vararg prods: List<String>): String =
+        (listOf("OK", "PLIST", from.toString(), next.toString(), prods.size.toString()) + prods.flatMap { it }).joinToString("\t")
+
+    /** Atrapa odbiornika 3.3 (protokół 6): PING, lista produktów w jednej porcji i odpowiedzi z `extra`. */
+    private fun startPc6(
+        list: String = plist(2, 0, pA, pB, pC),
+        macro: Int = 2,
+        extra: (String) -> String? = { null }
+    ): MockPc {
+        val mock = MockPc(5599) { line ->
+            extra(line) ?: when (line) {
+                "1234|PING|" -> "OK\tPING\tCOM\tADD\t6\t0"
+                "1234|PING|FULL" -> "OK\tPING\tCOM\tADD\t6\t$macro"
+                "1234|LISTALL|2" -> list
+                "1234|CANCEL|" -> "OK\tCANCELED"
+                else -> "ERR\tBłąd testu: $line"
+            }
+        }
+        pc = mock
+        return mock
+    }
+
+    private fun launchPolling(): ActivityScenario<MainActivity> {
+        MainActivity.pollingEnabled = true
+        return launch()
+    }
+
+    private fun countOf(mock: MockPc, line: String) = mock.received.count { it == line }
+
+    @Test
+    fun zh_szukanie_na_zywo_dziala_na_liscie_z_telefonu_bez_pytania_komputera() {
+        val sel = "1234|SELECT|3\tŁUKÓW PARÓWKI EKSTRA"
+        val mock = startPc6 { line -> if (line == sel) "OK\tFOUND\tADD\tŁUKÓW PARÓWKI EKSTRA\t3\tszt.\t6\t8%\t3\t" else null }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        Thread.sleep(500)
+        click(sc, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        assertEquals("Szukaj produktu", text(sc, R.id.searchTitle))
+        assertTrue(visible(sc, R.id.searchFilterRow))
+        // pisanie bez klikania SZUKAJ - wyniki same się pojawiają
+        setText(sc, R.id.searchInput, "parowki")
+        waitFor("wyniki na żywo") { childCount(sc, R.id.searchResults) == 2 }
+        assertTrue(text(sc, R.id.searchStatus).contains("Znaleziono 2"))
+        assertTrue(childText(sc, R.id.searchResults, 0).contains("PARÓWKI"))
+        val texts = listOf(childText(sc, R.id.searchResults, 0), childText(sc, R.id.searchResults, 1))
+        assertEquals("tylko produkt bez kodu ma znacznik", 1, texts.count { it.contains("BEZ KODU") })
+        assertTrue(texts.first { it.contains("BEZ KODU") }.contains("ŁUKÓW"))
+        shot("12_szukanie_na_zywo")
+        // filtr "tylko bez kodu"
+        click(sc, R.id.noCodeChip)
+        waitFor("filtr bez kodu") { childCount(sc, R.id.searchResults) == 1 }
+        assertTrue(childText(sc, R.id.searchResults, 0).contains("ŁUKÓW PARÓWKI EKSTRA"))
+        // szukanie po końcówce kodu (filtr wyłączony)
+        click(sc, R.id.noCodeChip)
+        setText(sc, R.id.searchInput, "0017")
+        waitFor("końcówka kodu") { childCount(sc, R.id.searchResults) == 1 && childText(sc, R.id.searchResults, 0).contains("SOKOŁÓW") }
+        assertTrue(childText(sc, R.id.searchResults, 0).contains("5900000000017"))
+        // wybór z listy: komputer dostaje numer wiersza i NAZWĘ do sprawdzenia
+        setText(sc, R.id.searchInput, "lukow")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("karta wybranego produktu") { text(sc, R.id.nameView) == "ŁUKÓW PARÓWKI EKSTRA" }
+        assertFalse(visible(sc, R.id.searchOverlay))
+        assertTrue(mock.received.contains(sel))
+        assertFalse("szukanie nie pyta komputera", mock.received.any { it.contains("|SEARCH|") })
+        sc.close()
+    }
+
+    @Test
+    fun zi_lista_w_kilku_porcjach_zapisuje_sie_na_telefonie() {
+        val mock = startPc6 { line ->
+            when (line) {
+                "1234|LISTALL|2" -> plist(2, 4, pA, pB)
+                "1234|LISTALL|4" -> plist(4, 0, pC)
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("druga porcja") { mock.received.contains("1234|LISTALL|4") }
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val cache = java.io.File(ctx.filesDir, ProductSync.cacheFileName("127.0.0.1", 5599))
+        waitFor("kopia listy na telefonie") { cache.isFile && ProductSync.load(cache).size == 3 }
+        sc.close()
+
+        // druga sesja: komputer nie odpowiada (nie ma serwera), a szukanie nadal działa na zapamiętanej liście
+        mock.stop()
+        pc = null
+        MainActivity.pollingEnabled = false
+        val sc2 = launch()
+        click(sc2, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc2, R.id.searchOverlay) }
+        setText(sc2, R.id.searchInput, "banany")
+        waitFor("wynik z zapamiętanej listy") { childCount(sc2, R.id.searchResults) == 1 }
+        assertTrue(childText(sc2, R.id.searchResults, 0).contains("BANANY"))
+        sc2.close()
+    }
+
+    @Test
+    fun zj_nieaktualna_lista_wybor_odrzucony_i_lista_odswiezona() {
+        val mock = startPc6 { line ->
+            if (line == "1234|SELECT|3\tŁUKÓW PARÓWKI EKSTRA") "OK\tSTALE\tProdukt w bazie zmienił się w międzyczasie. Odświeżam listę." else null
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        Thread.sleep(500)
+        click(sc, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        setText(sc, R.id.searchInput, "lukow")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        val before = countOf(mock, "1234|LISTALL|2")
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("komunikat o nieaktualnej liście") { text(sc, R.id.searchStatus).contains("zmienił się w międzyczasie") }
+        assertTrue(visible(sc, R.id.searchOverlay))
+        assertFalse("karta produktu się nie pokazała", visible(sc, R.id.cardGroup))
+        waitFor("ponowne pobranie listy") { countOf(mock, "1234|LISTALL|2") > before }
+        sc.close()
+    }
+
+    @Test
+    fun zk_przypisanie_zeskanowanego_kodu_do_istniejacego_produktu() {
+        val newCode = "5900000000109"
+        val scans = java.util.concurrent.atomic.AtomicInteger(0)
+        val assign = "1234|ASSIGNCODE|4\tBANANY\t$newCode"
+        val mock = startPc6 { line ->
+            when (line) {
+                "1234|SCAN|$newCode" -> if (scans.getAndIncrement() == 0) "OK\tNOTFOUND\tADD" else "OK\tFOUND\tADD\tBANANY\t1.5\tkg\t5.99\t5%\t4\t$newCode"
+                assign -> "OK\tASSIGNED\tPrzypisano kod $newCode do: BANANY"
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        Thread.sleep(500)
+        sc.onActivity { it.onCode(newCode) }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        assertTrue(visible(sc, R.id.confirmBtn))
+        assertTrue(visible(sc, R.id.editBtn))
+        assertEquals("Przypisz do istniejącego produktu", text(sc, R.id.editBtn))
+        shot("13_nieznany_kod_przypisz")
+        click(sc, R.id.editBtn)
+        waitFor("okno przypisania") { visible(sc, R.id.searchOverlay) }
+        assertEquals("Przypisz kod do produktu", text(sc, R.id.searchTitle))
+        assertTrue(text(sc, R.id.searchHint).contains(newCode))
+        // domyślnie tylko produkty bez kodu (są 2: ŁUKÓW i BANANY)
+        waitFor("lista produktów bez kodu") { childCount(sc, R.id.searchResults) == 2 }
+        setText(sc, R.id.searchInput, "banany")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("okienko potwierdzenia") { var d = false; sc.onActivity { d = it.openDialog != null }; d }
+        shot("14_przypisanie_potwierdzenie")
+        assertFalse("bez potwierdzenia nic nie idzie do komputera", mock.received.any { it.contains("|ASSIGNCODE|") })
+        sc.onActivity { it.openDialog!!.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick() }
+        waitFor("karta produktu po przypisaniu") { text(sc, R.id.nameView) == "BANANY" }
+        assertTrue(mock.received.contains(assign))
+        assertEquals("kod wysłany do skanowania drugi raz (po przypisaniu)", 2, countOf(mock, "1234|SCAN|$newCode"))
+        assertFalse(visible(sc, R.id.searchOverlay))
+        sc.close()
+    }
+
+    @Test
+    fun zl_przypisanie_odrzucone_przez_komputer_zostaje_w_oknie_z_komunikatem() {
+        val newCode = "5900000000017"
+        val mock = startPc6 { line ->
+            when (line) {
+                "1234|SCAN|$newCode" -> "OK\tNOTFOUND\tADD"
+                "1234|ASSIGNCODE|3\tŁUKÓW PARÓWKI EKSTRA\t$newCode" -> "ERR\tTen kod ma już inny produkt: SOKOŁÓW PARÓWKI."
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        Thread.sleep(500)
+        sc.onActivity { it.onCode(newCode) }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        click(sc, R.id.editBtn)
+        waitFor("okno przypisania") { visible(sc, R.id.searchOverlay) }
+        setText(sc, R.id.searchInput, "lukow")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("okienko potwierdzenia") { var d = false; sc.onActivity { d = it.openDialog != null }; d }
+        sc.onActivity { it.openDialog!!.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick() }
+        waitFor("komunikat z komputera") { text(sc, R.id.searchStatus).contains("Ten kod ma już inny produkt") }
+        assertTrue(visible(sc, R.id.searchOverlay))
+        assertEquals("kod nie jest wysyłany do skanowania ponownie", 1, countOf(mock, "1234|SCAN|$newCode"))
+        sc.close()
+    }
+
+    @Test
+    fun zm_produkt_z_kodem_nie_da_sie_wybrac_do_przypisania() {
+        val newCode = "5900000000109"
+        val mock = startPc6 { line -> if (line == "1234|SCAN|$newCode") "OK\tNOTFOUND\tADD" else null }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        Thread.sleep(500)
+        sc.onActivity { it.onCode(newCode) }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        click(sc, R.id.editBtn)
+        waitFor("okno przypisania") { visible(sc, R.id.searchOverlay) }
+        click(sc, R.id.noCodeChip)                       // wyłączamy filtr: widać też produkty z kodem
+        setText(sc, R.id.searchInput, "sokolow")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("komunikat") { text(sc, R.id.searchStatus).contains("ma już kod (5900000000017)") }
+        assertFalse(mock.received.any { it.contains("|ASSIGNCODE|") })
+        sc.onActivity { assertTrue(it.openDialog == null) }
+        sc.close()
+    }
+
+    @Test
+    fun zn_stary_odbiornik_nie_oferuje_przypisania_kodu() {
+        startPc(mapOf("1234|SCAN|5900000000109" to "OK\tNOTFOUND\tADD"))
+        setPrefs()
+        val sc = launch()
+        sc.onActivity { it.onCode("5900000000109") }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        assertTrue(visible(sc, R.id.confirmBtn))
+        assertFalse(visible(sc, R.id.editBtn))
+        sc.close()
+    }
+
+    @Test
+    fun zo_zerowanie_stanow_z_potwierdzeniem() {
+        val mock = startPc6 { line ->
+            when (line) {
+                "1234|ZEROINFO|" -> "OK\tZEROINFO\t7\t486.68"
+                "1234|ZEROALL|7" -> "OK\tZEROED\tWyzerowano stany (7 produktów). Kopia: C:\\magazyn\\Kopie zapasowe\\Przed zerowaniem\\a.xlsm"
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.settingsBtn)
+        waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
+        click(sc, R.id.zeroBtn)
+        waitFor("okienko potwierdzenia") { var d = false; sc.onActivity { d = it.openDialog != null }; d }
+        assertTrue(mock.received.contains("1234|ZEROINFO|"))
+        assertFalse("przed potwierdzeniem nic nie jest zerowane", mock.received.any { it.contains("|ZEROALL|") })
+        shot("15_zerowanie_potwierdzenie")
+        // Anuluj
+        sc.onActivity { it.openDialog!!.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick() }
+        waitFor("anulowano") { text(sc, R.id.settingsStatus).contains("Anulowano") }
+        assertFalse(mock.received.any { it.contains("|ZEROALL|") })
+        // jeszcze raz i potwierdzenie
+        click(sc, R.id.zeroBtn)
+        waitFor("okienko potwierdzenia 2") { var d = false; sc.onActivity { d = it.openDialog != null }; d }
+        sc.onActivity { it.openDialog!!.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick() }
+        waitFor("wynik zerowania") { text(sc, R.id.settingsStatus).contains("Wyzerowano stany (7 produktów)") }
+        assertEquals(1, countOf(mock, "1234|ZEROALL|7"))
+        sc.close()
+    }
+
+    @Test
+    fun zp_zerowanie_wymaga_nowego_pliku_i_nowego_odbiornika() {
+        // makra z pliku v15 (wersja 1): nie pytamy nawet o stany
+        val mock = startPc6(macro = 1)
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.settingsBtn)
+        waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
+        click(sc, R.id.zeroBtn)
+        waitFor("komunikat o pliku v16") { text(sc, R.id.settingsStatus).contains("v16") }
+        assertFalse(mock.received.any { it.contains("ZEROINFO") || it.contains("ZEROALL") })
+        sc.close()
+    }
+
+    @Test
+    fun zq_zerowanie_gdy_wszystkie_stany_sa_zerowe() {
+        val mock = startPc6 { line -> if (line == "1234|ZEROINFO|") "OK\tZEROINFO\t0\t0.00" else null }
+        setPrefs()
+        val sc = launch()
+        click(sc, R.id.settingsBtn)
+        waitFor("nakładka ustawień") { visible(sc, R.id.settingsOverlay) }
+        click(sc, R.id.zeroBtn)
+        waitFor("komunikat") { text(sc, R.id.settingsStatus).contains("już zerowe") }
+        sc.onActivity { assertTrue(it.openDialog == null) }
+        assertFalse(mock.received.any { it.contains("|ZEROALL|") })
         sc.close()
     }
 }
