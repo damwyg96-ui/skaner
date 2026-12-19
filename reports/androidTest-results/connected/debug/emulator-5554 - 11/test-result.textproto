@@ -1,0 +1,2512 @@
+# 2026-12-19T14:20:28.281Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 48
+}
+test_status: PASSED
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "k_przelacznik_trybu_wysyla_mode_i_podswietla_przycisk"
+    start_time {
+      seconds: 1797689785
+      nanos: 453000000
+    }
+    end_time {
+      seconds: 1797689789
+      nanos: 761000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-k_przelacznik_trybu_wysyla_mode_i_podswietla_przycisk.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "l_okresowy_ping_pokazuje_tryb_z_komputera"
+    start_time {
+      seconds: 1797689789
+      nanos: 785000000
+    }
+    end_time {
+      seconds: 1797689793
+      nanos: 212000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-l_okresowy_ping_pokazuje_tryb_z_komputera.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "a_ustawienia_ping_pokazuje_polaczono"
+    start_time {
+      seconds: 1797689793
+      nanos: 293000000
+    }
+    end_time {
+      seconds: 1797689798
+      nanos: 943000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-a_ustawienia_ping_pokazuje_polaczono.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zb_edycja_gdy_produktu_nie_ma_juz_w_bazie"
+    start_time {
+      seconds: 1797689799
+      nanos: 70000000
+    }
+    end_time {
+      seconds: 1797689803
+      nanos: 235000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zb_edycja_gdy_produktu_nie_ma_juz_w_bazie.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "g_bez_ilosci_na_telefonie_tylko_informacja"
+    start_time {
+      seconds: 1797689803
+      nanos: 287000000
+    }
+    end_time {
+      seconds: 1797689806
+      nanos: 533000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-g_bez_ilosci_na_telefonie_tylko_informacja.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "z_edycja_nietypowy_vat_i_blad_z_komputera"
+    start_time {
+      seconds: 1797689806
+      nanos: 662000000
+    }
+    end_time {
+      seconds: 1797689811
+      nanos: 717000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-z_edycja_nietypowy_vat_i_blad_z_komputera.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "s_znajdz_komputer_w_sieci"
+    start_time {
+      seconds: 1797689811
+      nanos: 744000000
+    }
+    end_time {
+      seconds: 1797689819
+      nanos: 73000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-s_znajdz_komputer_w_sieci.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zl_przypisanie_odrzucone_przez_komputer_zostaje_w_oknie_z_komunikatem"
+    start_time {
+      seconds: 1797689819
+      nanos: 276000000
+    }
+    end_time {
+      seconds: 1797689827
+      nanos: 707000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zl_przypisanie_odrzucone_przez_komputer_zostaje_w_oknie_z_komunikatem.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "w_ulamki_tylko_dla_kg_i_innych_miar_ulamkowych"
+    start_time {
+      seconds: 1797689827
+      nanos: 938000000
+    }
+    end_time {
+      seconds: 1797689834
+      nanos: 288000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-w_ulamki_tylko_dla_kg_i_innych_miar_ulamkowych.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "d_kursor_czeka_w_polu_ilosc"
+    start_time {
+      seconds: 1797689834
+      nanos: 399000000
+    }
+    end_time {
+      seconds: 1797689839
+      nanos: 207000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-d_kursor_czeka_w_polu_ilosc.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zk_przypisanie_zeskanowanego_kodu_do_istniejacego_produktu"
+    start_time {
+      seconds: 1797689839
+      nanos: 292000000
+    }
+    end_time {
+      seconds: 1797689849
+      nanos: 421000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zk_przypisanie_zeskanowanego_kodu_do_istniejacego_produktu.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zm_produkt_z_kodem_nie_da_sie_wybrac_do_przypisania"
+    start_time {
+      seconds: 1797689849
+      nanos: 503000000
+    }
+    end_time {
+      seconds: 1797689854
+      nanos: 415000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zm_produkt_z_kodem_nie_da_sie_wybrac_do_przypisania.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "r_cofnij_gdy_nie_ma_czego_cofac"
+    start_time {
+      seconds: 1797689854
+      nanos: 542000000
+    }
+    end_time {
+      seconds: 1797689858
+      nanos: 46000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-r_cofnij_gdy_nie_ma_czego_cofac.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zn_stary_odbiornik_nie_oferuje_przypisania_kodu"
+    start_time {
+      seconds: 1797689858
+      nanos: 98000000
+    }
+    end_time {
+      seconds: 1797689861
+      nanos: 35000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zn_stary_odbiornik_nie_oferuje_przypisania_kodu.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "u_stary_odbiornik_ostrzezenie_i_stary_komunikat_o_nieznanym_kodzie"
+    start_time {
+      seconds: 1797689861
+      nanos: 62000000
+    }
+    end_time {
+      seconds: 1797689864
+      nanos: 884000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-u_stary_odbiornik_ostrzezenie_i_stary_komunikat_o_nieznanym_kodzie.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zf_szukanie_w_trybie_nowy_produkt_podpowiada_inny_tryb"
+    start_time {
+      seconds: 1797689864
+      nanos: 935000000
+    }
+    end_time {
+      seconds: 1797689868
+      nanos: 665000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zf_szukanie_w_trybie_nowy_produkt_podpowiada_inny_tryb.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zi_lista_w_kilku_porcjach_zapisuje_sie_na_telefonie"
+    start_time {
+      seconds: 1797689868
+      nanos: 819000000
+    }
+    end_time {
+      seconds: 1797689875
+      nanos: 986000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zi_lista_w_kilku_porcjach_zapisuje_sie_na_telefonie.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zh_szukanie_na_zywo_dziala_na_liscie_z_telefonu_bez_pytania_komputera"
+    start_time {
+      seconds: 1797689876
+      nanos: 13000000
+    }
+    end_time {
+      seconds: 1797689884
+      nanos: 150000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zh_szukanie_na_zywo_dziala_na_liscie_z_telefonu_bez_pytania_komputera.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zo_zerowanie_stanow_z_potwierdzeniem"
+    start_time {
+      seconds: 1797689884
+      nanos: 278000000
+    }
+    end_time {
+      seconds: 1797689891
+      nanos: 678000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zo_zerowanie_stanow_z_potwierdzeniem.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zu_starszy_odbiornik_nie_ma_wiersza_zapisu"
+    start_time {
+      seconds: 1797689891
+      nanos: 756000000
+    }
+    end_time {
+      seconds: 1797689895
+      nanos: 281000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zu_starszy_odbiornik_nie_ma_wiersza_zapisu.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zj_nieaktualna_lista_wybor_odrzucony_i_lista_odswiezona"
+    start_time {
+      seconds: 1797689895
+      nanos: 333000000
+    }
+    end_time {
+      seconds: 1797689899
+      nanos: 691000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zj_nieaktualna_lista_wybor_odrzucony_i_lista_odswiezona.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "za_edycja_bez_zmian_i_blad_pobrania_danych"
+    start_time {
+      seconds: 1797689899
+      nanos: 692000000
+    }
+    end_time {
+      seconds: 1797689903
+      nanos: 504000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-za_edycja_bez_zmian_i_blad_pobrania_danych.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "t_znajdz_komputer_gdy_nikt_nie_odpowiada"
+    start_time {
+      seconds: 1797689903
+      nanos: 656000000
+    }
+    end_time {
+      seconds: 1797689909
+      nanos: 879000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-t_znajdz_komputer_gdy_nikt_nie_odpowiada.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "o_szukanie_po_nazwie_wybor_i_dodanie_ilosci"
+    start_time {
+      seconds: 1797689909
+      nanos: 984000000
+    }
+    end_time {
+      seconds: 1797689915
+      nanos: 974000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-o_szukanie_po_nazwie_wybor_i_dodanie_ilosci.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "ze_w_trybie_nowy_produkt_znany_kod_pokazuje_ze_jest_w_bazie_i_pozwala_edytowac"
+    start_time {
+      seconds: 1797689916
+      nanos: 5000000
+    }
+    end_time {
+      seconds: 1797689921
+      nanos: 922000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-ze_w_trybie_nowy_produkt_znany_kod_pokazuje_ze_jest_w_bazie_i_pozwala_edytowac.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "i_blad_zapisu_ilosci_zostawia_karte_i_pokazuje_powod"
+    start_time {
+      seconds: 1797689922
+      nanos: 132000000
+    }
+    end_time {
+      seconds: 1797689925
+      nanos: 679000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-i_blad_zapisu_ilosci_zostawia_karte_i_pokazuje_powod.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "b_skan_znaleziony_karta_ilosc_i_zapis"
+    start_time {
+      seconds: 1797689925
+      nanos: 705000000
+    }
+    end_time {
+      seconds: 1797689934
+      nanos: 315000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-b_skan_znaleziony_karta_ilosc_i_zapis.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zp_zerowanie_wymaga_nowego_pliku_i_nowego_odbiornika"
+    start_time {
+      seconds: 1797689934
+      nanos: 367000000
+    }
+    end_time {
+      seconds: 1797689937
+      nanos: 847000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zp_zerowanie_wymaga_nowego_pliku_i_nowego_odbiornika.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zc_tryb_nowy_produkt_przelacza_excela_i_otwiera_formularz"
+    start_time {
+      seconds: 1797689937
+      nanos: 899000000
+    }
+    end_time {
+      seconds: 1797689942
+      nanos: 196000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zc_tryb_nowy_produkt_przelacza_excela_i_otwiera_formularz.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "y_edytuj_produkt_przez_wyszukiwanie_i_anuluj"
+    start_time {
+      seconds: 1797689942
+      nanos: 348000000
+    }
+    end_time {
+      seconds: 1797689947
+      nanos: 34000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-y_edytuj_produkt_przez_wyszukiwanie_i_anuluj.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zd_w_trybie_nowy_produkt_nieznany_kod_od_razu_otwiera_formularz_a_skan_wypelnia_tylko_puste_pole"
+    start_time {
+      seconds: 1797689947
+      nanos: 112000000
+    }
+    end_time {
+      seconds: 1797689953
+      nanos: 276000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zd_w_trybie_nowy_produkt_nieznany_kod_od_razu_otwiera_formularz_a_skan_wypelnia_tylko_puste_pole.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "e_brak_polaczenia_z_komputerem"
+    start_time {
+      seconds: 1797689953
+      nanos: 327000000
+    }
+    end_time {
+      seconds: 1797689957
+      nanos: 572000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-e_brak_polaczenia_z_komputerem.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "q_cofnij_ostatnia_operacje"
+    start_time {
+      seconds: 1797689957
+      nanos: 624000000
+    }
+    end_time {
+      seconds: 1797689961
+      nanos: 894000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-q_cofnij_ostatnia_operacje.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "r2_cofnij_gdy_brak_modulu_makr"
+    start_time {
+      seconds: 1797689962
+      nanos: 20000000
+    }
+    end_time {
+      seconds: 1797689965
+      nanos: 450000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-r2_cofnij_gdy_brak_modulu_makr.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zg_starszy_odbiornik_bez_trybu_nowy_produkt_ostrzezenie_i_komunikat"
+    start_time {
+      seconds: 1797689965
+      nanos: 502000000
+    }
+    end_time {
+      seconds: 1797689969
+      nanos: 652000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zg_starszy_odbiornik_bez_trybu_nowy_produkt_ostrzezenie_i_komunikat.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "f_anuluj_wysyla_cancel_i_chowa_karte"
+    start_time {
+      seconds: 1797689969
+      nanos: 732000000
+    }
+    end_time {
+      seconds: 1797689973
+      nanos: 631000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-f_anuluj_wysyla_cancel_i_chowa_karte.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "h_minus_nie_schodzi_ponizej_jednego_a_zero_jest_odrzucone"
+    start_time {
+      seconds: 1797689973
+      nanos: 761000000
+    }
+    end_time {
+      seconds: 1797689977
+      nanos: 401000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-h_minus_nie_schodzi_ponizej_jednego_a_zero_jest_odrzucone.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "v_brak_modulu_makr_jest_zgloszony_w_ustawieniach"
+    start_time {
+      seconds: 1797689977
+      nanos: 477000000
+    }
+    end_time {
+      seconds: 1797689981
+      nanos: 63000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-v_brak_modulu_makr_jest_zgloszony_w_ustawieniach.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zs_zapisany_plik_pokazuje_godzine_zapisu"
+    start_time {
+      seconds: 1797689981
+      nanos: 139000000
+    }
+    end_time {
+      seconds: 1797689984
+      nanos: 378000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zs_zapisany_plik_pokazuje_godzine_zapisu.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "m_nowy_produkt_z_telefonu"
+    start_time {
+      seconds: 1797689984
+      nanos: 404000000
+    }
+    end_time {
+      seconds: 1797689991
+      nanos: 584000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-m_nowy_produkt_z_telefonu.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zt_blad_zapisu_pokazuje_komunikat"
+    start_time {
+      seconds: 1797689991
+      nanos: 610000000
+    }
+    end_time {
+      seconds: 1797689995
+      nanos: 151000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zt_blad_zapisu_pokazuje_komunikat.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "p_szukanie_bez_wynikow_i_za_krotki_tekst"
+    start_time {
+      seconds: 1797689995
+      nanos: 152000000
+    }
+    end_time {
+      seconds: 1797689999
+      nanos: 260000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-p_szukanie_bez_wynikow_i_za_krotki_tekst.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zq_zerowanie_gdy_wszystkie_stany_sa_zerowe"
+    start_time {
+      seconds: 1797689999
+      nanos: 286000000
+    }
+    end_time {
+      seconds: 1797690002
+      nanos: 349000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zq_zerowanie_gdy_wszystkie_stany_sa_zerowe.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "j_brak_adresu_otwiera_ustawienia"
+    start_time {
+      seconds: 1797690002
+      nanos: 432000000
+    }
+    end_time {
+      seconds: 1797690006
+      nanos: 864000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-j_brak_adresu_otwiera_ustawienia.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "x_edytuj_produkt_z_karty"
+    start_time {
+      seconds: 1797690006
+      nanos: 891000000
+    }
+    end_time {
+      seconds: 1797690012
+      nanos: 73000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-x_edytuj_produkt_z_karty.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "zr_niezapisane_operacje_i_przycisk_zapisz_teraz"
+    start_time {
+      seconds: 1797690012
+      nanos: 74000000
+    }
+    end_time {
+      seconds: 1797690017
+      nanos: 825000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-zr_niezapisane_operacje_i_przycisk_zapisz_teraz.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "n_nowy_produkt_blad_z_komputera_zostaje_w_formularzu"
+    start_time {
+      seconds: 1797690017
+      nanos: 937000000
+    }
+    end_time {
+      seconds: 1797690022
+      nanos: 159000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-n_nowy_produkt_blad_z_komputera_zostaje_w_formularzu.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "FlowTest"
+    test_package: "pl.magazyn.skaner"
+    test_method: "c_skan_nieznany_kod"
+    start_time {
+      seconds: 1797690022
+      nanos: 288000000
+    }
+    end_time {
+      seconds: 1797690027
+      nanos: 182000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/logcat-pl.magazyn.skaner.FlowTest-c_skan_nieznany_kod.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/skaner/skaner/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 11/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}
