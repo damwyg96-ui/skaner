@@ -1,11 +1,13 @@
 ﻿# ============================================================
-#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.1)
+#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.3)
 #  - wpisuje kody z telefonu (z Enterem) w aktywne okno Excela,
 #  - odsyla do telefonu nazwe i stan produktu z arkusza "Baza",
 #  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc,
 #  - przelacza tryb Dodawanie/Usuwanie, szuka produktow po nazwie,
 #    dodaje nowe produkty do Bazy, edytuje istniejace i cofa ostatnia operacje (z telefonu),
-#  - odpowiada na zapytanie telefonu "gdzie jest komputer?" (wykrywanie w sieci).
+#  - odpowiada na zapytanie telefonu "gdzie jest komputer?" (wykrywanie w sieci),
+#  - przekazuje telefonowi cala liste produktow (szukanie na telefonie), przypisuje kod do istniejacego produktu,
+#    zeruje stany przed remanentem (z kopia zapasowa pliku).
 # ============================================================
 
 # ---------- USTAWIENIA (mozesz zmienic) ----------
@@ -17,7 +19,8 @@ $PortWykrywania  = 5598     # UDP: telefon szuka tu komputera w sieci
 $MaxWyniki       = 15       # ile wynikow szukania pokazac na telefonie
 # --------------------------------------------------
 
-$WersjaProtokolu = 5
+$WersjaProtokolu = 6
+$LiczbaWPorcji   = 500     # ile wierszy Bazy telefon pobiera w jednej porcji (lista produktow)
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 try { $Host.UI.RawUI.WindowTitle = "Odbiornik skanera do Excela" } catch { }
@@ -149,6 +152,8 @@ function Get-RowInfo($v, [int]$r) {
         Unit  = (Clean-Text $v[$r, 5])
         Price = (Format-Num $v[$r, 7])
         Vat   = $vs
+        Sym   = (Clean-Text $v[$r, 9])
+        Alias = (Clean-Text $v[$r, 10])
     }
 }
 
@@ -169,7 +174,7 @@ function Find-Book($xl) {
 
 function Read-Baza($wb) {
     $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
-    $zakres = Get-P $baza "Range" @(("A1:H" + $MaxWierszBazy))
+    $zakres = Get-P $baza "Range" @(("A1:J" + $MaxWierszBazy))
     $v = Get-P $zakres "Value2"
     return ,$v
 }
@@ -304,6 +309,8 @@ $MsgMakra = "Excel nie uruchomił makra. Sprawdź, czy plik magazynu jest otwart
 
 function Result-Err([string]$t) { return @{ Ok = $false; Busy = $false; Text = $t } }
 function Result-Busy { return @{ Ok = $false; Busy = $true; Text = "" } }
+# Lista na telefonie jest nieaktualna (produkt zmieniony/usuniety na komputerze) - telefon pobierze ja ponownie.
+function Result-Stale([string]$t) { return @{ Ok = $false; Busy = $false; Stale = $true; Text = $t } }
 
 # Wykonuje $body z polaczeniem do Excela i skoroszytu z "Baza"; bledy COM zamienia na wynik (Ok/Busy/Text).
 function Invoke-Xl([scriptblock]$body, $arg = $null) {
@@ -392,13 +399,15 @@ function Find-Products([string]$text) {
 
 # Wybiera produkt z wiersza Bazy tak, jak robi to makro po wyszukiwaniu: wpisuje w B3 "NAZWA (#wiersz)".
 # Makro przechodzi wtedy do pola Ilosc, a dalej dziala zwykle polecenie QTY.
-function Pick-Product([int]$row) {
+function Pick-Product([int]$row, $nazwa = $null) {
     return (Invoke-Xl {
-        param($xl, $wb, $row)
+        param($xl, $wb, $a)
+        $row = $a.Row; $nazwa = $a.Name
         if ($row -lt 2 -or $row -gt $MaxWierszBazy) { return (Result-Err "Nieprawidłowy numer produktu.") }
         $v = Read-Baza $wb
-        if ($null -eq $v[$row, 2] -or ([string]$v[$row, 2]).Trim() -eq "") { return (Result-Err "Tego produktu nie ma już w Bazie. Wyszukaj ponownie.") }
+        if ($null -eq $v[$row, 2] -or ([string]$v[$row, 2]).Trim() -eq "") { return (Result-Stale "Tego produktu nie ma już w Bazie. Odświeżam listę.") }
         $info = Get-RowInfo $v $row
+        if ($null -ne $nazwa -and $info.Name -cne $nazwa) { return (Result-Stale "Produkt w bazie zmienił się w międzyczasie. Odświeżam listę.") }
         $ws = Get-P $xl "ActiveSheet"
         $arkusz = [string](Get-P $ws "Name")
         if ($arkusz -ne "Skanowanie" -and $arkusz -ne "Usuwanie") {
@@ -417,7 +426,7 @@ function Pick-Product([int]$row) {
         $tryb = "ADD"
         if ($arkusz -eq "Usuwanie") { $tryb = "REMOVE" }
         return @{ Ok = $true; Busy = $false; Text = ""; Info = $info; Mode = $tryb }
-    } $row)
+    } @{ Row = $row; Name = $nazwa })
 }
 
 # Sprawdza dane nowego produktu tak samo jak makro w Excelu. Zwraca tekst bledu albo $null.
@@ -575,6 +584,115 @@ function Edit-Product([int]$row, [string]$orig, [hashtable]$p) {
         try { $null = Run-Macro $xl $wb "AutoZapis" } catch { if (Test-ComBusy $_.Exception) { } }
         return @{ Ok = $true; Busy = $false; Text = ("Zapisano zmiany w: " + $p.Name + " (" + ($zm -join ", ") + ")") }
     } @{ Row = $row; Orig = $orig; P = $p })
+}
+
+# ---------- polecenia v3.3: lista produktow dla telefonu, przypisanie kodu, zerowanie stanow ----------
+
+# Kod z komorki Bazy jako tekst (liczba -> bez notacji naukowej).
+function Get-CellCode($k) {
+    if ($null -eq $k) { return "" }
+    if ($k -is [double]) { return $k.ToString("0", $Inv) }
+    return ([string]$k).Trim()
+}
+
+# Porcja listy produktow dla telefonu: wiersze od $from, najwyzej $LiczbaWPorcji.
+# Pola kazdego produktu (po tabulatorze): wiersz, kod, nazwa, stan, j.m., cena, vat, symbol dostawcy, dodatkowe slowa.
+function Get-ProductChunk([int]$from) {
+    return (Invoke-Xl {
+        param($xl, $wb, $from)
+        if ($from -lt 2) { $from = 2 }
+        $v = Read-Baza $wb
+        $ost = 1
+        for ($r = 2; $r -le $MaxWierszBazy; $r++) {
+            $nm = $v[$r, 2]
+            if ($null -ne $nm -and ([string]$nm).Trim() -ne "") { $ost = $r }
+        }
+        $do = [math]::Min($from + $LiczbaWPorcji - 1, $ost)
+        $sb = New-Object System.Text.StringBuilder
+        $n = 0
+        for ($r = $from; $r -le $do; $r++) {
+            $nm = $v[$r, 2]
+            if ($null -eq $nm -or ([string]$nm).Trim() -eq "") { continue }
+            $i = Get-RowInfo $v $r
+            [void]$sb.Append("`t" + $i.Row + "`t" + $i.Code + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat + "`t" + $i.Sym + "`t" + $i.Alias)
+            $n++
+        }
+        $next = 0
+        if ($do -lt $ost) { $next = $do + 1 }
+        return @{ Ok = $true; Busy = $false; Text = ""; Body = $sb.ToString(); Count = $n; Next = $next; From = $from }
+    } $from)
+}
+
+# Przypisuje kod kreskowy do istniejacego produktu (np. po zeskanowaniu kodu, ktorego nie ma w Bazie).
+# Bezpieczniki: nazwa w wierszu musi byc ta, ktora widzial telefon; produkt nie moze miec juz innego kodu;
+# kod nie moze nalezec do innego produktu (takze w wariancie UPC-A 12 cyfr <-> EAN-13 z zerem).
+function Assign-Code([int]$row, [string]$orig, [string]$code) {
+    return (Invoke-Xl {
+        param($xl, $wb, $a)
+        $row = $a.Row; $orig = $a.Orig; $code = $a.Code
+        if ($row -lt 2 -or $row -gt $MaxWierszBazy) { return (Result-Err "Nieprawidłowy numer produktu.") }
+        $v = Read-Baza $wb
+        if ($null -eq $v[$row, 2] -or ([string]$v[$row, 2]).Trim() -eq "") { return (Result-Stale "Tego produktu nie ma już w Bazie. Odświeżam listę.") }
+        $info = Get-RowInfo $v $row
+        if ($info.Name -cne $orig) { return (Result-Stale "Produkt w bazie zmienił się w międzyczasie. Odświeżam listę.") }
+        if ($info.Code -ne "") {
+            if ($info.Code -eq $code) { return @{ Ok = $true; Busy = $false; Text = ("Produkt już ma ten kod: " + $info.Name) } }
+            return (Result-Err ("Ten produkt ma już kod (" + $info.Code + "). Jeśli ma być inny, zmień go przez Edytuj."))
+        }
+        $kand = @($code)
+        if ($code -match '^[0-9]{12}$') { $kand += ("0" + $code) }
+        if ($code -match '^0[0-9]{12}$') { $kand += $code.Substring(1) }
+        for ($r = 2; $r -le $MaxWierszBazy; $r++) {
+            if ($r -eq $row) { continue }
+            $ks = Get-CellCode $v[$r, 3]
+            if ($ks -eq "") { continue }
+            if ($kand -contains $ks) {   # -contains nie rozroznia wielkosci liter - tak jak Excel
+                $kto = Clean-Text $v[$r, 2]
+                if ($kto -eq "") { $kto = "(bez nazwy)" }
+                return (Result-Err ("Ten kod ma już inny produkt: " + $kto + "."))
+            }
+        }
+        $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
+        Set-P (Get-P $baza "Range" @("C" + $row)) "Value2" $code
+        try { $null = Run-Macro $xl $wb "AutoZapis" } catch { if (Test-ComBusy $_.Exception) { } }
+        return @{ Ok = $true; Busy = $false; Text = ("Przypisano kod " + $code + " do: " + $info.Name) }
+    } @{ Row = $row; Orig = $orig; Code = $code })
+}
+
+# Ile produktow ma niezerowy stan i ile to jest warte (netto, wg cen z Bazy) - do okna potwierdzenia na telefonie.
+function Get-ZeroInfo {
+    return (Invoke-Xl {
+        param($xl, $wb, $a)
+        $v = Read-Baza $wb
+        $n = 0; $wart = 0.0
+        for ($r = 2; $r -le $MaxWierszBazy; $r++) {
+            $d = Get-Number $v[$r, 4]
+            if ($d -ne 0) { $n++; $wart += $d * (Get-Number $v[$r, 7]) }
+        }
+        return @{ Ok = $true; Busy = $false; Text = ""; Count = $n; Value = [math]::Round($wart, 2) }
+    })
+}
+
+# Zeruje stany (kolumna Ilosc) makrem TelefonZeruj, ktore najpierw robi kopie pliku. $potwierdz = liczba pozycji, ktora
+# telefon pokazal w oknie potwierdzenia - gdy sie zmienila, nic nie jest zerowane.
+function Invoke-ZeroAll([int]$potwierdz) {
+    return (Invoke-Xl {
+        param($xl, $wb, $potwierdz)
+        $wer = 0
+        try { $wer = [int](Run-Macro $xl $wb "TelefonWersja") } catch { if (Test-ComBusy $_.Exception) { throw } }
+        if ($wer -lt 2) { return (Result-Err "Makra w otwartym pliku są za stare do zerowania stanów. Użyj pliku Szablon_magazyn_skaner_v16 (lub nowszego).") }
+        $v = Read-Baza $wb
+        $n = 0
+        for ($r = 2; $r -le $MaxWierszBazy; $r++) { if ((Get-Number $v[$r, 4]) -ne 0) { $n++ } }
+        if ($n -ne $potwierdz) { return (Result-Err ("Stany zmieniły się od chwili pytania (teraz " + $n + " pozycji). Nic nie zerowałem - spróbuj jeszcze raz.")) }
+        try { $s = [string](Run-Macro $xl $wb "TelefonZeruj") } catch {
+            if (Test-ComBusy $_.Exception) { throw }
+            return (Result-Err $MsgModulTelefon)
+        }
+        $m = Split-MacroReply $s
+        if ($m.Kind -eq "OK") { return @{ Ok = $true; Busy = $false; Text = $m.Text } }
+        return (Result-Err $m.Text)
+    } $potwierdz)
 }
 
 # Odpowiedz makra z modulu "Telefon": "OK|tekst", "NONE|" albo "ERR|tekst".
@@ -779,20 +897,94 @@ function Handle-Line([string]$line) {
     }
 
     if ($cmd -ceq "SELECT") {
+        # numer wiersza, a od wersji 3.3 takze <tab> nazwa produktu (sprawdzana w Bazie - lista na telefonie mogla sie zestarzec)
         $row = 0
-        if (-not [int]::TryParse($payload, [ref]$row)) { $out.Reply = "ERR`tNieprawidłowy numer produktu."; return $out }
+        $sf = $raw.Split([char[]]@("`t"))
+        $nazwaSel = $null
+        if ($sf.Count -ge 2) { $nazwaSel = $sf[1].Trim() }
+        if (-not [int]::TryParse($sf[0].Trim(), [ref]$row)) { $out.Reply = "ERR`tNieprawidłowy numer produktu."; return $out }
         $ctx = Get-Context ""
         if ($ctx.Status -eq "BUSY") { $out.Reply = "BUSY`tEXCEL"; return $out }
         if ($ctx.Status -eq "WAITING") { $out.Reply = "BUSY`tWAITING"; return $out }
-        $res = Pick-Product $row
+        $res = Pick-Product $row $nazwaSel
         if ($res.Ok) {
             $out.Reply = Found-Reply $res.Mode $res.Info
             Write-Host ((Stamp) + "  wybrano z listy: " + $res.Info.Name) -ForegroundColor Green
         } elseif ($res.Busy) {
             $out.Reply = "BUSY`tEXCEL"
+        } elseif ($res.Stale -eq $true) {
+            $out.Reply = "OK`tSTALE`t" + $res.Text
+            Write-Host ((Stamp) + "  wybor odrzucony (lista na telefonie nieaktualna)") -ForegroundColor Yellow
         } else {
             $out.Reply = "ERR`t" + $res.Text
             Write-Host ((Stamp) + "  wybor nie wykonany: " + $res.Text) -ForegroundColor Yellow
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "LISTALL") {
+        $from = 2
+        if ($payload -ne "" -and -not [int]::TryParse($payload, [ref]$from)) { $out.Reply = "ERR`tNieprawidłowy numer wiersza."; return $out }
+        $res = Get-ProductChunk $from
+        if ($res.Ok) {
+            $out.Reply = "OK`tPLIST`t" + $res.From + "`t" + $res.Next + "`t" + $res.Count + $res.Body
+            Write-Host ((Stamp) + "  lista produktow dla telefonu: " + $res.Count + " (od wiersza " + $res.From + ")") -ForegroundColor DarkGray
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "ASSIGNCODE") {
+        # wiersz <tab> nazwa produktu <tab> kod
+        $f = $raw.Split([char[]]@("`t"))
+        if ($f.Count -ne 3) { $out.Reply = "ERR`tNieprawidłowe dane."; return $out }
+        $row = 0
+        if (-not [int]::TryParse($f[0].Trim(), [ref]$row)) { $out.Reply = "ERR`tNieprawidłowy numer produktu."; return $out }
+        $kod = $f[2].Trim()
+        if ($kod -notmatch '^[0-9A-Za-z .\-_/]{1,64}$') { $out.Reply = "ERR`tKod zawiera niedozwolone znaki."; return $out }
+        $res = Assign-Code $row $f[1].Trim() $kod
+        if ($res.Ok) {
+            $out.Reply = "OK`tASSIGNED`t" + $res.Text
+            Write-Host ((Stamp) + "  " + $res.Text) -ForegroundColor Green
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } elseif ($res.Stale -eq $true) {
+            $out.Reply = "OK`tSTALE`t" + $res.Text
+            Write-Host ((Stamp) + "  przypisanie kodu odrzucone (lista na telefonie nieaktualna)") -ForegroundColor Yellow
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+            Write-Host ((Stamp) + "  kod nie przypisany: " + $res.Text) -ForegroundColor Yellow
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "ZEROINFO") {
+        $res = Get-ZeroInfo
+        if ($res.Ok) {
+            $out.Reply = "OK`tZEROINFO`t" + $res.Count + "`t" + $res.Value.ToString("0.00", $Inv)
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+        }
+        return $out
+    }
+
+    if ($cmd -ceq "ZEROALL") {
+        $n = 0
+        if (-not [int]::TryParse($payload, [ref]$n) -or $n -lt 0) { $out.Reply = "ERR`tBrak potwierdzenia."; return $out }
+        $res = Invoke-ZeroAll $n
+        if ($res.Ok) {
+            $out.Reply = "OK`tZEROED`t" + $res.Text
+            Write-Host ((Stamp) + "  ZEROWANIE STANOW z telefonu: " + $res.Text) -ForegroundColor Yellow
+        } elseif ($res.Busy) {
+            $out.Reply = "BUSY`tEXCEL"
+        } else {
+            $out.Reply = "ERR`t" + $res.Text
+            Write-Host ((Stamp) + "  zerowanie stanow nie wykonane: " + $res.Text) -ForegroundColor Yellow
         }
         return $out
     }
@@ -949,7 +1141,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.2) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.3) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
 Write-Host ("Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): " + $env:COMPUTERNAME) -ForegroundColor Cyan
 Write-Host ""
@@ -1000,7 +1192,7 @@ while ($true) {
 
     try {
         $client.ReceiveTimeout = 2000
-        $client.SendTimeout    = 2000
+        $client.SendTimeout    = 8000
         $stream = $client.GetStream()
         $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
         $line   = $reader.ReadLine()
