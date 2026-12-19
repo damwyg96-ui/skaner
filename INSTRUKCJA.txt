@@ -1,39 +1,55 @@
 ﻿SKANER DO EXCELA v3.3.1 - INSTRUKCJA
 
-CO NOWEGO W 3.3.1 (odbiornik) I W SKOROSZYCIE v17: SZYBSZA PRACA TELEFON - KOMPUTER
-=================================================================================
-Aplikacja zostaje w wersji 3.3 (ten sam plik Skaner_do_Excela_v3.3.apk). Wymieniasz dwie rzeczy:
-odbiornik (Odbiornik_PC_v3.3.1.zip) i skoroszyt (Szablon_magazyn_skaner_v17.xlsm). Stany z v16 przenosisz
-tak jak zawsze: skopiuj kolumnę D (Ilość) z Bazy do nowego pliku.
+CO NOWEGO: SZYBSZA I BEZPIECZNIEJSZA PRACA (aplikacja 3.3.1, odbiornik 3.3.2, skoroszyt v18)
+======================================================================================
+Wymień wszystkie trzy części: Skaner_do_Excela_v3.3.1.apk, Odbiornik_PC_v3.3.2.zip i Szablon_magazyn_skaner_v18.xlsm.
+Stany ze starszego pliku przenosisz tak jak zawsze: skopiuj kolumnę D (Ilość) z Bazy do nowego pliku
+(Historia się nie przenosi).
 
 Co spowalniało (ustalone z kodu; w prawdziwym Excelu niemierzone):
  - po KAŻDEJ operacji Excel zapisywał cały plik (kilka arkuszy, ok. 75 000 formuł w Druku, Historia) - to trwa
    sekundy i rośnie razem z bazą i Historią, a telefon czekał na koniec zapisu;
  - przy każdym skanie odbiornik czytał z Excela 30 000 komórek, żeby znaleźć jeden kod.
 Co zmieniono:
- - Excel (v17): operacja kończy się od razu, a plik zapisuje się sam w tle ok. 3 sekundy po ostatniej operacji
-   (najpóźniej 30 s od pierwszej niezapisanej; przy zamykaniu pliku zapis od razu). Skoro plik zapisuje się
-   chwilę PO operacji: przed wyłączeniem komputera zamknij plik w Excelu (zapisze się wtedy od razu).
-   Przy awarii prądu/Excela w ciągu tych kilku sekund ostatnia operacja może przepaść (Historia i kopie
-   zapasowe z otwarcia pliku zostają). Stara metoda: na początku KODU 2 ustaw ZAPIS_NATYCHMIAST = True.
- - Excel (v17): ochrona arkuszy nie jest zakładana od nowa przy każdej operacji.
- - odbiornik 3.3.1: czyta z Excela tylko kolumnę kodów i jeden wiersz (3 000 + 10 komórek zamiast 30 000),
-   lista produktów dla telefonu czyta mniej, a gdy Excel jest akurat zajęty (np. zapisuje plik), odbiornik
-   czeka do 3 s (przy zapisie ilości do 6 s), zamiast od razu odpowiadać telefonowi "Excel zajęty".
-   Ilość wpisana do Excela nigdy nie kończy się komunikatem "zajęty" (telefon nie powtórzy operacji).
+ 1. ZAPIS W TLE (skoroszyt v18). Operacja kończy się od razu. Plik zapisuje się sam po 15 SEKUNDACH CISZY
+    (gdy nic nie skanujesz), a najpóźniej po 5 MINUTACH od pierwszej niezapisanej operacji; przy zamykaniu pliku
+    i przy zerowaniu stanów zapis jest od razu. Ctrl+S możesz nacisnąć w każdej chwili.
+    Zamykaj plik w Excelu przed wyłączeniem komputera. Zawieszenie Excela może kosztować do 5 minut ostatnich
+    operacji - patrz punkt 2.
+ 2. DZIENNIK OPERACJI (odbiornik 3.3.2). Każda zmiana z telefonu (ilość, nowy produkt, edycja, kod, cofnięcie,
+    zerowanie, zapis) trafia OD RAZU do pliku odbiornik-dziennik.txt obok odbiornika (data, godzina, produkt, ilość,
+    stan przed i po). Arkusz Historia jest w tym samym pliku Excela, więc po awarii niezapisane operacje znikają
+    razem z nim - dziennik jest wtedy jedynym śladem. Obejmuje tylko operacje z telefonu, nie wpisane ręcznie w Excelu.
+ 3. PRZYCISK "ZAPISZ TERAZ" i NAPIS O ZAPISIE (aplikacja 3.3.1). Na ekranie głównym nad przyciskami Szukaj / Edytuj /
+    Cofnij jest wiersz: zielony "Zapisano o 14:32:05" albo pomarańczowy "NIEZAPISANE (3 oper.) - ostatni zapis 14:32:05"
+    i przycisk "Zapisz teraz" (zapisuje plik od razu, trwa to kilka sekund). Wiersz pojawia się, gdy odbiornik ma
+    wersję 3.3.2. Godzinę zapisu odbiornik bierze z czasu zapisu pliku na dysku.
+ 4. KOPIA ZAPASOWA CO OK. 30 MINUT PRACY (skoroszyt v18). Przy zapisie w tle powstaje też kopia w folderze
+    "Kopie zapasowe" obok pliku (zostaje 30 ostatnich kopii, razem z tymi z otwarcia pliku). Częstość: KOPIA_CO_MIN
+    na początku KODU 2 (0 = bez kopii przy zapisie).
+ 5. Odbiornik czyta z Excela tylko kolumnę kodów i jeden wiersz (3 000 + 10 komórek zamiast 30 000), a gdy Excel jest
+    akurat zajęty (np. zapisuje plik), czeka do 3 s (przy zapisie ilości do 6 s), zamiast od razu odpowiadać
+    "Excel zajęty". Ilość wpisana do Excela nigdy nie kończy się komunikatem "zajęty" (telefon nie powtórzy operacji).
+ 6. Ochrona arkuszy nie jest zakładana od nowa przy każdej operacji.
+Ustawienia (początek KODU 2): ZAPIS_OPOZNIENIE_S (15), ZAPIS_MAKS_ZWLOKA_S (300), KOPIA_CO_MIN (30),
+ZAPIS_NATYCHMIAST (True = zapis w trakcie każdej operacji, jak dawniej, wolniej), DZWIEKI_WLACZONE (dźwięk po
+dodaniu/usunięciu to ok. 0,2 s czekania w Excelu; False = bez dźwięku).
+Wskazówka: nie trzymaj pliku z bazą w folderze synchronizowanym z chmurą (OneDrive, Dysk Google, Dropbox) -
+synchronizacja w trakcie zapisu to najczęstsza przyczyna uszkodzonych plików.
+
 Pomiar czasów (jeśli nadal będzie wolno - wyślij mi te liczby):
  - okno odbiornika po każdym poleceniu pokazuje wiersz "czas SCAN: 412 ms (Excel 395 ms ...)" (żółty, gdy
    ponad 1,5 s); te same wiersze zapisują się w pliku odbiornik-czasy.txt obok odbiornika;
  - pasek stanu u dołu okna Excela pokazuje: "ostatnia operacja w Excelu: 0,31 s" i "zapis pliku trwał 1,8 s".
- - Dźwięk po dodaniu/usunięciu to ok. 0,2 s czekania w Excelu; wyłączysz go (DZWIEKI_WLACZONE = False w KODZIE 2).
-Nie testowane w prawdziwym Excelu: zapis w tle (OnTime), pomiary czasu w pasku stanu; sprawdzone tylko
-strukturalnie, w LibreOffice i na atrapie Excela (testy odbiornika w Windows PowerShell 5.1).
+Nie testowane w prawdziwym Excelu: zapis w tle (OnTime), kopia przy zapisie, TelefonZapisz, pomiary czasu w pasku
+stanu; sprawdzone tylko strukturalnie, w LibreOffice i na atrapie Excela (testy odbiornika w Windows PowerShell 5.1,
+testy aplikacji na emulatorze Androida).
 
 
 CO NOWEGO W WERSJI 3.3
 ======================
-Zainstaluj WSZYSTKIE trzy części: aplikację (Skaner_do_Excela_v3.3.apk), odbiornik (Odbiornik_PC_v3.3.1.zip)
-i skoroszyt Excela (Szablon_magazyn_skaner_v17.xlsm; v16 też działa, ale zapisuje plik przy każdej operacji). Nowa aplikacja ze starym odbiornikiem (i odwrotnie)
+Zainstaluj WSZYSTKIE trzy części: aplikację (Skaner_do_Excela_v3.3.1.apk), odbiornik (Odbiornik_PC_v3.3.2.zip)
+i skoroszyt Excela (Szablon_magazyn_skaner_v18.xlsm; v16 i v17 też działają, ale bez zapisu w tle i bez przycisku "Zapisz teraz"). Nowa aplikacja ze starym odbiornikiem (i odwrotnie)
 działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
 
  A. SZUKANIE NA ŻYWO. Telefon pobiera z komputera listę wszystkich produktów (jednorazowo kilka sekund, potem
@@ -162,7 +178,7 @@ otwarty z włączonymi makrami, telefon i komputer w tej samej sieci Wi-Fi.
 
 CZĘŚĆ A - instalacja aplikacji na telefonie
 -------------------------------------------
-1. Pobierz plik Skaner_do_Excela_v3.3.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
+1. Pobierz plik Skaner_do_Excela_v3.3.1.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
 2. Otwórz go na telefonie i zezwól na instalację z tego źródła. Zainstaluj NA WIERZCH starej wersji
    (bez odinstalowywania - ustawienia zostaną zachowane). Jeśli Google Play Protect ostrzega, wybierz
    "Zainstaluj mimo to" (aplikację zbudowano z Twojego repozytorium GitHub, nie pochodzi ze sklepu).
@@ -171,7 +187,7 @@ CZĘŚĆ A - instalacja aplikacji na telefonie
 
 CZĘŚĆ B - odbiornik na komputerze
 ---------------------------------
-1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.3.1.zip w stałe miejsce
+1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.3.2.zip w stałe miejsce
    (np. Dokumenty\Skaner). Używaj nowych plików, stare usuń.
 2. Opcjonalnie: otwórz odbiornik.ps1 w Notatniku i zmień PIN w linii  $Haslo = "1234"
    (same cyfry; ten sam PIN wpiszesz w aplikacji).
@@ -203,7 +219,7 @@ CZĘŚĆ C - pierwsze uruchomienie
    - Żółty komunikat "nie widzi otwartego Excela" = kody będą wpisywane, ale bez karty produktu.
      Otwórz plik w Excelu i dotknij ZAPISZ I TESTUJ jeszcze raz.
    - Żółty komunikat "stara wersja odbiornika" = na komputerze działa jeszcze stary odbiornik
-     (zainstaluj odbiornik z paczki Odbiornik_PC_v3.3.1.zip - bez niego przycisk NOWY PRODUKT nie zadziała).
+     (zainstaluj odbiornik z paczki Odbiornik_PC_v3.3.2.zip - bez niego przycisk NOWY PRODUKT nie zadziała).
 2. Zamknij Ustawienia.
 
 
@@ -258,7 +274,7 @@ Co może nie działać / ograniczenia
   nie były uruchamiane w prawdziwym Excelu - sprawdzone tylko w LibreOffice i na atrapach. Pierwsze uruchomienie jest testem - jeśli coś nie działa, napisz dokładnie, co widzisz.
 
 
-Arkusz DRUK (remanent do wydruku) - pliki Szablon_magazyn_skaner_v15.xlsm i nowsze (v16, v17)
+Arkusz DRUK (remanent do wydruku) - pliki Szablon_magazyn_skaner_v15.xlsm i nowsze (v16, v17, v18)
 ------------------------------------------------------------------------
 - Arkusz "Druk" jest tylko do odczytu i tworzy się sam z arkusza Baza: produkty ze stanem większym
   od 0 trafiają do czterech tabel wg stawki VAT (0, 5, 8 i 23%), a każda tabela kończy się wierszem RAZEM.
