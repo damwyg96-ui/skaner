@@ -26,6 +26,8 @@ Check "skladnia odbiornik.ps1 (bledy parsera)" $errs.Count 0
 if ($errs.Count -gt 0) { $errs | ForEach-Object { Write-Output ("      " + $_.Message + " @ linia " + $_.Extent.StartLineNumber) } }
 
 . $recv
+$BusyWaitMs = 0       # w testach odbiornik nie czeka na zajety Excel (osobne testy ponawiania ustawiaja to jawnie)
+$PoZapisieMs = 300
 
 # --- atrapa Excela: PRAWDZIWE obiekty .NET (a nie PowerShellowe), bo odbiornik czyta je przez InvokeMember,
 # tak samo jak prawdziwy Excel (COM). Zajety Excel = wlasciwosci i metody rzucaja COMException z kodem HRESULT.
@@ -50,6 +52,10 @@ public class FakeState {
     public bool BusyOnSetC3 = false;  // zajety dopiero przy wpisywaniu ilosci
     public bool BusyOnRun = false;    // zajety dopiero przy uruchamianiu makra
     public int BusyCode = -2147418111;
+    public int BusyTimes = 0;         // pierwsze N wywolan zglasza "Excel zajety", potem dziala normalnie (np. Excel zapisuje plik)
+    public int BusyAfterQty = 0;      // po wykonaniu makra ilosci: nastepnych N wywolan zglasza "Excel zajety"
+    public int CellsRead = 0;         // ile komorek Bazy odczytano (odbiornik ma czytac tylko to, co potrzebne)
+    public int Checks = 0;            // ile wywolan Excela wykonano (do sprawdzenia, ze PING nie czeka)
     public Hashtable Cells = new Hashtable();
     public Array Baza = Array.CreateInstance(typeof(object), new int[] { 3000, 10 }, new int[] { 1, 1 });
     public string LastOp = null;
@@ -65,7 +71,9 @@ public class FakeState {
     public int ZeroCalls = 0;
 
     public void Check() {
+        Checks++;
         if (BusyHr != 0) throw new COMException("Call was rejected by callee", BusyHr);
+        if (BusyTimes > 0) { BusyTimes--; throw new COMException("Call was rejected by callee", BusyCode); }
     }
 
     public string CodeOf(int r) {
@@ -115,6 +123,7 @@ public class FakeState {
         Row = 3; Col = 2;
         LastOp = (sheet == "Usuwanie") ? "USUNIETO" : "DODANO";
         LastRow = found; LastQty = qty; LastBefore = stan;
+        BusyTimes = BusyAfterQty;
     }
 
     public object RunMacro(string name) {
@@ -175,9 +184,9 @@ public class FakeRange {
     public object Value2 {
         get {
             st.Check();
-            if (addr.StartsWith("A1:J")) {
+            if (sheet == "Baza" && addr.Contains(":")) {
                 if (st.BusyOnBaza) throw new COMException("Call was rejected by callee", st.BusyCode);
-                return st.Baza;
+                return ReadBaza();
             }
             return st.Cells[sheet + "!" + addr];
         }
@@ -193,6 +202,18 @@ public class FakeRange {
             if (addr == "C3") st.Macro(sheet, value);
             if (addr == "B3" && (sheet == "Skanowanie" || sheet == "Usuwanie")) st.OnB3(sheet, value);
         }
+    }
+    // Wycinek Bazy jak z Excela: tablica 2D indeksowana od 1 (pojedyncza komorka = sama wartosc)
+    private object ReadBaza() {
+        int i = addr.IndexOf(':');
+        string a = addr.Substring(0, i), b = addr.Substring(i + 1);
+        int c1 = a[0] - 'A' + 1, r1 = int.Parse(a.Substring(1));
+        int c2 = b[0] - 'A' + 1, r2 = int.Parse(b.Substring(1));
+        st.CellsRead += (r2 - r1 + 1) * (c2 - c1 + 1);
+        if (r1 == r2 && c1 == c2) return st.Baza.GetValue(r1, c1);
+        Array res = Array.CreateInstance(typeof(object), new int[] { r2 - r1 + 1, c2 - c1 + 1 }, new int[] { 1, 1 });
+        for (int r = r1; r <= r2; r++) for (int c = c1; c <= c2; c++) res.SetValue(st.Baza.GetValue(r, c), r - r1 + 1, c - c1 + 1);
+        return res;
     }
     public int Row { get { st.Check(); return st.Row; } }
     public int Column { get { st.Check(); return st.Col; } }
@@ -935,6 +956,93 @@ Check "ZEROALL - Excel zajety przy makrze"  (T "1234|ZEROALL|7").Reply ("BUSY" +
 $global:FakeXl = $null
 Check "ZEROALL bez Excela"                  (T "1234|ZEROALL|7").Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
 Check "ZEROINFO bez Excela"                 (T "1234|ZEROINFO|").Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+
+# --- 6f. v3.3.1: czytanie tylko potrzebnych komorek, szukanie kodu, ponawianie przy zajetym Excelu, czasy ---
+function global:New-Col($n, $rows) {
+    $a = [Array]::CreateInstance([object], [int[]]@($n, 1), [int[]]@(1, 1))
+    foreach ($k in $rows.Keys) { $a.SetValue($rows[$k], [int]$k, 1) }
+    return ,$a
+}
+$col = New-Col 5 @{ 1 = "KOD"; 2 = "  5900000000017 "; 4 = 5901234123457.0; 5 = "ABC" }
+Check "FindCode - tekst ze spacjami"            ([SkanerWin32]::FindCode($col, [string[]]@("5900000000017"))) 2
+Check "FindCode - kod zapisany jako liczba"     ([SkanerWin32]::FindCode($col, [string[]]@("5901234123457"))) 4
+Check "FindCode - pomija naglowek (wiersz 1)"   ([SkanerWin32]::FindCode($col, [string[]]@("KOD"))) 0
+Check "FindCode - rozroznia wielkosc liter"     ([SkanerWin32]::FindCode($col, [string[]]@("abc"))) 0
+Check "FindCode - wielkie litery"               ([SkanerWin32]::FindCode($col, [string[]]@("ABC"))) 5
+Check "FindCode - kilku kandydatow"             ([SkanerWin32]::FindCode($col, [string[]]@("0000", "ABC"))) 5
+Check "FindCode - brak"                         ([SkanerWin32]::FindCode($col, [string[]]@("123"))) 0
+Check "LastNonEmpty - ostatni wiersz z danymi"  ([SkanerWin32]::LastNonEmpty($col)) 5
+$col.SetValue($null, 5, 1)
+Check "LastNonEmpty - po usunieciu ostatniego"  ([SkanerWin32]::LastNonEmpty($col)) 4
+$col2 = New-Col 3 @{ 1 = "NAZWA" }
+Check "LastNonEmpty - tylko naglowek"           ([SkanerWin32]::LastNonEmpty($col2)) 1
+
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$st.CellsRead = 0
+$r = T "1234|SCAN|$code"
+Check "SCAN - nadal znaleziony"                 $r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "SOKOŁÓW PARÓWKI") $true
+Check "SCAN - odczyt: kolumna kodow + jeden wiersz (3000 + 10 komorek)" $st.CellsRead 3010
+$st.CellsRead = 0
+$r = T "1234|SCAN|9999999999999"
+Check "SCAN nieznany kod - odczyt tylko kolumny kodow (3000 komorek)" $st.CellsRead 3000
+Check "SCAN nieznany kod - NOTFOUND"            $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "ADD")
+$st.CellsRead = 0
+$null = T "1234|SELECT|3`tBANANY"
+Check "SELECT - odczyt jednego wiersza (10 komorek)" $st.CellsRead 10
+$st.CellsRead = 0
+$f = (T "1234|LISTALL|").Reply.Split("`t")
+Check "LISTALL - odczyt kolumny nazw + porcji (3000 + 7 x 10)" $st.CellsRead 3070
+Check "LISTALL - wynik jak dotad"               ($f[0..4] -join "|") "OK|PLIST|2|0|7"
+Check "polecenie zwraca swoja nazwe (do pomiaru czasu)" (T "1234|SCAN|$code").Cmd "SCAN"
+
+# Excel chwilowo zajety (np. zapisuje plik w tle): odbiornik czeka i odpowiada normalnie
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$BusyWaitMs = 3000
+$st.BusyTimes = 3
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+$r = T "1234|SCAN|$code"
+$ms = $sw.ElapsedMilliseconds
+Check "SCAN przy chwilowo zajetym Excelu - odpowiedz normalna" $r.Reply.StartsWith("OK" + $tab + "FOUND") $true
+Check "SCAN przy chwilowo zajetym Excelu - odbiornik poczekal" ($ms -ge 250) $true
+$BusyWaitMs = 400
+$st.BusyTimes = 100000
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+$r = T "1234|SCAN|$code"
+$ms = $sw.ElapsedMilliseconds
+Check "SCAN - Excel zajety dluzej niz limit - BUSY EXCEL" $r.Reply ("BUSY" + $tab + "EXCEL")
+Check "SCAN - czekal ok. limitu, nie w nieskonczonosc"   (($ms -ge 350) -and ($ms -lt 4000)) $true
+Check "SCAN - nic nie wpisano po BUSY"                   ($null -eq $r.Tekst) $true
+$BusyWaitMs = 3000
+$sw = [System.Diagnostics.Stopwatch]::StartNew()
+$r = T "1234|PING|"
+$ms = $sw.ElapsedMilliseconds
+Check "PING nie czeka na zajety Excel"                   ($ms -lt 1500) $true
+$st.BusyTimes = 0
+$BusyWaitMs = 0
+
+# Po wpisaniu ilosci Excel bywa chwilowo zajety (dzwiek, zapis). Ilosc JEST juz w Bazie, wiec odpowiedz ma byc OK - nigdy BUSY
+# (BUSY kazalby telefonowi powtorzyc operacje i ilosc zostalaby dopisana drugi raz).
+$PoZapisieMs = 3000
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$st.Cells["Skanowanie!B3"] = $code
+$st.BusyAfterQty = 4
+$r = T "1234|QTY|2"
+Check "QTY - Excel zajety po wpisaniu ilosci: odpowiedz OK z potwierdzeniem" $r.Reply ("OK" + $tab + "DONE" + $tab + "Dodano 2 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 27)")
+Check "QTY - Excel zajety po wpisaniu ilosci: ilosc dopisana raz"          ([double]$st.Baza.GetValue(2, 4)) 27.0
+$PoZapisieMs = 300
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+$st.Cells["Skanowanie!B3"] = $code
+$st.BusyAfterQty = 100000
+$r = T "1234|QTY|2"
+Check "QTY - Excel zajety bardzo dlugo po zapisie: nadal OK (nie BUSY)"    $r.Reply.StartsWith("OK" + $tab + "DONE" + $tab + "Ilość wpisana do Excela") $true
+Check "QTY - Excel zajety bardzo dlugo po zapisie: ilosc dopisana raz"     ([double]$st.Baza.GetValue(2, 4)) 27.0
+$st.BusyTimes = 0
+$st.BusyAfterQty = 0
+$global:FakeXl = New-FakeExcel
 
 # --- wykrywanie komputera ---
 Check "Wykrywanie - odpowiedz na SKANER?"     (Handle-Discovery "SKANER?") ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "6")

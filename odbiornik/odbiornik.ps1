@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.3)
+#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.3.1)
 #  - wpisuje kody z telefonu (z Enterem) w aktywne okno Excela,
 #  - odsyla do telefonu nazwe i stan produktu z arkusza "Baza",
 #  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc,
@@ -17,6 +17,9 @@ $DodajEnter      = $true    # po kodzie naciskaj Enter (potrzebne dla makr w Exc
 $MaxWierszBazy   = 3000     # ile wierszy arkusza Baza przeszukiwac
 $PortWykrywania  = 5598     # UDP: telefon szuka tu komputera w sieci
 $MaxWyniki       = 15       # ile wynikow szukania pokazac na telefonie
+$BusyWaitMs      = 3000     # ile ms czekac, az Excel przestanie byc zajety (np. zapisuje plik), zanim telefon dostanie "Excel zajety"
+$PoZapisieMs     = 10000    # po wpisaniu ilosci: tyle ms czekac na odczyt potwierdzenia (telefon nie moze dostac BUSY po udanym zapisie)
+$ZapisujCzasy    = $true    # zapis czasow polecen do pliku odbiornik-czasy.txt (obok odbiornika)
 # --------------------------------------------------
 
 $WersjaProtokolu = 6
@@ -28,6 +31,7 @@ Add-Type -AssemblyName System.Windows.Forms
 
 Add-Type @"
 using System;
+using System.Globalization;
 using System.Runtime.InteropServices;
 public class SkanerWin32 {
     [DllImport("user32.dll")]
@@ -35,6 +39,33 @@ public class SkanerWin32 {
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
     public static uint PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return p; }
+
+    // Tekst komorki jako kod: liczby (np. 5901234123457) bez czesci dziesietnej, tekst bez spacji na brzegach.
+    private static string CellText(object k) {
+        if (k == null) return "";
+        if (k is double) return ((double)k).ToString("0", CultureInfo.InvariantCulture);
+        return Convert.ToString(k, CultureInfo.InvariantCulture).Trim();
+    }
+    // Numer wiersza (liczony od 1 = pierwszy wiersz zakresu) z kodem rowny ktoremus z kandydatow; 0 = brak. Wiersz 1 (naglowek) pomijany.
+    public static int FindCode(object[,] v, string[] cands) {
+        int lb = v.GetLowerBound(0), ub = v.GetUpperBound(0), lc = v.GetLowerBound(1);
+        for (int r = lb + 1; r <= ub; r++) {
+            string s = CellText(v[r, lc]);
+            if (s.Length == 0) continue;
+            for (int i = 0; i < cands.Length; i++) {
+                if (string.Equals(s, cands[i], StringComparison.Ordinal)) return r - lb + 1;
+            }
+        }
+        return 0;
+    }
+    // Ostatni wiersz (liczony od 1 = pierwszy wiersz zakresu) z niepusta wartoscia; naglowek (wiersz 1) pomijany; 1 = brak danych.
+    public static int LastNonEmpty(object[,] v) {
+        int lb = v.GetLowerBound(0), ub = v.GetUpperBound(0), lc = v.GetLowerBound(1);
+        for (int r = ub; r > lb; r--) {
+            if (CellText(v[r, lc]).Length > 0) return r - lb + 1;
+        }
+        return 1;
+    }
 }
 public class SkanerConsole {
     [DllImport("kernel32.dll")]
@@ -57,6 +88,21 @@ public class SkanerConsole {
 $Inv = [System.Globalization.CultureInfo]::InvariantCulture
 
 # ---------- pomocnicze ----------
+
+# Pomiar czasu polecenia (konsola i plik odbiornik-czasy.txt): ms spedzone w wywolaniach Excela i na czekaniu na zajety Excel.
+$script:TmCom  = 0
+$script:TmBusy = 0
+# Do kiedy wolno czekac na zajety Excel w biezacym poleceniu (ustawia Handle-Line).
+$script:BusyUntil = [DateTime]::MinValue
+
+# Excel bywa chwilowo zajety (np. zapisuje plik w tle) - wtedy odrzuca wywolania. Zwraca $true, gdy po krotkiej
+# pauzie warto sprobowac jeszcze raz; $false, gdy czas oczekiwania dla tego polecenia minal.
+function Wait-Busy {
+    if ([DateTime]::UtcNow -ge $script:BusyUntil) { return $false }
+    Start-Sleep -Milliseconds 100
+    $script:TmBusy += 100
+    return $true
+}
 
 function Test-ComBusy($ex) {
     # Excel odrzuca wywolania, gdy edytujesz komorke albo jest otwarte okno dialogowe.
@@ -82,12 +128,34 @@ function Test-MacroMissing($ex) {
 # wygladal jak "brak Excela", a kod trafial prosto w okno dialogowe. Dlatego wlasciwosci Excela
 # czytamy i zapisujemy przez InvokeMember - on zawsze zglasza blad (z kodem HRESULT w wyjatku).
 function Get-P($o, [string]$name, $a = $null) {
-    $r = $o.GetType().InvokeMember($name, [System.Reflection.BindingFlags]"GetProperty,InvokeMethod", $null, $o, $a)
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($true) {
+        try {
+            $r = $o.GetType().InvokeMember($name, [System.Reflection.BindingFlags]"GetProperty,InvokeMethod", $null, $o, $a)
+            break
+        } catch {
+            if ((Test-ComBusy $_.Exception) -and (Wait-Busy)) { continue }
+            $script:TmCom += $sw.ElapsedMilliseconds
+            throw
+        }
+    }
+    $script:TmCom += $sw.ElapsedMilliseconds
     return ,$r
 }
 
 function Set-P($o, [string]$name, $v) {
-    [void]$o.GetType().InvokeMember($name, [System.Reflection.BindingFlags]::SetProperty, $null, $o, @($v))
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($true) {
+        try {
+            [void]$o.GetType().InvokeMember($name, [System.Reflection.BindingFlags]::SetProperty, $null, $o, @($v))
+            break
+        } catch {
+            if ((Test-ComBusy $_.Exception) -and (Wait-Busy)) { continue }
+            $script:TmCom += $sw.ElapsedMilliseconds
+            throw
+        }
+    }
+    $script:TmCom += $sw.ElapsedMilliseconds
 }
 
 # Czy dwa okna naleza do tego samego programu? W nowszym Excelu kazdy skoroszyt moze miec wlasne okno,
@@ -137,7 +205,8 @@ function Get-NormName([string]$s) {
 }
 
 # Dane jednego wiersza Bazy (v = tablica Range.Value2, indeksowana od 1).
-function Get-RowInfo($v, [int]$r) {
+function Get-RowInfo($v, [int]$r, [int]$nr = 0) {
+    if ($nr -le 0) { $nr = $r }
     $ks = $v[$r, 3]
     if ($ks -is [double]) { $ks = $ks.ToString("0", $Inv) }
     $stan = Format-Num $v[$r, 4]
@@ -145,7 +214,7 @@ function Get-RowInfo($v, [int]$r) {
     $vat = $v[$r, 6]
     if ($vat -is [double]) { $vs = ([math]::Round($vat * 100, 2)).ToString("0.##", $Inv) + "%" } else { $vs = Clean-Text $vat }
     return @{
-        Row   = $r
+        Row   = $nr
         Code  = ([string]$ks).Trim()
         Name  = (Clean-Text $v[$r, 2])
         Stock = $stan
@@ -170,6 +239,15 @@ function Find-Book($xl) {
         }
     }
     return ,$wb
+}
+
+# Wycinek arkusza Baza (np. "C1:C3000" albo "A15:J15"); zwraca tablice 2D indeksowana od 1.
+# Czytamy tylko to, co potrzebne - odczyt 30 000 komorek (A1:J3000) przy kazdym skanie byl zbedny.
+function Read-Zakres($wb, [string]$adres) {
+    $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
+    $zakres = Get-P $baza "Range" @($adres)
+    $v = Get-P $zakres "Value2"
+    return ,$v
 }
 
 function Read-Baza($wb) {
@@ -225,22 +303,16 @@ function Get-Context([string]$kod) {
         if ($kod -match '^[0-9]{12}$') { $kandydaci += ("0" + $kod) }
         if ($kod -match '^0[0-9]{12}$') { $kandydaci += $kod.Substring(1) }
 
-        $v = Read-Baza $wb
-        $znaleziony = 0
-        for ($r = 2; $r -le $MaxWierszBazy; $r++) {
-            $k = $v[$r, 3]
-            if ($null -eq $k) { continue }
-            if ($k -is [double]) { $ks = $k.ToString("0", $Inv) } else { $ks = ([string]$k).Trim() }
-            if ($ks -eq "") { continue }
-            if ($kandydaci -ccontains $ks) { $znaleziony = $r; break }
-        }
+        $kolC = Read-Zakres $wb ("C1:C" + $MaxWierszBazy)
+        $znaleziony = [SkanerWin32]::FindCode($kolC, [string[]]$kandydaci)
 
         if ($znaleziony -eq 0) {
             $c.Status = "NOTFOUND"
             return $c
         }
 
-        $i = Get-RowInfo $v $znaleziony
+        $v1 = Read-Zakres $wb ("A" + $znaleziony + ":J" + $znaleziony)
+        $i = Get-RowInfo $v1 1 $znaleziony
         $c.Row   = $znaleziony
         $c.Code  = $i.Code
         $c.Name  = $i.Name
@@ -260,6 +332,7 @@ function Get-Context([string]$kod) {
 function Set-Quantity([double]$q) {
     $xl = Get-Excel
     if ($null -eq $xl) { return @{ Ok = $false; Busy = $false; Text = "Odbiornik nie widzi otwartego Excela." } }
+    $ws = $null
     try {
         $ws = Get-P $xl "ActiveSheet"
         $nazwa = [string](Get-P $ws "Name")
@@ -271,6 +344,14 @@ function Set-Quantity([double]$q) {
             return @{ Ok = $false; Busy = $false; Text = "Najpierw zeskanuj kod produktu." }
         }
         Set-P (Get-P $ws "Range" @("C3")) "Value2" $q
+    } catch {
+        if (Test-ComBusy $_.Exception) { return @{ Ok = $false; Busy = $true; Text = "" } }
+        return @{ Ok = $false; Busy = $false; Text = ("Błąd Excela: " + $_.Exception.Message) }
+    }
+    # Ilosc jest juz w Excelu. Od tej chwili NIE wolno zwrocic "zajety" - telefon powtorzylby operacje i ilosc zostalaby dopisana drugi raz.
+    # Excel moze byc chwilowo zajety (dzwiek, zapis pliku) - czekamy na niego dluzej.
+    $script:BusyUntil = [DateTime]::UtcNow.AddMilliseconds($PoZapisieMs)
+    try {
         $po = [string](Get-P (Get-P $ws "Range" @("B3")) "Value2")
         if ($po.Trim() -ne "") {
             return @{ Ok = $false; Busy = $false; Text = "Excel nie przyjął ilości. Sprawdź komunikat na komputerze." }
@@ -278,8 +359,7 @@ function Set-Quantity([double]$q) {
         $txt = Clean-Text (Get-P (Get-P $ws "Range" @("B18")) "Value2")
         return @{ Ok = $true; Busy = $false; Text = $txt }
     } catch {
-        if (Test-ComBusy $_.Exception) { return @{ Ok = $false; Busy = $true; Text = "" } }
-        return @{ Ok = $false; Busy = $false; Text = ("Błąd Excela: " + $_.Exception.Message) }
+        return @{ Ok = $true; Busy = $false; Text = "Ilość wpisana do Excela, ale nie udało się odczytać potwierdzenia (Excel zajęty). Sprawdź stan produktu na komputerze." }
     }
 }
 
@@ -293,9 +373,9 @@ function Clear-Scan {
         if ($nazwa -eq "Skanowanie" -or $nazwa -eq "Usuwanie") {
             $b3 = Get-P $ws "Range" @("B3")
             $c3 = Get-P $ws "Range" @("C3")
-            $null = $b3.ClearContents()
-            $null = $c3.ClearContents()
-            $null = $b3.Select()
+            $null = Get-P $b3 "ClearContents"
+            $null = Get-P $c3 "ClearContents"
+            $null = Get-P $b3 "Select"
         }
     } catch { }
 }
@@ -329,7 +409,18 @@ function Invoke-Xl([scriptblock]$body, $arg = $null) {
 # Uruchamia makro z tego skoroszytu (Application.Run). Zwraca to, co zwroci makro.
 function Run-Macro($xl, $wb, [string]$name) {
     $full = "'" + [string](Get-P $wb "Name") + "'!" + $name
-    $r = $xl.GetType().InvokeMember("Run", [System.Reflection.BindingFlags]::InvokeMethod, $null, $xl, @($full))
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    while ($true) {
+        try {
+            $r = $xl.GetType().InvokeMember("Run", [System.Reflection.BindingFlags]::InvokeMethod, $null, $xl, @($full))
+            break
+        } catch {
+            if ((Test-ComBusy $_.Exception) -and (Wait-Busy)) { continue }
+            $script:TmCom += $sw.ElapsedMilliseconds
+            throw
+        }
+    }
+    $script:TmCom += $sw.ElapsedMilliseconds
     return ,$r
 }
 
@@ -404,9 +495,9 @@ function Pick-Product([int]$row, $nazwa = $null) {
         param($xl, $wb, $a)
         $row = $a.Row; $nazwa = $a.Name
         if ($row -lt 2 -or $row -gt $MaxWierszBazy) { return (Result-Err "Nieprawidłowy numer produktu.") }
-        $v = Read-Baza $wb
-        if ($null -eq $v[$row, 2] -or ([string]$v[$row, 2]).Trim() -eq "") { return (Result-Stale "Tego produktu nie ma już w Bazie. Odświeżam listę.") }
-        $info = Get-RowInfo $v $row
+        $v = Read-Zakres $wb ("A" + $row + ":J" + $row)
+        if ($null -eq $v[1, 2] -or ([string]$v[1, 2]).Trim() -eq "") { return (Result-Stale "Tego produktu nie ma już w Bazie. Odświeżam listę.") }
+        $info = Get-RowInfo $v 1 $row
         if ($null -ne $nazwa -and $info.Name -cne $nazwa) { return (Result-Stale "Produkt w bazie zmienił się w międzyczasie. Odświeżam listę.") }
         $ws = Get-P $xl "ActiveSheet"
         $arkusz = [string](Get-P $ws "Name")
@@ -601,23 +692,22 @@ function Get-ProductChunk([int]$from) {
     return (Invoke-Xl {
         param($xl, $wb, $from)
         if ($from -lt 2) { $from = 2 }
-        $v = Read-Baza $wb
-        $ost = 1
-        for ($r = 2; $r -le $MaxWierszBazy; $r++) {
-            $nm = $v[$r, 2]
-            if ($null -ne $nm -and ([string]$nm).Trim() -ne "") { $ost = $r }
-        }
-        $do = [math]::Min($from + $LiczbaWPorcji - 1, $ost)
+        $nazwy = Read-Zakres $wb ("B1:B" + $MaxWierszBazy)
+        $ost = [SkanerWin32]::LastNonEmpty($nazwy)
         $sb = New-Object System.Text.StringBuilder
         $n = 0
-        for ($r = $from; $r -le $do; $r++) {
-            $nm = $v[$r, 2]
-            if ($null -eq $nm -or ([string]$nm).Trim() -eq "") { continue }
-            $i = Get-RowInfo $v $r
-            [void]$sb.Append("`t" + $i.Row + "`t" + $i.Code + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat + "`t" + $i.Sym + "`t" + $i.Alias)
-            $n++
-        }
         $next = 0
+        $do = [math]::Min($from + $LiczbaWPorcji - 1, $ost)
+        if ($from -le $do) {
+            $v = Read-Zakres $wb ("A" + $from + ":J" + $do)
+            for ($k = 1; $k -le ($do - $from + 1); $k++) {
+                $nm = $v[$k, 2]
+                if ($null -eq $nm -or ([string]$nm).Trim() -eq "") { continue }
+                $i = Get-RowInfo $v $k ($from + $k - 1)
+                [void]$sb.Append("`t" + $i.Row + "`t" + $i.Code + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat + "`t" + $i.Sym + "`t" + $i.Alias)
+                $n++
+            }
+        }
         if ($do -lt $ost) { $next = $do + 1 }
         return @{ Ok = $true; Busy = $false; Text = ""; Body = $sb.ToString(); Count = $n; Next = $next; From = $from }
     } $from)
@@ -756,7 +846,7 @@ function Found-Reply([string]$mode, $i) {
 
 # Obsluga jednej wiadomosci z telefonu. Zwraca @{ Reply = tekst odpowiedzi; Tekst = co wpisac klawiatura albo $null }.
 function Handle-Line([string]$line) {
-    $out = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null }
+    $out = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null; Cmd = "" }
 
     if ([string]::IsNullOrEmpty($line)) {
         $out.Reply = "ERR`tPusta wiadomość."
@@ -771,6 +861,14 @@ function Handle-Line([string]$line) {
 
     $pin = $parts[0]
     $cmd = $parts[1]
+    $out.Cmd = $cmd
+    # ile mozna czekac na zajety Excel: PING i CANCEL od razu (telefon odpytuje co kilka sekund), operacje zapisujace dluzej
+    $script:TmCom = 0
+    $script:TmBusy = 0
+    $czekaj = $BusyWaitMs
+    if ($cmd -ceq "PING" -or $cmd -ceq "CANCEL") { $czekaj = 0 }
+    elseif ($cmd -ceq "QTY" -or $cmd -ceq "UNDO" -or $cmd -ceq "ADDPROD" -or $cmd -ceq "EDITPROD" -or $cmd -ceq "ASSIGNCODE" -or $cmd -ceq "ZEROALL") { $czekaj = $BusyWaitMs * 2 }
+    $script:BusyUntil = [DateTime]::UtcNow.AddMilliseconds($czekaj)
     $raw = ""
     if ($parts.Count -ge 3) { $raw = $parts[2] }
     $payload = $raw.Trim()
@@ -1114,6 +1212,25 @@ function Handle-Line([string]$line) {
     return $out
 }
 
+# Czas polecenia: w konsoli (szary; zolty, gdy dlugo) i w pliku odbiornik-czasy.txt obok odbiornika.
+# razem = od odebrania polecenia do wyslania odpowiedzi; excel = ile z tego to wywolania Excela (z czekaniem na zajety Excel);
+# klawisze = wpisanie kodu w Excela PO odpowiedzi (telefon na to nie czeka).
+$PlikCzasow = $null
+try { if ($PSScriptRoot) { $PlikCzasow = Join-Path $PSScriptRoot "odbiornik-czasy.txt" } } catch { }
+function Write-Czas([string]$cmd, [long]$razem, [long]$excel, [long]$czekanie, [long]$klawisze) {
+    if ($cmd -eq "" -or $cmd -ceq "PING" -or $cmd -ceq "CANCEL") { return }
+    $t = "czas " + $cmd + ": " + $razem + " ms (Excel " + $excel + " ms"
+    if ($czekanie -gt 0) { $t += ", w tym czekanie na zajety Excel " + $czekanie + " ms" }
+    if ($klawisze -gt 0) { $t += "; wpisanie klawiszy po odpowiedzi " + $klawisze + " ms" }
+    $t += ")"
+    $kolor = "DarkGray"
+    if ($razem -ge 1500) { $kolor = "Yellow" }
+    Write-Host ((Stamp) + "  " + $t) -ForegroundColor $kolor
+    if ($ZapisujCzasy -and $null -ne $PlikCzasow) {
+        try { Add-Content -LiteralPath $PlikCzasow -Value ((Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "  " + $t) -Encoding UTF8 } catch { }
+    }
+}
+
 # Testy automatyczne wczytuja tylko funkcje (bez uruchamiania nasluchu).
 if ($env:SKANER_NOLOOP -eq "1") { return }
 
@@ -1141,7 +1258,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.3) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.3.1) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
 Write-Host ("Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): " + $env:COMPUTERNAME) -ForegroundColor Cyan
 Write-Host ""
@@ -1160,6 +1277,8 @@ Write-Host "Otworz plik w Excelu, kliknij pole B3 w arkuszu Skanowanie (lub Usuw
 Write-Host "To okno mozesz zminimalizowac (klikniecie w nie nie zatrzymuje juz odbierania)."
 Write-Host "Aby zakonczyc: zamknij to okno."
 Write-Host ""
+
+try { if ($null -ne $PlikCzasow -and (Test-Path -LiteralPath $PlikCzasow) -and (Get-Item -LiteralPath $PlikCzasow).Length -gt 400000) { Remove-Item -LiteralPath $PlikCzasow -Force } } catch { }
 
 # ---------- petla glowna ----------
 
@@ -1182,13 +1301,14 @@ while ($true) {
     }
 
     if (-not $listener.Pending()) {
-        Start-Sleep -Milliseconds 40
+        Start-Sleep -Milliseconds 15
         continue
     }
 
     $client = $listener.AcceptTcpClient()
     $stream = $null
-    $res    = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null }
+    $res    = @{ Reply = "ERR`tBłąd odbiornika."; Tekst = $null; Cmd = "" }
+    $msCmd  = 0; $msXl = 0; $msBusy = 0
 
     try {
         $client.ReceiveTimeout = 2000
@@ -1196,7 +1316,11 @@ while ($true) {
         $stream = $client.GetStream()
         $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
         $line   = $reader.ReadLine()
+        $swCmd  = [System.Diagnostics.Stopwatch]::StartNew()
         $res    = Handle-Line $line
+        $msCmd  = $swCmd.ElapsedMilliseconds
+        $msXl   = [long]$script:TmCom
+        $msBusy = [long]$script:TmBusy
     } catch {
         Write-Host ("Blad obslugi polaczenia: " + $_.Exception.Message) -ForegroundColor Yellow
     }
@@ -1211,11 +1335,15 @@ while ($true) {
     } catch { }
     try { $client.Close() } catch { }
 
+    $msKeys = 0
     if ($null -ne $res.Tekst) {
+        $swKeys = [System.Diagnostics.Stopwatch]::StartNew()
         try {
             [System.Windows.Forms.SendKeys]::SendWait($res.Tekst)
         } catch {
             Write-Host ("Nie udalo sie wpisac kodu: " + $_.Exception.Message) -ForegroundColor Red
         }
+        $msKeys = $swKeys.ElapsedMilliseconds
     }
+    try { Write-Czas ([string]$res.Cmd) $msCmd $msXl $msBusy $msKeys } catch { }
 }
