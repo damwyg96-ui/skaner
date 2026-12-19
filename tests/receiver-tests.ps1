@@ -867,40 +867,40 @@ Check "SELECT - produkt przemianowany na komputerze" (T "1234|SELECT|5`tMLEKO").
 Check "SELECT - nowa nazwa przechodzi"      ((T "1234|SELECT|5`tMLEKO ŚWIEŻE").Reply.StartsWith("OK" + $tab + "FOUND")) $true
 
 # ASSIGNCODE
-function global:Ac($row, $name, $code) { return ("1234|ASSIGNCODE|" + $row + "`t" + $name + "`t" + $code) }
+function global:AsgCode($row, $name, $code) { return ("1234|ASSIGNCODE|" + $row + "`t" + $name + "`t" + $code) }
 $global:FakeXl = New-FakeExcel
 $st = $global:FakeXl.State
-$r = T (Ac 3 "BANANY" "2000001000007")
+$r = T (AsgCode 3 "BANANY" "2000001000007")
 Check "ASSIGNCODE - odpowiedz"              $r.Reply ("OK" + $tab + "ASSIGNED" + $tab + "Przypisano kod 2000001000007 do: BANANY")
 Check "ASSIGNCODE - kod w Bazie (tekst)"    ([string]$st.Baza.GetValue(3, 3)) "2000001000007"
 Check "ASSIGNCODE - autozapis"              $st.AutoSaves 1
 Check "ASSIGNCODE - skan znajduje produkt"  ((T "1234|SCAN|2000001000007").Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "BANANY")) $true
-Check "ASSIGNCODE - ten sam kod drugi raz"  (T (Ac 3 "BANANY" "2000001000007")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Produkt już ma ten kod: BANANY")
+Check "ASSIGNCODE - ten sam kod drugi raz"  (T (AsgCode 3 "BANANY" "2000001000007")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Produkt już ma ten kod: BANANY")
 $w = $st.BazaWrites
-Check "ASSIGNCODE - produkt ma juz inny kod" (T (Ac 3 "BANANY" "2000001000014")).Reply ("ERR" + $tab + "Ten produkt ma już kod (2000001000007). Jeśli ma być inny, zmień go przez Edytuj.")
-Check "ASSIGNCODE - kod innego produktu"    (T (Ac 7 "SER GOUDA" "5900000000017")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: SOKOŁÓW PARÓWKI.")
-Check "ASSIGNCODE - UPC-A 12 cyfr = EAN z zerem innego produktu" (T (Ac 7 "SER GOUDA" "123456789012")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: SER ŻÓŁTY.")
+Check "ASSIGNCODE - produkt ma juz inny kod" (T (AsgCode 3 "BANANY" "2000001000014")).Reply ("ERR" + $tab + "Ten produkt ma już kod (2000001000007). Jeśli ma być inny, zmień go przez Edytuj.")
+Check "ASSIGNCODE - kod innego produktu"    (T (AsgCode 7 "SER GOUDA" "5900000000017")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: SOKOŁÓW PARÓWKI.")
+Check "ASSIGNCODE - UPC-A 12 cyfr = EAN z zerem innego produktu" (T (AsgCode 7 "SER GOUDA" "123456789012")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: SER ŻÓŁTY.")
 $st.Baza.SetValue("036000291452", 8, 3)
-Check "ASSIGNCODE - EAN z zerem = UPC-A innego produktu" (T (Ac 7 "SER GOUDA" "0036000291452")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: +PROMOCJA KAWA.")
+Check "ASSIGNCODE - EAN z zerem = UPC-A innego produktu" (T (AsgCode 7 "SER GOUDA" "0036000291452")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: +PROMOCJA KAWA.")
 $st.Baza.SetValue("abc-1", 8, 3)
-Check "ASSIGNCODE - kod zajety (inna wielkosc liter)" (T (Ac 7 "SER GOUDA" "ABC-1")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: +PROMOCJA KAWA.")
-Check "ASSIGNCODE - nazwa zmieniona (STALE)" (T (Ac 7 "SER STARY" "5900000009999")).Reply ("OK" + $tab + "STALE" + $tab + "Produkt w bazie zmienił się w międzyczasie. Odświeżam listę.")
-Check "ASSIGNCODE - pusty wiersz (STALE)"   (T (Ac 50 "X" "5900000009999")).Reply ("OK" + $tab + "STALE" + $tab + "Tego produktu nie ma już w Bazie. Odświeżam listę.")
-Check "ASSIGNCODE - niedozwolone znaki w kodzie" (T (Ac 7 "SER GOUDA" "12+3")).Reply ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
-Check "ASSIGNCODE - pusty kod"              (T (Ac 7 "SER GOUDA" "")).Reply ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
-Check "ASSIGNCODE - zly numer wiersza"      (T (Ac 1 "X" "5900000009999")).Reply ("ERR" + $tab + "Nieprawidłowy numer produktu.")
-Check "ASSIGNCODE - wiersz nie jest liczba" (T (Ac "a" "X" "5900000009999")).Reply ("ERR" + $tab + "Nieprawidłowy numer produktu.")
+Check "ASSIGNCODE - kod zajety (inna wielkosc liter)" (T (AsgCode 7 "SER GOUDA" "ABC-1")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: +PROMOCJA KAWA.")
+Check "ASSIGNCODE - nazwa zmieniona (STALE)" (T (AsgCode 7 "SER STARY" "5900000009999")).Reply ("OK" + $tab + "STALE" + $tab + "Produkt w bazie zmienił się w międzyczasie. Odświeżam listę.")
+Check "ASSIGNCODE - pusty wiersz (STALE)"   (T (AsgCode 50 "X" "5900000009999")).Reply ("OK" + $tab + "STALE" + $tab + "Tego produktu nie ma już w Bazie. Odświeżam listę.")
+Check "ASSIGNCODE - niedozwolone znaki w kodzie" (T (AsgCode 7 "SER GOUDA" "12+3")).Reply ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
+Check "ASSIGNCODE - pusty kod"              (T (AsgCode 7 "SER GOUDA" "")).Reply ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
+Check "ASSIGNCODE - zly numer wiersza"      (T (AsgCode 1 "X" "5900000009999")).Reply ("ERR" + $tab + "Nieprawidłowy numer produktu.")
+Check "ASSIGNCODE - wiersz nie jest liczba" (T (AsgCode "a" "X" "5900000009999")).Reply ("ERR" + $tab + "Nieprawidłowy numer produktu.")
 Check "ASSIGNCODE - zla liczba pol"         (T "1234|ASSIGNCODE|7`tX").Reply ("ERR" + $tab + "Nieprawidłowe dane.")
 Check "ASSIGNCODE - bledy nie zmieniaja Bazy" $st.BazaWrites $w
 Check "ASSIGNCODE - kod produktu bez kodu pozostaje pusty po bledach" ($null -eq $st.Baza.GetValue(7, 3)) $true
 $global:FakeXl.State.BusyHr = -2147418111
-Check "ASSIGNCODE - Excel zajety"           (T (Ac 7 "SER GOUDA" "5900000009999")).Reply ("BUSY" + $tab + "EXCEL")
+Check "ASSIGNCODE - Excel zajety"           (T (AsgCode 7 "SER GOUDA" "5900000009999")).Reply ("BUSY" + $tab + "EXCEL")
 $global:FakeXl = $null
-Check "ASSIGNCODE bez Excela"               (T (Ac 7 "SER GOUDA" "5900000009999")).Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
+Check "ASSIGNCODE bez Excela"               (T (AsgCode 7 "SER GOUDA" "5900000009999")).Reply ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
 # makra wylaczone - przypisanie i tak dziala (autozapis pomijany)
 $global:FakeXl = New-FakeExcel
 $global:FakeXl.State.MacroMissing = $true
-Check "ASSIGNCODE - makra wylaczone"        (T (Ac 7 "SER GOUDA" "5900000009999")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Przypisano kod 5900000009999 do: SER GOUDA")
+Check "ASSIGNCODE - makra wylaczone"        (T (AsgCode 7 "SER GOUDA" "5900000009999")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Przypisano kod 5900000009999 do: SER GOUDA")
 Check "ASSIGNCODE - makra wylaczone - kod zapisany" ([string]$global:FakeXl.State.Baza.GetValue(7, 3)) "5900000009999"
 
 # ZEROINFO / ZEROALL
