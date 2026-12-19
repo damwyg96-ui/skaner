@@ -1203,4 +1203,81 @@ class FlowTest {
         assertFalse(mock.received.any { it.contains("|ZEROALL|") })
         sc.close()
     }
+
+    // ------------------------------------------------------------------ wersja 3.3.1: stan zapisu pliku i przycisk "Zapisz teraz" (protokół 7)
+
+    private fun startPc7(extra: (String) -> String? = { null }): MockPc {
+        val mock = MockPc(5599) { line ->
+            extra(line) ?: when (line) {
+                "1234|PING|" -> "OK\tPING\tCOM\tADD\t7\t0\t1\t14:32:05\t0"
+                "1234|PING|FULL" -> "OK\tPING\tCOM\tADD\t7\t2\t1\t14:32:05\t0"
+                "1234|LISTALL|2" -> plist(2, 0, pA, pB, pC)
+                "1234|CANCEL|" -> "OK\tCANCELED"
+                else -> "ERR\tBłąd testu: $line"
+            }
+        }
+        pc = mock
+        return mock
+    }
+
+    @Test
+    fun zr_niezapisane_operacje_i_przycisk_zapisz_teraz() {
+        var saved = false
+        val mock = startPc7 { line ->
+            when (line) {
+                "1234|PING|" ->
+                    if (saved) "OK\tPING\tCOM\tADD\t7\t0\t1\t14:40:00\t0" else "OK\tPING\tCOM\tADD\t7\t0\t0\t14:32:05\t3"
+                "1234|SAVE|" -> { saved = true; "OK\tSAVED\tZapisano o 14:40:00 (zapis trwał 1,8 s)" }
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("wiersz zapisu") { visible(sc, R.id.saveRow) }
+        waitFor("niezapisane operacje") { text(sc, R.id.saveInfo).contains("NIEZAPISANE (3 oper.)") }
+        assertTrue(text(sc, R.id.saveInfo).contains("ostatni zapis 14:32:05"))
+        assertEquals(Color.parseColor("#FFB300"), textColor(sc, R.id.saveInfo))
+        shot("16_niezapisane")
+        click(sc, R.id.saveNowBtn)
+        waitFor("zapis wykonany") { text(sc, R.id.saveInfo).contains("Zapisano o 14:40:00") }
+        assertEquals(Color.parseColor("#66BB6A"), textColor(sc, R.id.saveInfo))
+        assertEquals(1, countOf(mock, "1234|SAVE|"))
+        shot("17_zapisano")
+        sc.close()
+    }
+
+    @Test
+    fun zs_zapisany_plik_pokazuje_godzine_zapisu() {
+        startPc7()
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("wiersz zapisu") { visible(sc, R.id.saveRow) }
+        waitFor("godzina zapisu") { text(sc, R.id.saveInfo) == "✔ Zapisano o 14:32:05" }
+        sc.close()
+    }
+
+    @Test
+    fun zt_blad_zapisu_pokazuje_komunikat() {
+        startPc7 { line ->
+            if (line == "1234|SAVE|") "ERR\tZapis nie powiodl sie (plik tylko do odczytu)." else null
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("wiersz zapisu") { visible(sc, R.id.saveRow) }
+        click(sc, R.id.saveNowBtn)
+        waitFor("karta z błędem") { text(sc, R.id.nameView) == "Nie zapisano pliku" }
+        assertTrue(text(sc, R.id.infoView).contains("plik tylko do odczytu"))
+        sc.close()
+    }
+
+    @Test
+    fun zu_starszy_odbiornik_nie_ma_wiersza_zapisu() {
+        val mock = startPc6()
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("odpytanie komputera") { mock.received.contains("1234|PING|") }
+        Thread.sleep(600)
+        assertFalse(visible(sc, R.id.saveRow))
+        sc.close()
+    }
 }

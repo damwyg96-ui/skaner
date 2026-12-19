@@ -66,10 +66,11 @@ import java.util.concurrent.Executors
  * Protokół (jedna linia na żądanie, pola oddzielone tabulatorem w odpowiedzi):
  *   żądanie:  PIN|POLECENIE|treść
  *             POLECENIE = PING, SCAN, QTY, CANCEL, MODE, SEARCH, SELECT, ADDPROD, GETPROD, EDITPROD, UNDOINFO, UNDO,
- *                         LISTALL, ASSIGNCODE, ZEROINFO, ZEROALL (od protokołu 6 / odbiornika 3.3)
+ *                         LISTALL, ASSIGNCODE, ZEROINFO, ZEROALL (od protokołu 6 / odbiornika 3.3),
+ *                         SAVE (od protokołu 7 / odbiornika 3.3.2: zapis pliku Excela; odpowiedź OK<TAB>SAVED<TAB>tekst)
  *   odpowiedź: OK<TAB>FOUND<TAB>tryb<TAB>nazwa<TAB>stan<TAB>j.m<TAB>cena<TAB>vat
  *              OK<TAB>NOTFOUND<TAB>tryb | OK<TAB>TYPED | OK<TAB>DONE<TAB>tekst
- *              OK<TAB>PING<TAB>COM/NOCOM<TAB>arkusz<TAB>wersja protokołu<TAB>wersja makr
+ *              OK<TAB>PING<TAB>COM/NOCOM<TAB>arkusz<TAB>wersja protokołu<TAB>wersja makr[<TAB>zapisany 1/0<TAB>godzina zapisu<TAB>operacje bez zapisu]
  *              OK<TAB>MODE<TAB>ADD/REMOVE | OK<TAB>LIST<TAB>ile<TAB>(wiersz,nazwa,stan,j.m,cena,vat)*
  *              OK<TAB>ADDED<TAB>tekst | OK<TAB>UNDOINFO<TAB>opis | OK<TAB>NOUNDO | OK<TAB>UNDONE<TAB>tekst
  *              OK<TAB>PLIST<TAB>od<TAB>następny<TAB>ile<TAB>(wiersz,kod,nazwa,stan,j.m,cena,vat,symbol,alias)* | OK<TAB>STALE<TAB>tekst
@@ -217,6 +218,7 @@ class MainActivity : AppCompatActivity() {
         binding.editSearchBtn.setOnClickListener { openSearch(SearchMode.EDIT) }
         binding.editBtn.setOnClickListener { onExtraClicked() }
         binding.undoBtn.setOnClickListener { startUndo() }
+        binding.saveNowBtn.setOnClickListener { doSaveNow() }
         binding.searchGoBtn.setOnClickListener { onSearchGo() }
         binding.searchCloseBtn.setOnClickListener { closeSearch() }
         binding.noCodeChip.setOnClickListener { toggleNoCode() }
@@ -305,10 +307,72 @@ class MainActivity : AppCompatActivity() {
         val sheet = r.f.getOrNull(3)
         val excelSeen = r.f.getOrNull(2) == "COM"
         if (receiverProto >= 6 && excelSeen) maybeBackgroundSync()
+        updateSaveInfo(excelSeen, r.f.getOrNull(6), r.f.getOrNull(7), r.f.getOrNull(8)?.toIntOrNull() ?: 0)
         // "NONE" przy działającym Excelu = chwilowo zajęty (edycja komórki) - zostaw poprzedni tryb
         if (sheet == "ADD" || sheet == "REMOVE" || sheet == "NEWPROD" || sheet == "OTHER" || (sheet == "NONE" && !excelSeen)) {
             serverSheet = sheet
             renderMode()
+        }
+    }
+
+    // ------------------------------------------------------------------ stan zapisu pliku w Excelu (od protokołu 7)
+
+    /**
+     * Wiersz "Zapisano o ..." / "NIEZAPISANE ..." z przyciskiem "Zapisz teraz". Excel zapisuje plik w tle po kilku sekundach ciszy,
+     * więc telefon pokazuje, czy ostatnie operacje już trafiły do pliku. Pola z PING: zapisany (1/0/puste = Excel zajęty),
+     * godzina ostatniego zapisu pliku, liczba operacji z telefonu czekających na zapis.
+     */
+    private fun updateSaveInfo(excelSeen: Boolean, saved: String?, last: String?, ops: Int) {
+        if (receiverProto < 7 || !excelSeen) {
+            binding.saveRow.visibility = View.GONE
+            return
+        }
+        when (saved) {
+            "1" -> showSaveInfo(if (last.isNullOrBlank()) "✔ Plik zapisany" else "✔ Zapisano o $last", COLOR_GREEN)
+            "0" -> {
+                val sb = StringBuilder("● NIEZAPISANE")
+                if (ops > 0) sb.append(" ($ops oper.)")
+                if (!last.isNullOrBlank()) sb.append(" · ostatni zapis $last")
+                showSaveInfo(sb.toString(), COLOR_AMBER)
+            }
+            else -> { /* Excel chwilowo zajęty - zostaje poprzedni napis */ }
+        }
+    }
+
+    private fun showSaveInfo(text: String, color: Int) {
+        binding.saveRow.visibility = View.VISIBLE
+        binding.saveInfo.text = text
+        binding.saveInfo.setTextColor(color)
+    }
+
+    /** Przycisk "Zapisz teraz": komputer zapisuje plik Excela od razu (kilka sekund) i odpowiada godziną zapisu. */
+    private fun doSaveNow() {
+        if (phase != Phase.SCANNING) return
+        phase = Phase.BUSY
+        binding.saveNowBtn.isEnabled = false
+        binding.saveInfo.setTextColor(COLOR_SECONDARY)
+        binding.saveInfo.text = "Zapisuję plik…"
+        request("SAVE", "", SAVE_TIMEOUT_MS) { r ->
+            binding.saveNowBtn.isEnabled = true
+            phase = Phase.SCANNING
+            val f = r.f
+            if (r.ok && f.getOrNull(0) == "OK" && f.getOrNull(1) == "SAVED") {
+                setConnection(CONN_OK)
+                val t = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Plik zapisany."
+                showSaveInfo("✔ $t", COLOR_GREEN)
+                feedbackDone()
+            } else {
+                if (!r.ok) setConnection(CONN_FAIL)
+                val msg = when {
+                    !r.ok -> r.error
+                    f.getOrNull(0) == "BUSY" -> busyText(f.getOrNull(1))
+                    else -> friendlyErr(f.getOrNull(1))
+                }
+                showSaveInfo("Nie zapisano pliku", COLOR_RED)
+                showCard("BŁĄD", COLOR_RED, "Nie zapisano pliku", msg)
+                feedback(false)
+                hideCardLater(7000)
+            }
         }
     }
 
@@ -1908,6 +1972,7 @@ class MainActivity : AppCompatActivity() {
         private const val LISTALL_TIMEOUT_MS = 20000
         private const val ZERO_INFO_TIMEOUT_MS = 15000
         private const val ZERO_TIMEOUT_MS = 60000
+        private const val SAVE_TIMEOUT_MS = 30000
         private const val PAGE_SIZE = 40
         private const val SEARCH_DEBOUNCE_MS = 120L
         private const val SYNC_MIN_AGE_MS = 20000L
