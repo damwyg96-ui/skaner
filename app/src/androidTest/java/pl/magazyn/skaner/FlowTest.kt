@@ -979,7 +979,7 @@ class FlowTest {
         assertTrue(childText(sc, R.id.searchResults, 0).contains("5900000000017"))
         // wybór z listy: komputer dostaje numer wiersza i NAZWĘ do sprawdzenia
         setText(sc, R.id.searchInput, "lukow")
-        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        waitFor("wynik dla nowego tekstu") { childCount(sc, R.id.searchResults) == 1 && childText(sc, R.id.searchResults, 0).contains("ŁUKÓW") }
         clickChild(sc, R.id.searchResults, 0)
         waitFor("karta wybranego produktu") { text(sc, R.id.nameView) == "ŁUKÓW PARÓWKI EKSTRA" }
         assertFalse(visible(sc, R.id.searchOverlay))

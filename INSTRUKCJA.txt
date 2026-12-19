@@ -1,9 +1,58 @@
-﻿SKANER DO EXCELA v3.2 - INSTRUKCJA
+﻿SKANER DO EXCELA v3.3 - INSTRUKCJA
 
-CO NOWEGO W WERSJI 3.2
+CO NOWEGO W WERSJI 3.3
 ======================
-Zainstaluj OBIE nowe części: aplikację (Skaner_do_Excela_v3.2.apk) i odbiornik (Odbiornik_PC_v3.2.zip).
-Nowa aplikacja ze starym odbiornikiem (i odwrotnie) działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
+Zainstaluj WSZYSTKIE trzy części: aplikację (Skaner_do_Excela_v3.3.apk), odbiornik (Odbiornik_PC_v3.3.zip)
+i skoroszyt Excela (Szablon_magazyn_skaner_v16.xlsm). Nowa aplikacja ze starym odbiornikiem (i odwrotnie)
+działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
+
+ A. SZUKANIE NA ŻYWO. Telefon pobiera z komputera listę wszystkich produktów (jednorazowo kilka sekund, potem
+    pamięta ją i odświeża sam) i szuka po niej od razu przy pisaniu - bez przycisku i bez czekania na komputer.
+    - Polskie znaki i wielkość liter nie mają znaczenia ("zubrowka" znajdzie "ŻUBRÓWKA").
+    - Wszystkie wpisane słowa muszą pasować, w dowolnej kolejności ("sokolow parowki" = "parowki sokolow").
+    - Skróty z faktur hurtowni są rozpoznawane: "koncentrat pomidorowy" znajdzie "KONC.POMID.",
+      "kielbasa biala" znajdzie "KIEŁ.BIAŁA".
+    - Odmiana: "parowka" znajdzie "PARÓWKI", "banan" - "BANANY" (całe słowo z końcówką jest wyżej niż fragment).
+    - Same cyfry: końcówka kodu kreskowego (np. ostatnie 4-6 cyfr) albo symbol dostawcy.
+    - Kolumna "Szukaj także jako" w arkuszu Baza: własne słowa, po których produkt ma się znajdować
+      (np. przy "BAT DURACELL LR6" wpisz "baterie paluszki"; przy "TCHIBO FAMILY INST." - "kawa").
+    - Wyniki są ułożone według trafności: najpierw całe słowa i nazwy zaczynające się od wpisanego słowa.
+      Pokazuje się 40 pierwszych, reszta pod przyciskiem "Pokaż więcej".
+    - Produkty bez kodu kreskowego mają pomarańczowy znacznik BEZ KODU, a przycisk "Tylko bez kodu"
+      pokazuje wyłącznie takie (przy pustym polu - ich pełną listę).
+    - Przycisk "Odśwież" pokazuje godzinę, z której jest lista na telefonie. Lista odświeża się też sama
+      po dodaniu / edycji produktu i przy otwarciu okna szukania (gdy jest starsza niż 20 sekund).
+    - Gdy wiersz w Excelu zmienił się od ostatniego odświeżenia (ktoś zmienił nazwę, usunął produkt),
+      odbiornik NIE wybierze nie tego produktu: telefon pokaże komunikat i odświeży listę.
+ B. PRZYPISANIE KODU DO ISTNIEJĄCEGO PRODUKTU. Gdy zeskanujesz kod, którego nie ma w bazie, karta ma teraz
+    drugi przycisk "Przypisz do istniejącego produktu": wyszukujesz produkt (domyślnie pokazują się tylko
+    produkty bez kodu), dotykasz go i potwierdzasz. Kod trafia do kolumny Kod tego produktu, a telefon od razu
+    "skanuje" go jeszcze raz, więc widzisz kartę z nazwą (sprawdzisz, czy to ten produkt) i wpisujesz ilość.
+    Odbiornik nie przypisze kodu, jeśli: produkt ma już inny kod (zmień go przez Edytuj), kod ma już inny produkt
+    (porównuje też zapis UPC-A z EAN-13 z zerem z przodu) albo wiersz zmienił się od chwili wyszukania.
+    Przypisanie kodu nie tworzy wpisu w Historii (to zmiana danych produktu, nie ilości).
+ C. ZERUJ STANY (przed remanentem). Ustawienia > "Zeruj stany (przed remanentem)". Telefon pokaże, ile pozycji
+    ma stan różny od zera i jaka to wartość, i poprosi o potwierdzenie. Dopiero po potwierdzeniu komputer:
+      1. zapisuje KOPIĘ całego pliku w folderze "Kopie zapasowe\Przed zerowaniem" obok pliku z bazą
+         (jeśli kopia się nie zapisze - stany NIE są zerowane),
+      2. zeruje kolumnę Stan (nazwy, kody, ceny i VAT zostają),
+      3. dopisuje wpis "ZEROWANIE STANÓW" w Historii.
+    Cofnięcie jest możliwe tylko przez otwarcie tej kopii. Przycisk "Cofnij" nie cofa zerowania stanów.
+    Wymaga skoroszytu v16 (lub nowszego) i odbiornika 3.3.
+ D. SKORO SZYT v16: IMPORT BAZY Z RAPORTU KAMIX. W Bazie jest teraz 1592 produkty (79 dotychczasowych
+    i 1513 z raportu "Sprzedaż klienta w roku"), bez stanów (raport pokazuje, ile kupiłeś, nie ile masz).
+    - Nowe kolumny w Bazie: I "Symbol dostawcy" (6-cyfrowy symbol z raportu; ten sam co "Indeks" na fakturze KSeF
+      od Kamix) i J "Szukaj także jako" (własne słowa do szukania). Instrukcja do Bazy jest teraz w kolumnie L.
+    - Nowy arkusz "Do sprawdzenia": produkty, które warto przejrzeć (dwie wersje tego samego produktu
+      z kaucją DRS i bez, jednostka miary wydedukowana z nazwy, bardzo wysoka cena, scalone powtórzenia).
+      Kliknij numer wiersza, żeby przejść do produktu w Bazie; w ostatniej kolumnie odhaczasz sprawdzone.
+    - Kody kreskowe: raport ich nie zawiera. Po wgraniu faktur z KSeF dopasujemy kody po symbolu dostawcy
+      (na fakturze jest GTIN, a symbol = Indeks), więc niczego nie trzeba przepisywać ręcznie.
+      Do tego czasu nowe produkty mają znacznik BEZ KODU i można je wybierać przez szukanie albo
+      przypisywać kod przy pierwszym skanowaniu (punkt B).
+
+CO NOWEGO W WERSJI 3.2 (nadal obowiązuje)
+-----------------------------------------
 
  A. TRZECI PRZYCISK NA GÓRZE EKRANU: NOWY PRODUKT (obok DODAWANIE i USUWANIE).
     - Dotknięcie przełącza Excela na arkusz "Nowy produkt" i ustawia kursor w B3 (tak jak przy Dodawaniu
@@ -19,10 +68,8 @@ Nowa aplikacja ze starym odbiornikiem (i odwrotnie) działa tylko częściowo - 
     - Przycisk "Szukaj" działa w trybach Dodawanie i Usuwanie (w trybie NOWY PRODUKT telefon o tym przypomni).
     - Telefon pokazuje aktywny tryb także wtedy, gdy arkusz zmienisz ręcznie na komputerze.
 
-CO NOWEGO W WERSJI 3.1
-----------------------
-Zainstaluj OBIE nowe części: aplikację (Skaner_do_Excela_v3.2.apk) i odbiornik (Odbiornik_PC_v3.2.zip).
-Nowa aplikacja ze starym odbiornikiem (i odwrotnie) działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
+CO NOWEGO W WERSJI 3.1 (nadal obowiązuje)
+-----------------------------------------
 
  0. EDYCJA PRODUKTU Z TELEFONU. Zmienisz wszystkie dane produktu: nazwę, kod kreskowy, ilość na stanie,
     jednostkę, stawkę VAT i cenę netto. Dwa sposoby:
@@ -85,7 +132,7 @@ otwarty z włączonymi makrami, telefon i komputer w tej samej sieci Wi-Fi.
 
 CZĘŚĆ A - instalacja aplikacji na telefonie
 -------------------------------------------
-1. Pobierz plik Skaner_do_Excela_v3.2.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
+1. Pobierz plik Skaner_do_Excela_v3.3.apk i przenieś go na telefon (kabel, e-mail, Dysk Google).
 2. Otwórz go na telefonie i zezwól na instalację z tego źródła. Zainstaluj NA WIERZCH starej wersji
    (bez odinstalowywania - ustawienia zostaną zachowane). Jeśli Google Play Protect ostrzega, wybierz
    "Zainstaluj mimo to" (aplikację zbudowano z Twojego repozytorium GitHub, nie pochodzi ze sklepu).
@@ -94,7 +141,7 @@ CZĘŚĆ A - instalacja aplikacji na telefonie
 
 CZĘŚĆ B - odbiornik na komputerze
 ---------------------------------
-1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.2.zip w stałe miejsce
+1. Zamknij stary odbiornik (zamknij jego czarne okno). Rozpakuj Odbiornik_PC_v3.3.zip w stałe miejsce
    (np. Dokumenty\Skaner). Używaj nowych plików, stare usuń.
 2. Opcjonalnie: otwórz odbiornik.ps1 w Notatniku i zmień PIN w linii  $Haslo = "1234"
    (same cyfry; ten sam PIN wpiszesz w aplikacji).
@@ -126,7 +173,7 @@ CZĘŚĆ C - pierwsze uruchomienie
    - Żółty komunikat "nie widzi otwartego Excela" = kody będą wpisywane, ale bez karty produktu.
      Otwórz plik w Excelu i dotknij ZAPISZ I TESTUJ jeszcze raz.
    - Żółty komunikat "stara wersja odbiornika" = na komputerze działa jeszcze stary odbiornik
-     (zainstaluj odbiornik z paczki Odbiornik_PC_v3.2.zip - bez niego przycisk NOWY PRODUKT nie zadziała).
+     (zainstaluj odbiornik z paczki Odbiornik_PC_v3.3.zip - bez niego przycisk NOWY PRODUKT nie zadziała).
 2. Zamknij Ustawienia.
 
 
@@ -140,10 +187,11 @@ CZĘŚĆ D - codzienne używanie
    DODAJ (lub USUŃ w trybie Usuwanie). Telefon pokaże wynik, np. "Dodano 2 szt. do: ... (było 23, jest 25)",
    a w Excelu zapisze się to jak zwykle (Historia, autozapis, dźwięki).
 4. Anuluj na karcie czyści zeskanowany kod w Excelu.
-5. Towar bez kodu: "Szukaj", wpisz fragment nazwy, wybierz produkt z listy, podaj ilość.
+5. Towar bez kodu: "Szukaj", zacznij pisać nazwę (wyniki pojawiają się same), dotknij produktu, podaj ilość.
 6. Pomyłka w ilości? "Cofnij" -> sprawdź opis -> COFNIJ.
 7. Zła nazwa, cena, VAT albo kod w bazie? "Edytuj produkt" na karcie (lub przycisk "Edytuj") -> popraw -> ZAPISZ ZMIANY.
-8. Nowy kod: karta "NIE MA W BAZIE" -> DODAJ NOWY PRODUKT -> uzupełnij nazwę i cenę -> DODAJ DO BAZY.
+8. Nowy kod: karta "NIE MA W BAZIE" -> albo "Przypisz do istniejącego produktu" (produkt już jest w bazie, tylko bez kodu),
+   albo DODAJ NOWY PRODUKT -> uzupełnij nazwę i cenę -> DODAJ DO BAZY.
 9. Dużo nowych produktów (np. z faktury): dotknij NOWY PRODUKT na górze ekranu. Excel przechodzi na arkusz
    "Nowy produkt", a telefon otwiera formularz (kod można zeskanować albo zostawić puste).
 
@@ -151,7 +199,7 @@ Jeśli w ustawieniach wyłączysz "Wpisuj ilość na telefonie": telefon tylko p
 wpisujesz na komputerze, tak jak dotąd.
 
 Komunikaty na telefonie:
-- NIE MA W BAZIE: kodu nie ma w arkuszu Baza. Dotknij "DODAJ NOWY PRODUKT" albo "Anuluj".
+- NIE MA W BAZIE: kodu nie ma w arkuszu Baza. Dotknij "Przypisz do istniejącego produktu", "DODAJ NOWY PRODUKT" albo "Anuluj".
 - CZEKAJ - kursor czeka w polu Ilość: poprzedni produkt czeka na ilość na komputerze.
 - CZEKAJ - inne okno niż Excel: kliknij w Excela. Odbiornik nie wpisuje kodów do innych programów.
 - CZEKAJ - Excel zajęty: zamknij okno dialogowe / zakończ edycję komórki w Excelu.
@@ -163,7 +211,10 @@ Co może nie działać / ograniczenia
   W innym przypadku kody są wpisywane jak w wersji 1 (komunikat "WPISANO").
 - Nowy produkt i edycja z telefonu: dozwolone stawki VAT to 0, 5, 8 i 23%. Nazwa nie może zaczynać się od = + - @
   (tak samo jak w Excelu). Ułamki w ilości tylko dla kg, g, l, m, mb.
-- Szukanie po nazwie pokazuje do 15 wyników - gdy jest ich więcej, dopisz kolejne słowo.
+- Szukanie na żywo wymaga odbiornika 3.3. Ze starszym odbiornikiem telefon szuka po staremu (przyciskiem SZUKAJ, do 15 wyników).
+- Szukanie jest przybliżone: skróty hurtowni rozpoznaje tylko wtedy, gdy ten sam skrót występuje w bazie przy kilku produktach
+  albo gdy dopiszesz własne słowa w kolumnie "Szukaj także jako". Gdy czegoś nie znajduje, dopisz tam słowo, po którym byś szukał.
+- Zerowanie stanów z telefonu i "Przypisz do istniejącego" zmieniają dane w Excelu - zawsze sprawdź nazwę na potwierdzeniu.
 - "Znajdź komputer w sieci" nie zadziała, gdy router izoluje urządzenia (np. sieć dla gości)
   albo zapora blokuje UDP 5598 - wtedy wpisz adres IP ręcznie (jest w oknie odbiornika).
 - Jeśli odpowiedź z komputera nie przyjdzie przez 20 sekund (np. Excel pokazał okno z pytaniem
@@ -173,11 +224,11 @@ Co może nie działać / ograniczenia
 - Odbiornik przyjmuje polecenia tylko z poprawnym PIN-em. Ruch w sieci Wi-Fi nie jest szyfrowany -
   używaj w zaufanej sieci (domowej/firmowej).
 - Aplikacja i odbiornik nie były testowane na prawdziwym telefonie ani na Twoim Excelu. Makra Excela
-  (w tym wbudowane makra dla telefonu, uruchamianie makra DodajNowyProdukt przez odbiornik oraz zapis zmian w arkuszu Baza przy edycji) nie były uruchamiane w prawdziwym
-  Excelu. Pierwsze uruchomienie jest testem - jeśli coś nie działa, napisz dokładnie, co widzisz.
+  (w tym wbudowane makra dla telefonu, TelefonZeruj z kopią zapasową, przypisanie kodu i zapis zmian w arkuszu Baza przy edycji)
+  nie były uruchamiane w prawdziwym Excelu - sprawdzone tylko w LibreOffice i na atrapach. Pierwsze uruchomienie jest testem - jeśli coś nie działa, napisz dokładnie, co widzisz.
 
 
-Arkusz DRUK (remanent do wydruku) - plik Szablon_magazyn_skaner_v15.xlsm
+Arkusz DRUK (remanent do wydruku) - pliki Szablon_magazyn_skaner_v15.xlsm i nowsze (v16)
 ------------------------------------------------------------------------
 - Arkusz "Druk" jest tylko do odczytu i tworzy się sam z arkusza Baza: produkty ze stanem większym
   od 0 trafiają do czterech tabel wg stawki VAT (0, 5, 8 i 23%), a każda tabela kończy się wierszem RAZEM.
