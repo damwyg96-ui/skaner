@@ -1092,7 +1092,7 @@ Remove-Item -LiteralPath $tmpFile -ErrorAction SilentlyContinue
 # wpisy do dziennika dla pozostalych operacji
 $global:FakeXl = New-FakeExcel
 $r = T (Np "" "TEST DZIENNIKA" "2" "szt." "5" "1.5")
-Check "ADDPROD - wpis do dziennika"  ($r.Log -like "NOWY PRODUKT   *[kod=; nazwa=TEST DZIENNIKA; ilosc=2; j.m.=szt.; VAT=5%; cena=1.50]") $true
+Check "ADDPROD - wpis do dziennika"  (($r.Log.StartsWith("NOWY PRODUKT   ")) -and ($r.Log.EndsWith("[kod=; nazwa=TEST DZIENNIKA; ilosc=2; j.m.=szt.; VAT=5%; cena=1.50]"))) $true
 $r = T "1234|UNDO|"
 Check "UNDO - wpis do dziennika"     ($r.Log -like "COFNIECIE   Cofnieto:*") $true
 
