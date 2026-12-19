@@ -1,0 +1,545 @@
+PASS  skladnia odbiornik.ps1 (bledy parsera)
+14:11:02  odrzucono: zly PIN
+PASS  zly PIN
+PASS  pusta wiadomosc
+PASS  zly format
+PASS  nieznane polecenie
+PASS  PING z Excelem (arkusz Skanowanie)
+PASS  PING - arkusz Usuwanie
+PASS  PING - inny arkusz
+14:11:02  test polaczenia z telefonu: COM
+PASS  PING FULL - wersja modulu makr
+14:11:02  test polaczenia z telefonu: COM
+PASS  PING FULL - brak modulu makr (KOD 7)
+PASS  PING bez Excela
+14:11:02  wpisuje (bez podgladu produktu): 5900000000017
+PASS  SCAN bez Excela - odpowiedz
+PASS  SCAN bez Excela - wpisanie
+14:11:02  znaleziono: SOKOŁÓW PARÓWKI  (stan 25 szt.)
+PASS  SCAN znaleziony - odpowiedz
+PASS  SCAN znaleziony - wpisanie
+14:11:02  znaleziono: SER ŻÓŁTY  (stan 10 szt.)
+PASS  SCAN UPC-A 12 cyfr dopasowany do EAN z zerem - odpowiedz
+PASS  SCAN UPC-A - wpisuje kod z bazy
+14:11:02  znaleziono: MLEKO  (stan 3 l)
+PASS  SCAN kod zapisany w komorce jako liczba
+14:11:02  znaleziono: CHLEB  (stan 7 szt.)
+PASS  SCAN VAT zapisany jako tekst
+14:11:02  nie ma w bazie: 5909999999999
+PASS  SCAN nieznany - odpowiedz
+PASS  SCAN nieznany - nic nie wpisuje (telefon pyta o nowy produkt)
+14:11:02  odrzucono kod z niedozwolonymi znakami
+PASS  SCAN niedozwolone znaki (+)
+14:11:02  odrzucono kod z niedozwolonymi znakami
+PASS  SCAN niedozwolone znaki ({ENTER})
+14:11:02  odrzucono kod z niedozwolonymi znakami
+PASS  SCAN pusty kod
+14:11:02  znaleziono: SOKOŁÓW PARÓWKI  (stan 25 szt.)
+PASS  tryb USUWANIE
+14:11:02  znaleziono: SOKOŁÓW PARÓWKI  (stan 25 szt.)
+PASS  inny arkusz - tryb OTHER
+14:11:02  kursor czeka w polu Ilosc - nie wpisano: 5900000000017
+PASS  kursor w polu Ilosc - BUSY WAITING
+PASS  kursor w polu Ilosc - nic nie wpisuje
+14:11:02  aktywne inne okno niz Excel - nie wpisano: 5900000000017
+PASS  inne okno na wierzchu - BUSY FOCUS
+PASS  inne okno na wierzchu - nic nie wpisuje
+14:11:02  Excel zajety - nie wpisano: 5900000000017
+PASS  Excel zajety (HRESULT -2147418111) - BUSY EXCEL
+PASS  Excel zajety (HRESULT -2147418111) - nic nie wpisuje
+14:11:02  Excel zajety - nie wpisano: 5900000000017
+PASS  Excel zajety (HRESULT -2146777998) - BUSY EXCEL
+PASS  Excel zajety (HRESULT -2146777998) - nic nie wpisuje
+14:11:02  Excel zajety - nie wpisano: 5900000000017
+PASS  Excel zajety (HRESULT -2147417846) - BUSY EXCEL
+PASS  Excel zajety (HRESULT -2147417846) - nic nie wpisuje
+PASS  PING gdy Excel zajety
+14:11:02  Excel zajety - nie wpisano: 5900000000017
+PASS  Excel zajety przy czytaniu Bazy - BUSY EXCEL
+PASS  Excel zajety przy czytaniu Bazy - nic nie wpisuje
+14:11:02  ilosc z telefonu: 2  ->  Dodano 2 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 27)
+PASS  QTY dodaje - odpowiedz
+PASS  QTY dodaje - stan w Bazie
+PASS  QTY - B3 wyczyszczone
+14:11:03  ilosc z telefonu: 1.5  ->  Usunieto 1.5 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 23.5)
+PASS  QTY ulamek w arkuszu Usuwanie
+14:11:03  ilosc nie przyjeta: Najpierw zeskanuj kod produktu.
+PASS  QTY bez zeskanowanego kodu
+PASS  QTY niepoprawna (abc)
+PASS  QTY niepoprawna (0)
+PASS  QTY niepoprawna (-1)
+14:11:03  ilosc nie przyjeta: W Excelu aktywny jest arkusz 'Baza'. Przejdź do Skanowania lub Usuwania.
+PASS  QTY w arkuszu Baza
+14:11:03  ilosc nie przyjeta: Excel nie przyjął ilości. Sprawdź komunikat na komputerze.
+PASS  QTY odrzucona przez makro
+14:11:03  Excel zajety - nie wstawiono ilosci
+PASS  QTY gdy Excel zajety
+14:11:03  Excel zajety - nie wstawiono ilosci
+PASS  QTY - Excel zajety dopiero przy wpisywaniu ilosci
+PASS  QTY zajety - stan w Bazie bez zmian
+14:11:03  ilosc nie przyjeta: Odbiornik nie widzi otwartego Excela.
+PASS  QTY bez Excela
+14:11:03  anulowano oczekujacy kod
+PASS  CANCEL - odpowiedz
+PASS  CANCEL - B3 wyczyszczone
+PASS  CANCEL - kursor wrocil do B3
+INFO  PowerShell przy odczycie wlasciwosci COM bez Get-P: po cichu zwraca $null (dlatego odbiornik uzywa Get-P)
+PASS  Get-P: blad odczytu wlasciwosci COM jest zglaszany
+PASS  Get-P: wyjatek niesie kod HRESULT z COM (adErrObjectClosed)
+PASS  Set-P: blad zapisu wlasciwosci COM jest zglaszany
+PASS  metoda COM (np. ClearContents/Select) zglasza blad wyjatkiem
+PASS  Get-P: odczyt wlasciwosci COM (Count)
+PASS  Get-P: wlasciwosc COM z parametrem (Item)
+PASS  Set-P: zapis wlasciwosci COM (CompareMode)
+PASS  Test-SameApp: to samo okno
+PASS  Test-SameApp: dwa okna tego samego procesu
+PASS  Test-SameApp: okno innego procesu (pulpit)
+PASS  Test-SameApp: nieistniejace okno
+PASS  Remove-Diacritics: polskie znaki
+PASS  Remove-Diacritics: zwykly tekst
+14:11:03  przelaczono tryb: REMOVE
+PASS  MODE REMOVE - odpowiedz
+PASS  MODE REMOVE - aktywny arkusz
+PASS  MODE REMOVE - kursor w B3
+PASS  MODE - czysci oczekujace pozycje
+14:11:03  przelaczono tryb: ADD
+PASS  MODE ADD - odpowiedz
+PASS  MODE ADD - aktywny arkusz
+PASS  MODE - nieznany tryb
+14:11:03  Excel zajety - polecenie MODE nie wykonane
+PASS  MODE gdy Excel zajety
+14:11:03  MODE nie wykonane: Odbiornik nie widzi otwartego Excela.
+PASS  MODE bez Excela
+14:11:03  przelaczono tryb: NEWPROD
+PASS  MODE NEWPROD - odpowiedz
+PASS  MODE NEWPROD - aktywny arkusz
+PASS  MODE NEWPROD - kursor w B3
+PASS  MODE NEWPROD - czysci oczekujace pozycje
+PASS  PING - arkusz Nowy produkt
+14:11:03  znaleziono: SOKOŁÓW PARÓWKI  (stan 25 szt.)
+PASS  SCAN w trybie NEWPROD - znany kod
+PASS  SCAN w trybie NEWPROD - nic nie wpisano klawiatura
+14:11:03  nie ma w bazie: 7777777777777
+PASS  SCAN w trybie NEWPROD - nieznany kod
+PASS  SCAN w trybie NEWPROD - nic nie wpisano (nieznany)
+14:11:03  nie ma w bazie: 7777777777777
+PASS  SCAN w trybie NEWPROD - dziala bez Excela na wierzchu
+14:11:03  przelaczono tryb: NEWPROD
+PASS  MODE NEWPROD - nie kasuje formularza wpisanego recznie
+14:11:03  wybor nie wykonany: W Excelu aktywny jest arkusz 'Nowy produkt'. Wybierz tryb Dodawanie lub Usuwanie.
+PASS  SELECT w trybie NEWPROD - czytelny blad
+14:11:03  przelaczono tryb: ADD
+PASS  MODE ADD po NEWPROD
+14:11:03  nowy produkt z telefonu: CIASTO DROZDZOWE
+PASS  ADDPROD w trybie NEWPROD (bez kodu) - odpowiedz
+PASS  ADDPROD w trybie NEWPROD - wrocono do arkusza Nowy produkt
+PASS  ADDPROD w trybie NEWPROD - produkt w Bazie
+PASS  ADDPROD w trybie NEWPROD - formularz wyczyszczony
+14:11:03  nowy produkt z telefonu: BULKA MASLANA
+PASS  ADDPROD w trybie NEWPROD z kodem
+14:11:03  szukanie 'parowki': 1 wynikow
+PASS  SEARCH bez polskich znakow
+14:11:03  szukanie 'SOKOLOW': 1 wynikow
+PASS  SEARCH wielkie litery i ł
+14:11:03  szukanie 'parowki  sokolow': 1 wynikow
+PASS  SEARCH kilka slow w dowolnej kolejnosci
+14:11:03  szukanie 'banan': 1 wynikow
+PASS  SEARCH produkt bez kodu (kg)
+14:11:03  szukanie 'ser': 2 wynikow
+PASS  SEARCH ser - liczba wynikow
+PASS  SEARCH ser - pierwszy wynik
+PASS  SEARCH ser - drugi wynik
+14:11:03  szukanie 'zzzzzz': 0 wynikow
+PASS  SEARCH bez wynikow
+PASS  SEARCH za krotki
+PASS  SEARCH za dlugi
+14:11:03  szukanie 'testowy': 20 wynikow
+PASS  SEARCH limit - calkowita liczba
+PASS  SEARCH limit - tylko 15 pozycji
+PASS  SEARCH - pozycja z pustym stanem/cena
+PASS  SEARCH gdy Excel zajety
+14:11:03  szukanie 'ser': 2 wynikow
+PASS  SEARCH dziala tez na innym arkuszu
+14:11:03  wybrano z listy: BANANY
+PASS  SELECT - odpowiedz (produkt bez kodu)
+PASS  SELECT - nic nie wpisuje klawiatura
+PASS  SELECT - B3 z numerem wiersza
+PASS  SELECT - kursor w polu Ilosc
+14:11:03  ilosc z telefonu: 1.5  ->  Dodano 1.5 szt. do: BANANY (bylo 1.5, jest 3)
+PASS  SELECT potem QTY - odpowiedz
+14:11:03  wybrano z listy: +PROMOCJA KAWA
+PASS  SELECT nazwa zaczynajaca sie od + - sam numer
+PASS  SELECT w trybie Usuwanie
+PASS  SELECT gdy kursor czeka w polu Ilosc
+14:11:03  wybor nie wykonany: W Excelu aktywny jest arkusz 'Baza'. Wybierz tryb Dodawanie lub Usuwanie.
+PASS  SELECT w arkuszu Baza
+PASS  SELECT - nie liczba
+14:11:03  wybor nie wykonany: Nieprawidłowy numer produktu.
+PASS  SELECT - numer poza zakresem
+14:11:03  wybor odrzucony (lista na telefonie nieaktualna)
+PASS  SELECT - pusty wiersz (lista nieaktualna)
+14:11:03  wybor nie wykonany: Excel nie przyjął produktu. Sprawdź komunikat na komputerze.
+PASS  SELECT odrzucony przez makro
+PASS  SELECT odrzucony - B3 wyczyszczone
+PASS  SELECT gdy Excel zajety
+14:11:03  nowy produkt z telefonu: NOWA BULKA
+PASS  ADDPROD - odpowiedz
+PASS  ADDPROD - wiersz w Bazie
+PASS  ADDPROD - uruchomiono makro DodajNowyProdukt
+PASS  ADDPROD - formularz wyczyszczony
+PASS  ADDPROD - wrocono do arkusza Skanowanie
+PASS  ADDPROD - kursor w B3
+14:11:03  znaleziono: NOWA BULKA  (stan 12 szt.)
+PASS  ADDPROD - nowy produkt od razu do zeskanowania
+14:11:04  nowy produkt z telefonu: WEDLINA NA WAGE
+PASS  ADDPROD bez kodu (pusty pierwszy parametr) - odpowiedz
+PASS  ADDPROD bez kodu - ilosc ulamkowa i VAT
+14:11:04  nowy produkt z telefonu: TEST USUWANIE
+PASS  ADDPROD w trybie Usuwanie - wraca do Usuwania
+14:11:04  nowy produkt nie dodany: Produkt o tym kodzie już istnieje w bazie: SOKOŁÓW PARÓWKI.
+PASS  ADDPROD - duplikat kodu
+14:11:04  nowy produkt odrzucony: Wpisz nazwę produktu.
+PASS  ADDPROD - pusta nazwa
+14:11:04  nowy produkt odrzucony: Nazwa nie może zaczynać się od znaku = + - lub @.
+PASS  ADDPROD - nazwa zaczyna sie od =
+14:11:04  nowy produkt odrzucony: Nazwa produktu jest za długa (maksymalnie 100 znaków).
+PASS  ADDPROD - za dluga nazwa
+14:11:04  nowy produkt odrzucony: Kod zawiera niedozwolone znaki.
+PASS  ADDPROD - kod z niedozwolonym znakiem
+14:11:04  nowy produkt odrzucony: Dla j.m. 'szt.' wpisz liczbę całkowitą (ułamki tylko dla kg, g, l, m).
+PASS  ADDPROD - ulamek dla szt.
+14:11:04  nowy produkt odrzucony: Ilość musi być liczbą nieujemną.
+PASS  ADDPROD - ujemna ilosc
+14:11:04  nowy produkt odrzucony: VAT musi wynosić 0%, 5%, 8% lub 23%.
+PASS  ADDPROD - zly VAT
+14:11:04  nowy produkt odrzucony: Cena musi być liczbą nieujemną.
+PASS  ADDPROD - ujemna cena
+14:11:04  nowy produkt odrzucony: Nieprawidłowa jednostka miary (np. szt., op., kg).
+PASS  ADDPROD - zla jednostka
+PASS  ADDPROD - ilosc nie jest liczba
+PASS  ADDPROD - zla liczba pol
+PASS  ADDPROD - bledy nie dotykaja Bazy
+PASS  ADDPROD - nie uruchomiono makra przy blednych danych
+14:11:04  nowy produkt nie dodany: Baza jest pełna.
+PASS  ADDPROD - baza pelna
+14:11:04  nowy produkt nie dodany: Excel nie dodał produktu. Sprawdź komunikat na komputerze.
+PASS  ADDPROD odrzucony przez makro
+PASS  ADDPROD odrzucony - formularz posprzatany
+14:11:04  nowy produkt nie dodany: Excel nie uruchomił makra. Sprawdź, czy plik magazynu jest otwarty z włączonymi makrami (żółty pasek Włącz zawartość).
+PASS  ADDPROD gdy makra wylaczone
+PASS  ADDPROD makra wylaczone - formularz posprzatany
+14:11:04  Excel zajety - nie dodano produktu
+PASS  ADDPROD - Excel zajety przy uruchamianiu makra
+PASS  ADDPROD zajety - formularz posprzatany
+14:11:04  Excel zajety - nie dodano produktu
+PASS  ADDPROD - Excel zajety
+14:11:04  nowy produkt nie dodany: Odbiornik nie widzi otwartego Excela.
+PASS  ADDPROD bez Excela
+PASS  UNDOINFO - nic do cofniecia
+14:11:04  ilosc z telefonu: 2  ->  Dodano 2 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 27)
+PASS  UNDOINFO - opis ostatniej operacji
+14:11:04  cofnieto z telefonu: Cofnieto: DODANO - SOKOŁÓW PARÓWKI
+PASS  UNDO - odpowiedz
+PASS  UNDO - stan w Bazie przywrocony
+PASS  UNDO - drugi raz nie ma czego cofac
+14:11:04  cofniecie nie wykonane: Brak operacji do cofniecia.
+PASS  UNDO - blad makra jest przekazany
+14:11:04  nowy produkt z telefonu: COFNIJ MNIE
+14:11:04  cofnieto z telefonu: Cofnieto: NOWY PRODUKT - COFNIJ MNIE
+PASS  UNDO - cofa dodanie nowego produktu
+PASS  UNDOINFO bez modulu KOD 7
+14:11:04  cofniecie nie wykonane: Cofanie z telefonu wymaga dodatkowego modułu makr w Excelu (KOD 7 - patrz instrukcja).
+PASS  UNDO bez modulu KOD 7
+PASS  UNDOINFO gdy Excel zajety
+PASS  UNDO gdy Excel zajety
+PASS  UNDOINFO bez Excela
+PASS  GETPROD - produkt z kodem tekstowym
+PASS  GETPROD - kod zapisany jako liczba
+PASS  GETPROD - produkt bez kodu
+PASS  GETPROD - pusty wiersz
+PASS  GETPROD - zly numer
+PASS  GETPROD - nie liczba
+PASS  GETPROD gdy Excel zajety
+14:11:04  edycja z telefonu: Zapisano zmiany w: SOKOŁÓW PARÓWKI (cena)
+PASS  EDITPROD cena - odpowiedz
+PASS  EDITPROD cena - zapisana w Bazie
+PASS  EDITPROD cena - tylko jedno pole zapisane
+PASS  EDITPROD - uruchomiono autozapis
+PASS  EDITPROD - pozostale pola bez zmian
+14:11:04  edycja z telefonu: Zapisano zmiany w: SOKOŁÓW PARÓWKI CIENKIE (nazwa, ilość, j.m., VAT, cena)
+PASS  EDITPROD wszystko - odpowiedz
+14:11:04  edycja z telefonu: Zapisano zmiany w: SOKOŁÓW PARÓWKI CIENKIE (kod)
+PASS  EDITPROD zmiana kodu - odpowiedz
+PASS  EDITPROD wszystko - wiersz w Bazie
+14:11:04  znaleziono: SOKOŁÓW PARÓWKI CIENKIE  (stan 30 op.)
+PASS  EDITPROD - zeskanowanie nowego kodu
+14:11:04  edycja z telefonu: Bez zmian.
+PASS  EDITPROD bez zmian - odpowiedz
+PASS  EDITPROD bez zmian - nic nie zapisano i brak autozapisu
+14:11:04  edycja z telefonu: Bez zmian.
+PASS  EDITPROD VAT zapisany jako tekst 5% = bez zmian
+14:11:04  edycja z telefonu: Bez zmian.
+PASS  EDITPROD jednostka wielkimi literami = bez zmian
+14:11:04  edycja z telefonu: Zapisano zmiany w: MLEKO 3,2% (nazwa)
+PASS  EDITPROD sama nazwa - odpowiedz
+PASS  EDITPROD - kod liczbowy nietkniety
+14:11:04  edycja z telefonu: Bez zmian.
+PASS  EDITPROD - bez zmian dla produktu bez kodu
+14:11:04  edycja z telefonu: Zapisano zmiany w: BANANY (kod, ilość)
+PASS  EDITPROD - dodanie kodu i zmiana ilosci
+PASS  EDITPROD - kod i ilosc w Bazie
+14:11:04  edycja z telefonu: Zapisano zmiany w: BANANY (kod)
+PASS  EDITPROD - usuniecie kodu
+PASS  EDITPROD - kod usuniety w Bazie
+14:11:04  edycja z telefonu: Zapisano zmiany w: BANANY (VAT)
+PASS  EDITPROD - zmiana VAT na 0
+PASS  EDITPROD - VAT 0 w Bazie
+14:11:04  edycja nie zapisana: Inny produkt ma już ten kod: SOKOŁÓW PARÓWKI.
+PASS  EDITPROD - kod zajety przez inny produkt
+14:11:04  edycja nie zapisana: Produkt w bazie zmienił się w międzyczasie. Wyszukaj go ponownie.
+PASS  EDITPROD - produkt zmienil sie w miedzyczasie
+14:11:04  edycja nie zapisana: Tego produktu nie ma już w Bazie. Wyszukaj ponownie.
+PASS  EDITPROD - pusty wiersz
+14:11:04  edycja nie zapisana: Nieprawidłowy numer produktu.
+PASS  EDITPROD - zly numer wiersza
+PASS  EDITPROD - wiersz nie jest liczba
+14:11:04  edycja odrzucona: Wpisz nazwę produktu.
+PASS  EDITPROD - pusta nazwa
+14:11:04  edycja odrzucona: VAT musi wynosić 0%, 5%, 8% lub 23%.
+PASS  EDITPROD - zly VAT
+14:11:04  edycja odrzucona: Dla j.m. 'szt.' wpisz liczbę całkowitą (ułamki tylko dla kg, g, l, m).
+PASS  EDITPROD - ulamek dla szt.
+PASS  EDITPROD - zla liczba pol
+PASS  EDITPROD - cena nie jest liczba
+PASS  EDITPROD - bledy nie zmieniaja Bazy
+PASS  GETPROD - liczby zaokraglone do 3 miejsc
+14:11:04  edycja z telefonu: Zapisano zmiany w: BANANY ZIELONE (nazwa)
+PASS  EDITPROD - sama nazwa przy dlugich liczbach
+PASS  EDITPROD - zapisano tylko nazwe
+PASS  EDITPROD - cena i ilosc nie zaokraglone
+14:11:04  edycja z telefonu: Zapisano zmiany w: BANANY ZIELONE (cena)
+PASS  EDITPROD - prawdziwa zmiana ceny przy dlugich liczbach
+PASS  EDITPROD - nowa cena w Bazie
+PASS  EDITPROD - ilosc dalej nie zaokraglona
+14:11:04  edycja nie zapisana: Inny produkt ma już ten kod: TEST A.
+PASS  EDITPROD - kod zajety (inna wielkosc liter)
+PASS  EDITPROD - odrzucony duplikat nic nie zapisal
+14:11:04  edycja z telefonu: Zapisano zmiany w: SOKOŁÓW PARÓWKI (cena)
+PASS  EDITPROD przy wylaczonych makrach (bez autozapisu) - nadal zapisuje
+PASS  EDITPROD przy wylaczonych makrach - cena w Bazie
+14:11:04  Excel zajety - nie zapisano edycji
+PASS  EDITPROD gdy Excel zajety
+14:11:04  edycja nie zapisana: Odbiornik nie widzi otwartego Excela.
+PASS  EDITPROD bez Excela
+14:11:04  lista produktow dla telefonu: 7 (od wiersza 2)
+PASS  LISTALL - naglowek (od wiersza, nastepny, ile)
+PASS  LISTALL - produkt z symbolem i slowami
+PASS  LISTALL - produkt bez kodu i symbolu
+PASS  LISTALL - kod zapisany jako liczba
+PASS  LISTALL - VAT zapisany jako tekst
+PASS  LISTALL - liczba pol (5 + 7 x 9)
+14:11:04  lista produktow dla telefonu: 8 (od wiersza 2)
+PASS  LISTALL - tabulator i | w nazwie zamienione na spacje
+14:11:04  lista produktow dla telefonu: 3 (od wiersza 2)
+PASS  LISTALL porcja 1 (wiersze 2-4)
+14:11:04  lista produktow dla telefonu: 3 (od wiersza 5)
+PASS  LISTALL porcja 2 (wiersze 5-7)
+14:11:04  lista produktow dla telefonu: 1 (od wiersza 8)
+PASS  LISTALL ostatnia porcja
+14:11:04  lista produktow dla telefonu: 0 (od wiersza 9)
+PASS  LISTALL za koncem listy
+PASS  LISTALL - zly numer wiersza
+PASS  LISTALL - Excel zajety
+PASS  LISTALL bez Excela
+14:11:04  wybrano z listy: BANANY
+PASS  SELECT z nazwa - odpowiedz
+PASS  SELECT z nazwa - B3 z numerem wiersza
+14:11:04  wybor odrzucony (lista na telefonie nieaktualna)
+PASS  SELECT z inna nazwa - STALE
+PASS  SELECT z inna nazwa - B3 puste
+14:11:04  wybor odrzucony (lista na telefonie nieaktualna)
+PASS  SELECT z inna wielkoscia liter - STALE
+14:11:04  wybor odrzucony (lista na telefonie nieaktualna)
+PASS  SELECT - produkt przemianowany na komputerze
+14:11:04  wybrano z listy: MLEKO ŚWIEŻE
+PASS  SELECT - nowa nazwa przechodzi
+14:11:04  Przypisano kod 2000001000007 do: BANANY
+PASS  ASSIGNCODE - odpowiedz
+PASS  ASSIGNCODE - kod w Bazie (tekst)
+PASS  ASSIGNCODE - autozapis
+14:11:04  znaleziono: BANANY  (stan 1.5 kg)
+PASS  ASSIGNCODE - skan znajduje produkt
+14:11:04  Produkt już ma ten kod: BANANY
+PASS  ASSIGNCODE - ten sam kod drugi raz
+14:11:04  kod nie przypisany: Ten produkt ma już kod (2000001000007). Jeśli ma być inny, zmień go przez Edytuj.
+PASS  ASSIGNCODE - produkt ma juz inny kod
+14:11:04  kod nie przypisany: Ten kod ma już inny produkt: SOKOŁÓW PARÓWKI.
+PASS  ASSIGNCODE - kod innego produktu
+14:11:04  kod nie przypisany: Ten kod ma już inny produkt: SER ŻÓŁTY.
+PASS  ASSIGNCODE - UPC-A 12 cyfr = EAN z zerem innego produktu
+14:11:04  kod nie przypisany: Ten kod ma już inny produkt: +PROMOCJA KAWA.
+PASS  ASSIGNCODE - EAN z zerem = UPC-A innego produktu
+14:11:04  kod nie przypisany: Ten kod ma już inny produkt: +PROMOCJA KAWA.
+PASS  ASSIGNCODE - kod zajety (inna wielkosc liter)
+14:11:04  przypisanie kodu odrzucone (lista na telefonie nieaktualna)
+PASS  ASSIGNCODE - nazwa zmieniona (STALE)
+14:11:04  przypisanie kodu odrzucone (lista na telefonie nieaktualna)
+PASS  ASSIGNCODE - pusty wiersz (STALE)
+PASS  ASSIGNCODE - niedozwolone znaki w kodzie
+PASS  ASSIGNCODE - pusty kod
+14:11:04  kod nie przypisany: Nieprawidłowy numer produktu.
+PASS  ASSIGNCODE - zly numer wiersza
+PASS  ASSIGNCODE - wiersz nie jest liczba
+PASS  ASSIGNCODE - zla liczba pol
+PASS  ASSIGNCODE - bledy nie zmieniaja Bazy
+PASS  ASSIGNCODE - kod produktu bez kodu pozostaje pusty po bledach
+PASS  ASSIGNCODE - Excel zajety
+14:11:04  kod nie przypisany: Odbiornik nie widzi otwartego Excela.
+PASS  ASSIGNCODE bez Excela
+14:11:05  Przypisano kod 5900000009999 do: SER GOUDA
+PASS  ASSIGNCODE - makra wylaczone
+PASS  ASSIGNCODE - makra wylaczone - kod zapisany
+PASS  ZEROINFO - liczba pozycji i wartosc
+PASS  ZEROINFO - pusty stan i 0 nie liczone
+PASS  ZEROALL - brak potwierdzenia
+PASS  ZEROALL - potwierdzenie nie jest liczba
+14:11:05  zerowanie stanow nie wykonane: Stany zmieniły się od chwili pytania (teraz 7 pozycji). Nic nie zerowałem - spróbuj jeszcze raz.
+PASS  ZEROALL - zmienily sie stany od pytania
+PASS  ZEROALL - nic nie zerowano
+14:11:05  zerowanie stanow nie wykonane: Makra w otwartym pliku są za stare do zerowania stanów. Użyj pliku Szablon_magazyn_skaner_v16 (lub nowszego).
+PASS  ZEROALL - stare makra
+14:11:06  zerowanie stanow nie wykonane: Makra w otwartym pliku są za stare do zerowania stanów. Użyj pliku Szablon_magazyn_skaner_v16 (lub nowszego).
+PASS  ZEROALL - brak makr telefonu
+14:11:06  zerowanie stanow nie wykonane: Nie udalo sie zapisac kopii zapasowej - stany NIE zostaly wyzerowane.
+PASS  ZEROALL - kopia zapasowa nie powiodla sie
+PASS  ZEROALL - po bledzie stany nietkniete
+14:11:06  ZEROWANIE STANOW z telefonu: Wyzerowano stany (7 produktow). Kopia: C:\kopie\magazyn_przed_zerowaniem.xlsm
+PASS  ZEROALL - odpowiedz
+PASS  ZEROALL - stany wyzerowane, nazwy i ceny zostaja
+PASS  ZEROALL - nazwy i ceny zostaja
+PASS  ZEROINFO po zerowaniu
+PASS  ZEROALL - Excel zajety przy makrze
+14:11:06  zerowanie stanow nie wykonane: Odbiornik nie widzi otwartego Excela.
+PASS  ZEROALL bez Excela
+PASS  ZEROINFO bez Excela
+PASS  FindCode - tekst ze spacjami
+PASS  FindCode - kod zapisany jako liczba
+PASS  FindCode - pomija naglowek (wiersz 1)
+PASS  FindCode - rozroznia wielkosc liter
+PASS  FindCode - wielkie litery
+PASS  FindCode - kilku kandydatow
+PASS  FindCode - brak
+PASS  LastNonEmpty - ostatni wiersz z danymi
+PASS  LastNonEmpty - po usunieciu ostatniego
+PASS  LastNonEmpty - tylko naglowek
+14:11:06  znaleziono: SOKOŁÓW PARÓWKI  (stan 25 szt.)
+PASS  SCAN - nadal znaleziony
+PASS  SCAN - odczyt: kolumna kodow + jeden wiersz (3000 + 10 komorek)
+14:11:06  nie ma w bazie: 9999999999999
+PASS  SCAN nieznany kod - odczyt tylko kolumny kodow (3000 komorek)
+PASS  SCAN nieznany kod - NOTFOUND
+14:11:06  wybrano z listy: BANANY
+PASS  SELECT - odczyt jednego wiersza (10 komorek)
+14:11:06  lista produktow dla telefonu: 7 (od wiersza 2)
+PASS  LISTALL - odczyt kolumny nazw + porcji (3000 + 7 x 10)
+PASS  LISTALL - wynik jak dotad
+14:11:06  kursor czeka w polu Ilosc - nie wpisano: 5900000000017
+PASS  polecenie zwraca swoja nazwe (do pomiaru czasu)
+14:11:07  znaleziono: SOKOŁÓW PARÓWKI  (stan 25 szt.)
+PASS  SCAN przy chwilowo zajetym Excelu - odpowiedz normalna
+PASS  SCAN przy chwilowo zajetym Excelu - odbiornik poczekal
+14:11:07  Excel zajety - nie wpisano: 5900000000017
+PASS  SCAN - Excel zajety dluzej niz limit - BUSY EXCEL
+PASS  SCAN - czekal ok. limitu, nie w nieskonczonosc
+PASS  SCAN - nic nie wpisano po BUSY
+PASS  PING nie czeka na zajety Excel
+14:11:07  ilosc z telefonu: 2  ->  Dodano 2 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 27)
+PASS  QTY - Excel zajety po wpisaniu ilosci: odpowiedz OK z potwierdzeniem
+PASS  QTY - Excel zajety po wpisaniu ilosci: ilosc dopisana raz
+14:11:08  ilosc z telefonu: 2  ->  Ilość wpisana do Excela, ale nie udało się odczytać potwierdzenia (Excel zajęty). Sprawdź stan produktu na komputerze.
+PASS  QTY - Excel zajety bardzo dlugo po zapisie: nadal OK (nie BUSY)
+PASS  QTY - Excel zajety bardzo dlugo po zapisie: ilosc dopisana raz
+14:11:08  ilosc z telefonu: 2  ->  Dodano 2 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 27)
+PASS  QTY - wpis do dziennika
+PASS  PING po operacji - niezapisane, godzina zapisu pliku, 1 operacja
+14:11:08  ilosc z telefonu: 1  ->  Dodano 1 szt. do: SOKOŁÓW PARÓWKI (bylo 27, jest 28)
+PASS  PING - druga operacja bez zapisu = 2
+14:11:08  zapis pliku z telefonu: Zapisano o 12:34:56 (zapis trwal 0,1 s)
+PASS  SAVE - odpowiedz
+PASS  SAVE - makro uruchomione raz
+PASS  SAVE - wpis do dziennika
+PASS  PING po zapisie - zapisane, 0 operacji
+14:11:08  zapis pliku nie wykonany: Zapis nie powiodl sie (plik tylko do odczytu).
+PASS  SAVE - blad zapisu
+14:11:08  zapis pliku nie wykonany: Ten plik Excela nie ma funkcji zapisu z telefonu. Użyj skoroszytu Szablon_magazyn_skaner_v18 (lub nowszego).
+PASS  SAVE - stary plik bez makra
+14:11:08  Excel zajety - nie zapisano pliku
+PASS  SAVE - Excel zajety
+14:11:08  zapis pliku nie wykonany: Odbiornik nie widzi otwartego Excela.
+PASS  SAVE bez Excela
+14:11:08  nowy produkt z telefonu: TEST DZIENNIKA
+PASS  ADDPROD - wpis do dziennika
+14:11:08  cofnieto z telefonu: Cofnieto: NOWY PRODUKT - TEST DZIENNIKA
+PASS  UNDO - wpis do dziennika
+PASS  dziennik - jedna linia (pusty wpis pominiety)
+PASS  dziennik - tresc i polskie znaki
+PASS  dziennik - wylaczony nie zapisuje
+UWAGA: nie mozna zapisac dziennika operacji (C:\Users\RUNNER~1\AppData\Local\Temp\skaner-nie-ma-takiego-folderu\dziennik.txt): Could not find a part of the path 'C:\Users\runneradmin\AppData\Local\Temp\skaner-nie-ma-takiego-folderu\dziennik.txt'.
+PASS  dziennik - blad zapisu nie przerywa pracy (ostrzezenie raz)
+PASS  Wykrywanie - odpowiedz na SKANER?
+PASS  Wykrywanie - tolerancja bialych znakow
+PASS  Wykrywanie - ignoruje inne wiadomosci
+PASS  Wykrywanie - wielkosc liter ma znaczenie
+PASS  SkanerConsole.WylaczQuickEdit nie rzuca wyjatku
+PASS  skladnia autostart.ps1 (bledy parsera)
+PASS  autostart on - kod wyjscia
+PASS  autostart on - powstal skrot
+PASS  autostart - skrot uruchamia powershell.exe
+PASS  autostart - skrot wskazuje odbiornik.ps1
+PASS  autostart - okno zminimalizowane (WindowStyle 7)
+PASS  autostart off - kod wyjscia
+PASS  autostart off - skrot usuniety
+PASS  autostart off drugi raz - bez bledu
+PASS  autostart - nieznana akcja konczy sie bledem
+PASS  proces odbiornika nasluchuje na porcie
+PASS  TCP: PING
+PASS  TCP: zly PIN (polskie znaki)
+PASS  TCP: niedozwolone znaki
+PASS  TCP: QTY bez Excela
+PASS  TCP: SCAN bez Excela
+PASS  UDP: odpowiedz na SKANER?
+PASS  TCP: proces zyje po wpisaniu klawiszy (PING)
+PASS  TCP: MODE bez Excela
+PASS  TCP: SEARCH bez Excela
+PASS  TCP: nowy produkt - polskie znaki w nazwie
+----- wyjscie procesu odbiornika -----
+
+=== ODBIORNIK SKANERA DO EXCELA (v3.3.2) - DZIALA ===
+
+Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): runnervm8z2it
+
+Gdyby wykrywanie nie dzialalo, wpisz w aplikacji jeden z adresow (ten z Twojej sieci Wi-Fi):
+     172.17.176.1     (vEthernet (nat))
+     10.1.0.105     (Ethernet 3)
+
+Port: 5599    PIN: 1234
+
+Otworz plik w Excelu, kliknij pole B3 w arkuszu Skanowanie (lub Usuwanie) i skanuj.
+To okno mozesz zminimalizowac (klikniecie w nie nie zatrzymuje juz odbierania).
+Aby zakonczyc: zamknij to okno.
+
+14:11:11  odrzucono: zly PIN
+14:11:11  odrzucono kod z niedozwolonymi znakami
+14:11:12  czas SCAN: 83 ms (Excel 0 ms)
+14:11:12  ilosc nie przyjeta: Odbiornik nie widzi otwartego Excela.
+14:11:12  czas QTY: 27 ms (Excel 0 ms)
+14:11:12  wpisuje (bez podgladu produktu): 5900000000017
+14:11:12  czas SCAN: 11 ms (Excel 0 ms; wpisanie klawiszy po odpowiedzi 280 ms)
+14:11:12  telefon szuka komputera (127.0.0.1) - odpowiedziano
+14:11:13  MODE nie wykonane: Odbiornik nie widzi otwartego Excela.
+14:11:13  czas MODE: 14 ms (Excel 0 ms)
+14:11:13  czas SEARCH: 3 ms (Excel 0 ms)
+14:11:13  nowy produkt nie dodany: Odbiornik nie widzi otwartego Excela.
+14:11:13  czas ADDPROD: 30 ms (Excel 0 ms)
+
+WYNIK: zaliczone 356, niezaliczone 0
