@@ -1,8 +1,8 @@
 ﻿SKANER DO EXCELA v3.3.1 - INSTRUKCJA
 
-CO NOWEGO: SZYBSZA I BEZPIECZNIEJSZA PRACA (aplikacja 3.3.1, odbiornik 3.3.2, skoroszyt v18)
+CO NOWEGO: SZYBSZA I BEZPIECZNIEJSZA PRACA (aplikacja 3.3.1, odbiornik 3.3.2, skoroszyt v19)
 ======================================================================================
-Wymień wszystkie trzy części: Skaner_do_Excela_v3.3.1.apk, Odbiornik_PC_v3.3.2.zip i Szablon_magazyn_skaner_v18.xlsm.
+Wymień wszystkie trzy części: Skaner_do_Excela_v3.3.1.apk, Odbiornik_PC_v3.3.2.zip i Szablon_magazyn_skaner_v19.xlsm.
 Stany ze starszego pliku przenosisz tak jak zawsze: skopiuj kolumnę D (Ilość) z Bazy do nowego pliku
 (Historia się nie przenosi).
 
@@ -11,7 +11,7 @@ Co spowalniało (ustalone z kodu; w prawdziwym Excelu niemierzone):
    sekundy i rośnie razem z bazą i Historią, a telefon czekał na koniec zapisu;
  - przy każdym skanie odbiornik czytał z Excela 30 000 komórek, żeby znaleźć jeden kod.
 Co zmieniono:
- 1. ZAPIS W TLE (skoroszyt v18). Operacja kończy się od razu. Plik zapisuje się sam po 15 SEKUNDACH CISZY
+ 1. ZAPIS W TLE (skoroszyt v18 i v19). Operacja kończy się od razu. Plik zapisuje się sam po 15 SEKUNDACH CISZY
     (gdy nic nie skanujesz), a najpóźniej po 5 MINUTACH od pierwszej niezapisanej operacji; przy zamykaniu pliku
     i przy zerowaniu stanów zapis jest od razu. Ctrl+S możesz nacisnąć w każdej chwili.
     Zamykaj plik w Excelu przed wyłączeniem komputera. Zawieszenie Excela może kosztować do 5 minut ostatnich
@@ -24,8 +24,8 @@ Co zmieniono:
     Cofnij jest wiersz: zielony "Zapisano o 14:32:05" albo pomarańczowy "NIEZAPISANE (3 oper.) - ostatni zapis 14:32:05"
     i przycisk "Zapisz teraz" (zapisuje plik od razu, trwa to kilka sekund). Wiersz pojawia się, gdy odbiornik ma
     wersję 3.3.2. Godzinę zapisu odbiornik bierze z czasu zapisu pliku na dysku.
- 4. KOPIA ZAPASOWA CO OK. 30 MINUT PRACY (skoroszyt v18). Przy zapisie w tle powstaje też kopia w folderze
-    "Kopie zapasowe" obok pliku (zostaje 30 ostatnich kopii, razem z tymi z otwarcia pliku). Częstość: KOPIA_CO_MIN
+ 4. KOPIA ZAPASOWA CO OK. 30 MINUT PRACY (skoroszyt v18 i v19). Przy zapisie w tle powstaje też kopia w folderze
+    "Kopie zapasowe" obok pliku (w v19 zostaje 100 ostatnich kopii, razem z tymi z otwarcia pliku, czyli ok. tydzień pracy; w v18 było 30). Częstość: KOPIA_CO_MIN
     na początku KODU 2 (0 = bez kopii przy zapisie).
  5. Odbiornik czyta z Excela tylko kolumnę kodów i jeden wiersz (3 000 + 10 komórek zamiast 30 000), a gdy Excel jest
     akurat zajęty (np. zapisuje plik), czeka do 3 s (przy zapisie ilości do 6 s), zamiast od razu odpowiadać
@@ -49,7 +49,7 @@ testy aplikacji na emulatorze Androida).
 CO NOWEGO W WERSJI 3.3
 ======================
 Zainstaluj WSZYSTKIE trzy części: aplikację (Skaner_do_Excela_v3.3.1.apk), odbiornik (Odbiornik_PC_v3.3.2.zip)
-i skoroszyt Excela (Szablon_magazyn_skaner_v18.xlsm; v16 i v17 też działają, ale bez zapisu w tle i bez przycisku "Zapisz teraz"). Nowa aplikacja ze starym odbiornikiem (i odwrotnie)
+i skoroszyt Excela (Szablon_magazyn_skaner_v19.xlsm; v16, v17 i v18 też działają, ale bez zapisu w tle i bez przycisku "Zapisz teraz"). Nowa aplikacja ze starym odbiornikiem (i odwrotnie)
 działa tylko częściowo - telefon ostrzeże o tym w Ustawieniach.
 
  A. SZUKANIE NA ŻYWO. Telefon pobiera z komputera listę wszystkich produktów (jednorazowo kilka sekund, potem
@@ -274,7 +274,7 @@ Co może nie działać / ograniczenia
   nie były uruchamiane w prawdziwym Excelu - sprawdzone tylko w LibreOffice i na atrapach. Pierwsze uruchomienie jest testem - jeśli coś nie działa, napisz dokładnie, co widzisz.
 
 
-Arkusz DRUK (remanent do wydruku) - pliki Szablon_magazyn_skaner_v15.xlsm i nowsze (v16, v17, v18)
+Arkusz DRUK (remanent do wydruku) - pliki Szablon_magazyn_skaner_v15.xlsm i nowsze (v16, v17, v18, v19)
 ------------------------------------------------------------------------
 - Arkusz "Druk" jest tylko do odczytu i tworzy się sam z arkusza Baza: produkty ze stanem większym
   od 0 trafiają do czterech tabel wg stawki VAT (0, 5, 8 i 23%), a każda tabela kończy się wierszem RAZEM.
@@ -286,7 +286,21 @@ Arkusz DRUK (remanent do wydruku) - pliki Szablon_magazyn_skaner_v15.xlsm i nows
 - Wydruk: A4 pionowo. Makro w ThisWorkbook samo ustawia obszar wydruku tuż przed drukowaniem lub podglądem,
   żeby nie drukować pustych stron. Gdyby mimo to wyszły puste strony: zaznacz tabele i wybierz
   "Drukuj zaznaczenie".
-- Nie testowane w prawdziwym Excelu: działanie makra wydruku i szybkość przeliczania Druku przy skanowaniu.
+- ZAPISZ REMANENT (od v19): obok tabeli, w kolumnie J arkusza Druk (poza obszarem wydruku, nie drukuje się),
+  jest niebieski przycisk "ZAPISZ REMANENT (PDF + XLSX)". Po kliknięciu makro ZapiszRemanent zapisuje
+  w folderze "Remanenty" obok skoroszytu dwa pliki z datą i godziną w nazwie, np. Remanent_2026-12-31_18-05-12.pdf
+  i Remanent_2026-12-31_18-05-12.xlsx:
+    * PDF - wydruk arkusza Druk (A4 pionowo, ten sam obszar co przy zwykłym wydruku);
+    * XLSX - nowy, osobny skoroszyt z jednym arkuszem "Remanent RRRR-MM-DD": same wartości (bez formuł i bez
+      połączeń z Bazą), wygląd jak w Druku. Dane z danego dnia zostają, nawet gdy później zmienią się stany,
+      wyzerujesz je albo zmienisz Bazę. Plik otwiera się w Excelu normalnie i można go edytować.
+  Po zapisie makro pokazuje okno z nazwami plików i pyta, czy otworzyć folder. Arkusze Druk i Baza się nie zmieniają.
+  Gdy Druk jest pusty (żaden produkt nie ma stanu większego od 0), makro nic nie zapisze i powie o tym.
+  Brak przycisku? Alt+F8 -> UtworzPrzyciski -> Uruchom (albo od razu ZapiszRemanent).
+  Format XLSX (nie stary XLS): Excel 2007 i nowsze, w tym obecny Excel, otwierają go bez problemu.
+- Nie testowane w prawdziwym Excelu: działanie makra wydruku, ZapiszRemanent (zapis PDF i kopia arkusza do nowego
+  skoroszytu) i szybkość przeliczania Druku przy skanowaniu. Sprawdzono tylko projekt na LibreOffice (wartości zamiast
+  formuł, usunięcie nadmiarowych wierszy, wygląd tabel) - samo makro VBA nie było uruchamiane.
 
 
 Aktualizacje aplikacji
