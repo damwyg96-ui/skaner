@@ -1,0 +1,551 @@
+12-20 09:24:08.281  6176  6196 I TestRunner: started: e_brak_polaczenia_z_komputerem(pl.magazyn.skaner.FlowTest)
+12-20 09:24:08.367  1185  7283 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-20 09:24:08.367  1185  7283 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):2)
+12-20 09:24:08.367  1185  7283 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@201817023@20.18.17 (040800-311416286):0)
+12-20 09:24:08.390  2006  2006 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-20 09:24:08.392  6176  6196 I GrantPermissionCallable: Permission: android.permission.CAMERA is already granted!
+12-20 09:24:08.392  2006  2343 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-20 09:24:08.395  2006  2314 I TngMinusOneSync: Syncing TNG:-1
+12-20 09:24:08.399  6176  6196 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-20 09:24:08.400   953   967 I s.nexuslaunche: NativeAlloc concurrent copying GC freed 7657(422KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3989KB/7979KB, paused 18us total 594.875ms
+12-20 09:24:08.400   953   969 W System  : A resource failed to call release.
+12-20 09:24:08.400   953   969 I chatty  : uid=10153(com.google.android.apps.nexuslauncher) FinalizerDaemon identical 4 lines
+12-20 09:24:08.400   953   969 W System  : A resource failed to call release.
+12-20 09:24:08.401   502   541 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-20 09:24:08.403   502   541 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-20 09:24:08.423  6176  6176 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@7b05de6 in: PRE_ON_CREATE
+12-20 09:24:08.423  6176  6176 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-20 09:24:08.468   425   943 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (81) samples:
+12-20 09:24:08.472   425   943 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-20 09:24:08.472   425   943 I CameraLatencyHistogram:      24.69   4.94   3.70   7.41   6.17   3.70   8.64   4.94   3.70   32.10 (%)
+12-20 09:24:08.496  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534081
+12-20 09:24:08.498  6658  6733 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 82, <2: 180, <4: 74, <8: 102, <16: 176, <32: 168, <64: 129, <128: 107, <256: 59, <512: 17, <1024: 5, <2048: 1, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-20 09:24:08.564  1185  2842 W GCoreFlp: No location to return for getLastLocation()
+12-20 09:24:08.567  6658  7286 D abkp    : Starting download: https://c.tenor.com/7w6B3fFBeFMAAAAk/tenor.gif
+12-20 09:24:08.567  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/7w6B3fFBeFMAAAAk/tenor.gif)
+12-20 09:24:08.628   425   943 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (81) samples:
+12-20 09:24:08.628   425   943 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-20 09:24:08.628   425   943 I CameraLatencyHistogram:      85.19   4.94   2.47   1.23   1.23   0.00   0.00   0.00   0.00   4.94 (%)
+12-20 09:24:08.628   425   943 I Camera3-Device: disconnectImpl: X
+12-20 09:24:08.630   425   943 I CameraService: disconnect: Disconnected client for camera 1 for PID 6176
+12-20 09:24:08.631  6176  6315 W .magazyn.skane: Long monitor contention with owner CameraX-core_camera_0 (6220) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1326) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 583ms
+12-20 09:24:08.631  6176  6220 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-20 09:24:08.631  6176  6220 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.SurfaceRequest$2@654a7cd
+12-20 09:24:08.631  6176  6220 D DeferrableSurface: Surface no longer in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@654a7cd}
+12-20 09:24:08.631  6176  6220 D DeferrableSurface: Surface terminated[total_surfaces=1, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@654a7cd}
+12-20 09:24:08.632  6176  6220 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@5f53ace
+12-20 09:24:08.632  6176  6220 D DeferrableSurface: Surface no longer in use[total_surfaces=1, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@5f53ace}
+12-20 09:24:08.632  6176  6220 D DeferrableSurface: Surface terminated[total_surfaces=0, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@5f53ace}
+12-20 09:24:08.632  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} CameraDevice.onClosed()
+12-20 09:24:08.632  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-20 09:24:08.632  6176  6220 D CameraStateRegistry: Recalculating open cameras:
+12-20 09:24:08.632  6176  6220 D CameraStateRegistry: Camera                                       State
+12-20 09:24:08.632  6176  6220 D CameraStateRegistry: -------------------------------------------------------------------
+12-20 09:24:08.632  6176  6220 D CameraStateRegistry: Camera@40dc69[id=1]                          CLOSED
+12-20 09:24:08.632  6176  6220 D CameraStateRegistry: -------------------------------------------------------------------
+12-20 09:24:08.632  6176  6220 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-20 09:24:08.632  6176  6220 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-20 09:24:08.632  6176  6220 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-20 09:24:08.632  6176  6176 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@7b05de6 in: CREATED
+12-20 09:24:08.633  6176  6176 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=pl.magazyn.skaner.MainActivity@7b05de6
+12-20 09:24:08.634  6176  6176 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@7b05de6 in: STARTED
+12-20 09:24:08.634  6176  6176 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=pl.magazyn.skaner.MainActivity@7b05de6
+12-20 09:24:08.635  6176  6176 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@7b05de6 in: RESUMED
+12-20 09:24:08.636  6176  6176 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=pl.magazyn.skaner.MainActivity@7b05de6
+12-20 09:24:08.642  6176  6176 D SurfaceViewImpl: Safe to release surface.
+12-20 09:24:08.644  6176  6176 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-20 09:24:08.645  6176  6176 I chatty  : uid=10167(pl.magazyn.skaner) identical 2 lines
+12-20 09:24:08.645  6176  6176 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-20 09:24:08.646  6176  6176 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410 to no compatible HDR dynamic ranges.
+12-20 09:24:08.646  6176  6176 D DynamicRangeResolver: DynamicRange@fd08ee4{encoding=UNSPECIFIED, bitDepth=0}
+12-20 09:24:08.646  6176  6176 D DynamicRangeResolver: ->
+12-20 09:24:08.646  6176  6176 D DynamicRangeResolver: DynamicRange@7af5277{encoding=SDR, bitDepth=8}
+12-20 09:24:08.646  6176  6176 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-20 09:24:08.646  6176  6176 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@ca3b1ba}
+12-20 09:24:08.647  6176  6176 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@8cb2f86}
+12-20 09:24:08.647  6176  6176 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@8cb2f86}
+12-20 09:24:08.647  6176  6176 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@8cb2f86
+12-20 09:24:08.647  6176  6176 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-20 09:24:08.648  6176  6176 I chatty  : uid=10167(pl.magazyn.skaner) identical 1 line
+12-20 09:24:08.648  6176  6176 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-20 09:24:08.649  6176  6176 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@b899e3}
+12-20 09:24:08.649  6658  7285 D abkp    : Starting download: https://c.tenor.com/7DechusmE40AAAAk/tenor.gif
+12-20 09:24:08.649  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/7DechusmE40AAAAk/tenor.gif)
+12-20 09:24:08.650  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Use case androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046 ACTIVE
+12-20 09:24:08.650  6176  6220 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-20 09:24:08.650  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Use case androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455 ACTIVE
+12-20 09:24:08.650  6176  6220 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-20 09:24:08.650  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Use cases [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] now ATTACHED
+12-20 09:24:08.650  6176  6220 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] for camera: 1
+12-20 09:24:08.651  6176  6220 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] for camera: 1
+12-20 09:24:08.653  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Resetting Capture Session
+12-20 09:24:08.653  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Releasing session in state INITIALIZED
+12-20 09:24:08.653  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Attempting to force open the camera.
+12-20 09:24:08.653  6176  6220 D CameraStateRegistry: tryOpenCamera(Camera@40dc69[id=1]) [Available Cameras: 1, Already Open: false (Previous state: CLOSED)] --> SUCCESS
+12-20 09:24:08.654  6176  6220 D CameraStateRegistry: Recalculating open cameras:
+12-20 09:24:08.654  6176  6220 D CameraStateRegistry: Camera                                       State
+12-20 09:24:08.654  6176  6220 D CameraStateRegistry: -------------------------------------------------------------------
+12-20 09:24:08.654  6176  6220 D CameraStateRegistry: Camera@40dc69[id=1]                          OPENING
+12-20 09:24:08.654  6176  6220 D CameraStateRegistry: -------------------------------------------------------------------
+12-20 09:24:08.654  6176  6220 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-20 09:24:08.654  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Opening camera.
+12-20 09:24:08.654  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-20 09:24:08.654  6176  6220 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-20 09:24:08.654  6176  6220 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-20 09:24:08.654  6176  6220 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] for camera: 1
+12-20 09:24:08.658   502  1794 W system_server: Long monitor contention with owner Binder:502_19 (1886) at void com.android.server.job.controllers.TimeController.checkExpiredDelaysAndResetAlarm()(TimeController.java:335) waiters=0 in boolean com.android.server.job.JobSchedulerService.cancelJob(int, int, int) for 158ms
+12-20 09:24:08.687   425   943 I CameraService: CameraService::connect call (PID -1 "pl.magazyn.skaner", camera ID 1) for HAL version default and Camera API version 2
+12-20 09:24:08.687   425   943 I Camera2ClientBase: Camera 1: Opened. Client: pl.magazyn.skaner (PID 6176, UID 10167)
+12-20 09:24:08.687   425   943 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-20 09:24:08.688   425   943 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-20 09:24:08.688   298  6253 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-20 09:24:08.684   298   298 W HwBinder:298_2: type=1400 audit(0.0:271): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=227 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-20 09:24:08.709   755   770 I ndroid.systemu: NativeAlloc concurrent copying GC freed 7557(414KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 8080KB/15MB, paused 17us total 765.532ms
+12-20 09:24:08.715  6658  6677 W .apps.messagin: Suspending all threads took: 14.921ms
+12-20 09:24:08.731   502   638 E JavaBinder: *** Uncaught remote exception!  (Exceptions are not yet supported across processes.)
+12-20 09:24:08.731   502   638 E JavaBinder: java.lang.RuntimeException: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-20 09:24:08.731   502   638 E JavaBinder: 	at android.os.Parcel.writeException(Parcel.java:2158)
+12-20 09:24:08.731   502   638 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1178)
+12-20 09:24:08.731   502   638 E JavaBinder: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-20 09:24:08.731   502   638 E JavaBinder: Caused by: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-20 09:24:08.731   502   638 E JavaBinder: 	at com.android.server.pm.PackageManagerService$PackageManagerNative.getTargetSdkVersionForPackage(PackageManagerService.java:23980)
+12-20 09:24:08.731   502   638 E JavaBinder: 	at android.content.pm.IPackageManagerNative$Stub.onTransact(IPackageManagerNative.java:255)
+12-20 09:24:08.731   502   638 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1159)
+12-20 09:24:08.731   502   638 E JavaBinder: 	... 1 more
+12-20 09:24:08.742   298  6253 W EmulatedRequestState: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-20 09:24:08.742   425   943 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now NOT_AVAILABLE
+12-20 09:24:08.742   425   943 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-20 09:24:08.751   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-20 09:24:08.753   298  6253 D HostConnection: createUnique: call
+12-20 09:24:08.766  6176  6176 D PreviewView: Surface requested by Preview.
+12-20 09:24:08.772   298  6253 D HostConnection: HostConnection::get() New Host Connection established 0x73030cd51550, tid 6253
+12-20 09:24:08.843   298  6253 D GCH_CameraDeviceSession: FindLibraryPaths: Unable to open directory /vendor/lib64/camera/capture_sessions/ (No such file or directory)
+12-20 09:24:08.843   298  6253 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 0 physical cameras
+12-20 09:24:08.843   298  6253 E FMQ     : grantorIdx must be less than 3
+12-20 09:24:08.843   298  6253 E FMQ     : grantorIdx must be less than 3
+12-20 09:24:08.843   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-20 09:24:08.844   298  6253 D HostConnection: createUnique: call
+12-20 09:24:08.844   298  6253 D HostConnection: HostConnection::get() New Host Connection established 0x73030cd52990, tid 6253
+12-20 09:24:08.882  6176  6176 D SurfaceViewImpl: Surface created.
+12-20 09:24:08.882  6176  6176 D SurfaceViewImpl: Surface changed. Size: 640x480
+12-20 09:24:08.883  6658  7298 W DynamiteModule: Local module descriptor class for providerinstaller not found.
+12-20 09:24:08.893   502   541 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-20 09:24:08.910  6176  6176 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false}
+12-20 09:24:08.910  6176  6176 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false} 640x480 false
+12-20 09:24:08.910  6176  6176 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-20 09:24:08.911  6176  6176 D SurfaceViewImpl: Surface set on Preview.
+12-20 09:24:08.913  6658  7288 W DynamiteModule: Local module descriptor class for providerinstaller not found.
+12-20 09:24:08.931  6658  7298 I DynamiteModule: Considering local module providerinstaller:0 and remote module providerinstaller:0
+12-20 09:24:08.931  6658  7298 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module found. Local version is 0 and remote version is 0.
+12-20 09:24:08.935  6658  7288 I DynamiteModule: Considering local module providerinstaller:0 and remote module providerinstaller:0
+12-20 09:24:08.935  6658  7288 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module found. Local version is 0 and remote version is 0.
+12-20 09:24:08.942   162   162 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=298 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-20 09:24:08.942   298  6253 E GCH_HidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-20 09:24:08.942   298  6253 E GCH_HidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-20 09:24:08.942   298  6253 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-20 09:24:08.942   425   943 E FMQ     : grantorIdx must be less than 3
+12-20 09:24:08.942   425   943 E FMQ     : grantorIdx must be less than 3
+12-20 09:24:09.068   502   546 D ArtManagerInternalImpl: /data/misc/iorapd/pl.magazyn.skaner/9/pl.magazyn.skaner.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-20 09:24:09.068   502   546 I ActivityTaskManager: Displayed pl.magazyn.skaner/.MainActivity: +407ms
+12-20 09:24:09.113  2006  2908 I PBSessionCacheImpl: Deleted sessionId[8824279059550434] from persistence.
+12-20 09:24:09.119  6176  6275 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-20 09:24:09.121  6176  6275 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-20 09:24:09.215  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Use case androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046 ACTIVE
+12-20 09:24:09.215  6176  6220 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] for camera: 1
+12-20 09:24:09.216  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Use case androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455 ACTIVE
+12-20 09:24:09.216  6176  6220 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] for camera: 1
+12-20 09:24:09.237  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} CameraDevice.onOpened()
+12-20 09:24:09.237  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Transitioning camera internal state: OPENING --> OPENED
+12-20 09:24:09.237  6176  6220 D CameraStateRegistry: Recalculating open cameras:
+12-20 09:24:09.237  6176  6220 D CameraStateRegistry: Camera                                       State
+12-20 09:24:09.237  6176  6220 D CameraStateRegistry: -------------------------------------------------------------------
+12-20 09:24:09.237  6176  6220 D CameraStateRegistry: Camera@40dc69[id=1]                          OPEN
+12-20 09:24:09.237  6176  6220 D CameraStateRegistry: -------------------------------------------------------------------
+12-20 09:24:09.237  6176  6220 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-20 09:24:09.237  6176  6220 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-20 09:24:09.237  6176  6220 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-20 09:24:09.238  6176  6220 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] for camera: 1
+12-20 09:24:09.238  6176  6220 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] for camera: 1
+12-20 09:24:09.250  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534082
+12-20 09:24:09.255  6176  6220 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@59266fc] getSurface...done
+12-20 09:24:09.255  6176  6220 D CaptureSession: Opening capture session.
+12-20 09:24:09.256  2006  2314 W SearchServiceCore: Abort, client detached.
+12-20 09:24:09.264  6658  7307 D abkp    : Starting download: https://c.tenor.com/BznTK02srIsAAAAk/tenor.gif
+12-20 09:24:09.264  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/BznTK02srIsAAAAk/tenor.gif)
+12-20 09:24:09.267  6176  6220 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@8cb2f86
+12-20 09:24:09.267  6176  6220 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@b899e3}
+12-20 09:24:09.267  6176  6220 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@b899e3
+12-20 09:24:09.270  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534083
+12-20 09:24:09.271   425   943 W CameraDeviceClient: createSurfaceFromGbp: Camera 1 with consumer usage flag: 2304: Forcing asynchronous mode for stream
+12-20 09:24:09.271   425   943 W CameraDeviceClient: createSurfaceFromGbp: Camera 1: Overriding format 0x4 to IMPLEMENTATION_DEFINED
+12-20 09:24:09.271   298   298 I GCH_HalUtils: ======== App stream configuration ========
+12-20 09:24:09.271   298   298 I GCH_HalUtils: == stream num: 2, operation_mode:0
+12-20 09:24:09.271   298   298 I GCH_HalUtils: ==== [0]stream_id 0, format 34, res 640x480, usage 2304, is_phy 0, phy_cam_id 0
+12-20 09:24:09.271   298   298 I GCH_HalUtils: ==== [1]stream_id 1, format 35, res 1280x720, usage 3, is_phy 0, phy_cam_id 0
+12-20 09:24:09.271   298   298 I GCH_HalUtils: ======== App stream configuration ========
+12-20 09:24:09.271   298   298 E libc    : Access denied finding property "persist.camera.hdrplus.disable"
+12-20 09:24:09.271   298   298 W GCH_HalUtils: IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+12-20 09:24:09.271   298   298 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-20 09:24:09.271   298   298 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-20 09:24:09.271   298   298 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-20 09:24:09.271   298   298 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-20 09:24:09.283  6658  7286 D abkp    : Starting download: https://c.tenor.com/p1qEArGuSoEAAAAk/tenor.gif
+12-20 09:24:09.283  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/p1qEArGuSoEAAAAk/tenor.gif)
+12-20 09:24:09.291   425   943 D Camera3-Device: Set real time priority for request queue thread (tid 7388)
+12-20 09:24:09.292  6176  6220 D CaptureSession: Attempting to send capture request onConfigured
+12-20 09:24:09.292  6176  6220 D CaptureSession: Issuing request for session.
+12-20 09:24:09.292  6176  6220 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-20 09:24:09.294  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534084
+12-20 09:24:09.297  6176  6220 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-20 09:24:09.268   298   298 W provider@2.6-se: type=1400 audit(0.0:272): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=227 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-20 09:24:09.297  6176  6220 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-20 09:24:09.302  6658  7285 D abkp    : Starting download: https://c.tenor.com/QBIzxcCFhAQAAAAk/tenor.gif
+12-20 09:24:09.302  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/QBIzxcCFhAQAAAAk/tenor.gif)
+12-20 09:24:09.304   298   298 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-20 09:24:09.308   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-20 09:24:09.310   298   298 D HostConnection: createUnique: call
+12-20 09:24:09.311   298   298 D HostConnection: HostConnection::get() New Host Connection established 0x73030cd51cd0, tid 298
+12-20 09:24:09.321   298   298 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-20 09:24:09.330  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534085
+12-20 09:24:09.345   502  6278 D HostConnection: HostConnection::get() New Host Connection established 0x79f00d869190, tid 6278
+12-20 09:24:09.347   502  6278 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-20 09:24:09.349   502  6278 D EGL_emulation: eglCreateContext: 0x79effd935ae0: maj 3 min 0 rcv 3
+12-20 09:24:09.350   502  6278 D EGL_emulation: eglMakeCurrent: 0x79effd935ae0: ver 3 0 (tinfo 0x79ef9d9a4f80) (first time)
+12-20 09:24:09.444  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534086
+12-20 09:24:09.446  6658  7307 D abkp    : Starting download: https://c.tenor.com/SNToRS841A4AAAAk/tenor.gif
+12-20 09:24:09.447  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/SNToRS841A4AAAAk/tenor.gif)
+12-20 09:24:09.450  6658  7286 D abkp    : Starting download: https://c.tenor.com/QT8fTQhWDdEAAAAk/tenor.gif
+12-20 09:24:09.450  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/QT8fTQhWDdEAAAAk/tenor.gif)
+12-20 09:24:09.455   346   526 E SurfaceFlinger: setDesiredDisplayConfigSpecs: failed to call setDesiredDisplayConfigSpecs: -22
+12-20 09:24:09.455   502   541 E SurfaceFlinger: setDesiredDisplayConfigSpecs failed to transact: -22
+12-20 09:24:09.533  1185  7283 I anhw    : Scheduling adaptive one off task with window [14400, 604800] in seconds [CONTEXT service_id=51 ]
+12-20 09:24:09.548  6176  6220 D StreamStateObserver: Update Preview stream state to STREAMING
+12-20 09:24:09.629  6176  6308 I DynamiteModule: Considering local module com.google.mlkit.dynamite.barcode:10000 and remote module com.google.mlkit.dynamite.barcode:0
+12-20 09:24:09.630  6176  6308 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.barcode
+12-20 09:24:09.634  1455  1455 I PhenotypeModule: PhenotypeModule.receiveBroadcast():356 onReceive() urgent = false
+12-20 09:24:09.634  1455  1455 I PhenotypeModule: PhenotypeModule.maybeFetchAndUpdate():167 maybeFetchAndUpdate: forceRefresh=false
+12-20 09:24:09.642  6176  6283 I tflite  : Replacing 43 out of 43 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for the whole graph.
+12-20 09:24:09.642  6176  6283 I tflite  : Replacing 42 out of 47 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 11 partitions for the whole graph.
+12-20 09:24:09.646  6176  6283 I native  : I0000 00:00:1797758649.646299    6283 oned_decoder_client.cc:695] barhopper::deep_learning::OnedDecoderClient is created successfully.
+12-20 09:24:09.699  6176  6275 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-20 09:24:09.711  6176  6275 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-20 09:24:09.713  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534087
+12-20 09:24:09.789  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534088
+12-20 09:24:09.791  6658  7285 D abkp    : Starting download: https://c.tenor.com/qeiyevOg_1gAAAAk/tenor.gif
+12-20 09:24:09.791  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/qeiyevOg_1gAAAAk/tenor.gif)
+12-20 09:24:09.813  6658  7286 D abkp    : Starting download: https://c.tenor.com/JJO64sVq9MsAAAAk/tenor.gif
+12-20 09:24:09.813  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/JJO64sVq9MsAAAAk/tenor.gif)
+12-20 09:24:09.821  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534089
+12-20 09:24:09.829  6658  7307 D abkp    : Starting download: https://c.tenor.com/xGYeqMr6cS8AAAAk/tenor.gif
+12-20 09:24:09.829  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/xGYeqMr6cS8AAAAk/tenor.gif)
+12-20 09:24:09.881  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534090
+12-20 09:24:09.898  2006  2006 I BgTaskExecutorImpl: Starting EXCLUSIVE background task FETCH_CONFIGS_FROM_PHENOTYPE.
+12-20 09:24:09.915  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534091
+12-20 09:24:09.923  6658  7285 D abkp    : Starting download: https://c.tenor.com/FgmbVOiuvTwAAAAk/tenor.gif
+12-20 09:24:09.923  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/FgmbVOiuvTwAAAAk/tenor.gif)
+12-20 09:24:09.923  1455  6512 E PhenotypeModule: PhenotypeModule.handlePhenotypeConfigurationUpdates():246 Get empty configurations.
+12-20 09:24:09.923  1455  6512 I PhenotypeModule: PhenotypeModule.lambda$fetchAndUpdate$3():215 fetchAndUpdate() : Success, hasFlags=true, flagCount=447, lastFetchStatus=December 20, 9:24 AM {reason=2, isFullFetch=false, success=true, isEmpty=true, isDelta=false, updatedFlagsCount=0, deletedFlagsCount=0, totalTime=288}
+12-20 09:24:10.009  6658  6716 I BuglePhenotype: onReceive for bugle package [CONTEXT package_name="com.google.android.apps.messaging" ]
+12-20 09:24:10.015  6658  6658 W ConfigurationUpdatedRec: Received update for unknown package com.google.android.apps.messaging
+12-20 09:24:10.018  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534092
+12-20 09:24:10.019  6658  7286 D abkp    : Starting download: https://c.tenor.com/WQQfCdGdB6UAAAAk/tenor.gif
+12-20 09:24:10.019  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/WQQfCdGdB6UAAAAk/tenor.gif)
+12-20 09:24:10.112   502   609 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-20 09:24:10.112  6658  7285 D abkp    : Starting download: https://c.tenor.com/xij-pBxXlXAAAAAk/tenor.gif
+12-20 09:24:10.112  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/xij-pBxXlXAAAAAk/tenor.gif)
+12-20 09:24:10.241  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534093
+12-20 09:24:10.256  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534094
+12-20 09:24:10.264  6176  6188 I .magazyn.skane: Background concurrent copying GC freed 128244(8469KB) AllocSpace objects, 8(1912KB) LOS objects, 49% free, 9290KB/18MB, paused 17us total 620.364ms
+12-20 09:24:10.265   425   943 I Camera3-Device: disconnectImpl: E
+12-20 09:24:10.265   425   943 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.skaner (PID 6176, UID 10167)
+12-20 09:24:10.265   425   943 I Camera3-Device: disconnectImpl: E
+12-20 09:24:10.270   425   943 I Camera3-Device: disconnectImpl: E
+12-20 09:24:10.270   425   943 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.skaner (PID 6176, UID 10167)
+12-20 09:24:10.270   425   943 I Camera3-Device: disconnectImpl: E
+12-20 09:24:10.270   425   943 I Camera3-Device: disconnectImpl: E
+12-20 09:24:10.270   425   943 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.skaner (PID 6176, UID 10167)
+12-20 09:24:10.270   425   943 I Camera3-Device: disconnectImpl: E
+12-20 09:24:10.273   346   526 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-20 09:24:10.274   346   629 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-20 09:24:10.274   346   629 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-20 09:24:10.279  6658  7307 D abkp    : Starting download: https://c.tenor.com/CHyCK8Tx4GYAAAAk/tenor.gif
+12-20 09:24:10.279  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/CHyCK8Tx4GYAAAAk/tenor.gif)
+12-20 09:24:10.317  6658  7286 D abkp    : Starting download: https://c.tenor.com/FG7ZEoYk73IAAAAk/tenor.gif
+12-20 09:24:10.317  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/FG7ZEoYk73IAAAAk/tenor.gif)
+12-20 09:24:10.327  6176  6190 W System  : A resource failed to call dispose.
+12-20 09:24:10.500  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534095
+12-20 09:24:10.516  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534096
+12-20 09:24:10.543  6658  7285 D abkp    : Starting download: https://c.tenor.com/GMf50kiNLC8AAAAk/tenor.gif
+12-20 09:24:10.543  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/GMf50kiNLC8AAAAk/tenor.gif)
+12-20 09:24:10.546  6658  7307 D abkp    : Starting download: https://c.tenor.com/zMoc55x_4u0AAAAk/tenor.gif
+12-20 09:24:10.546  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/zMoc55x_4u0AAAAk/tenor.gif)
+12-20 09:24:10.732  6658  7363 I BugleDataModel: ParticipantRefresh: Number of participants refreshed: 2
+12-20 09:24:10.746   379  6373 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-20 09:24:10.747   379  6373 D AudioFlinger: Client defaulted notificationFrames to 882 for frameCount 1956
+12-20 09:24:10.752  1185  7313 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
+12-20 09:24:10.752  1185  7313 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-20 09:24:10.766   379  6373 D AF::TrackHandle: OpPlayAudio: track:89 usage:1 not muted
+12-20 09:24:10.774  1185  7313 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-20 09:24:10.777  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534097
+12-20 09:24:10.781  6176  6176 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 882 -> 1956
+12-20 09:24:10.781   379   379 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-20 09:24:10.781   379   379 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-20 09:24:10.794   334   334 I android.hardware.vibrator-service.example: Vibrator off
+12-20 09:24:10.794   502   609 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-20 09:24:10.794   502   609 I chatty  : uid=1000(system) Binder:502_6 identical 1 line
+12-20 09:24:10.794   502   609 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-20 09:24:10.796   334   334 I android.hardware.vibrator-service.example: Vibrator on for timeoutMs: 280
+12-20 09:24:10.796   334   334 I android.hardware.vibrator-service.example: Vibrator set amplitude: 1
+12-20 09:24:10.815  1185  7313 I PTCommittedOperation: Receive new configuration for com.google.android.gms.clearcut.public
+12-20 09:24:10.819   379   461 D AudioFlinger: mixer(0x778990d24040) throttle end: throttle time(14)
+12-20 09:24:10.902   379   461 D AudioFlinger: mixer(0x778990d24040) throttle end: throttle time(29)
+12-20 09:24:10.917  1425  2128 E GmsClient: unable to connect to service: com.google.android.gms.auth.key.retrieval.service.START on com.google.android.gms
+12-20 09:24:10.917  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534098
+12-20 09:24:10.923  1425  7398 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-20 09:24:10.928  1425  7398 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-20 09:24:10.929  1425  7399 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-20 09:24:10.955  6658  7286 D abkp    : Starting download: https://c.tenor.com/_vp7nxsOURoAAAAk/tenor.gif
+12-20 09:24:10.955  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/_vp7nxsOURoAAAAk/tenor.gif)
+12-20 09:24:11.009   379   461 D AudioFlinger: mixer(0x778990d24040) throttle end: throttle time(39)
+12-20 09:24:11.066   379   461 D AudioFlinger: mixer(0x778990d24040) throttle end: throttle time(18)
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_birthdaydoodle_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_call_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_canvas_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_chkpkg_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_dining_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_doodle_notifications_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_imageviewer_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_ipa_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_jslocation_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_localintent_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_messaging_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nativesrp_activity_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nativesrp_presenter_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_nowcontent_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_recents_activity_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_save_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_searchresults_activity_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_test_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag AndroidGsaVelourJars__velour_weather_jar__name to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag bindle_flags__bloblobber_blob to integer.
+12-20 09:24:11.076  2006  2344 W PhenotypeToGsaConfigs: Can't format flag bindle_flags__velour_jar to integer.
+12-20 09:24:11.082  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534099
+12-20 09:24:11.136   334   334 I android.hardware.vibrator-service.example: Vibrator off
+12-20 09:24:11.142  6658  7285 D abkp    : Starting download: https://c.tenor.com/tMK5vWgS8OsAAAAk/tenor.gif
+12-20 09:24:11.142  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/tMK5vWgS8OsAAAAk/tenor.gif)
+12-20 09:24:11.151  6658  7307 D abkp    : Starting download: https://c.tenor.com/1tJHYEz-rOUAAAAk/tenor.gif
+12-20 09:24:11.151  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/1tJHYEz-rOUAAAAk/tenor.gif)
+12-20 09:24:11.167  6176  7394 D AudioTrack: stop(49): called with 17572 frames delivered
+12-20 09:24:11.180  2887  5583 I CarrierServices: [98] eav.a: Received Provisioning Event: [Bugle information (100)]
+12-20 09:24:11.180  2887  5583 I CarrierServices: [98] eav.a: JibeService is running, passing event to provisioning engine.
+12-20 09:24:11.180  2887  5583 I CarrierServices: [98] dqc.a: Handling Provisioning Event: [Bugle information (100)]
+12-20 09:24:11.187  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534100
+12-20 09:24:11.197  2887  5583 I CarrierServices: [98] dsd.a: RcsAvailabilityManager: Calculating Rcs Availability
+12-20 09:24:11.207   379   461 D AudioFlinger: mixer(0x778990d24040) throttle end: throttle time(35)
+12-20 09:24:11.207  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534101
+12-20 09:24:11.214  2887  5583 I CarrierServices: [98] dtf.b: Bugle has minimum required RCS permissions: true
+12-20 09:24:11.215  6658  7286 D abkp    : Starting download: https://c.tenor.com/mHn8qmF0jd8AAAAk/tenor.gif
+12-20 09:24:11.215  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/mHn8qmF0jd8AAAAk/tenor.gif)
+12-20 09:24:11.243  6658  7307 D abkp    : Starting download: https://c.tenor.com/L-cr_zEMUKIAAAAk/tenor.gif
+12-20 09:24:11.243  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/L-cr_zEMUKIAAAAk/tenor.gif)
+12-20 09:24:11.255  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534102
+12-20 09:24:11.272  6658  7285 D abkp    : Starting download: https://c.tenor.com/d9jjVFcaM88AAAAk/tenor.gif
+12-20 09:24:11.272  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/d9jjVFcaM88AAAAk/tenor.gif)
+12-20 09:24:11.342  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534103
+12-20 09:24:11.344  6658  7286 D abkp    : Starting download: https://c.tenor.com/CAwnO7U1PuUAAAAk/tenor.gif
+12-20 09:24:11.344  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/CAwnO7U1PuUAAAAk/tenor.gif)
+12-20 09:24:11.386  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534105
+12-20 09:24:11.409  6658  7307 D abkp    : Starting download: https://c.tenor.com/MNVpjI3peqUAAAAk/tenor.gif
+12-20 09:24:11.409  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/MNVpjI3peqUAAAAk/tenor.gif)
+12-20 09:24:11.467  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534106
+12-20 09:24:11.472  6658  7286 D abkp    : Starting download: https://c.tenor.com/AUCaj-n1RScAAAAk/tenor.gif
+12-20 09:24:11.472  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/AUCaj-n1RScAAAAk/tenor.gif)
+12-20 09:24:11.486  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534104
+12-20 09:24:11.487  6658  7307 D abkp    : Starting download: https://c.tenor.com/MdGCDaD6Wa8AAAAk/tenor.gif
+12-20 09:24:11.487  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/MdGCDaD6Wa8AAAAk/tenor.gif)
+12-20 09:24:11.503  5826  5933 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10151; state: DISABLED
+12-20 09:24:11.504  5237  7296 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10135; state: ENABLED
+12-20 09:24:11.540  1185  1205 I .gms.persisten: Background young concurrent copying GC freed 155592(7675KB) AllocSpace objects, 68(3380KB) LOS objects, 32% free, 14MB/21MB, paused 45us total 704.033ms
+12-20 09:24:11.554  2006  2343 I EngineIdGenerator: Refusing EXCLUSIVE task 24, it is already pending. Try again in 348 seconds.
+12-20 09:24:11.555  2006  2343 I ModelDownloadListener: Schdedule model download
+12-20 09:24:11.558  2006  2006 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPDATE_HOTWORD_MODELS.
+12-20 09:24:11.559  2006  2343 I OpaEligibilityChecker: send OpaEligibilityChange broadcast to CommonBroadcastReceiver
+12-20 09:24:11.563  2006  2314 W SearchServiceCore: Abort, client detached.
+12-20 09:24:11.563  2006  2314 W SearchServiceCore: Abort, client detached.
+12-20 09:24:11.569  2006  2349 I FedAssExpListener: Fed-ass not supported for signed out users.
+12-20 09:24:11.570  2887  5583 I CarrierServices: [98] dtf.a: Rcs is enabled from user settings: true
+12-20 09:24:11.572  2006  2349 I FedAssExpListener: Successfully processed experiments changed.
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.a(SourceFile:25)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.j.a(SourceFile:1)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.i.i.run(Unknown Source:2)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.l.a.l.call(Unknown Source:2)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at com.google.apps.tiktok.concurrent.aq.run(SourceFile:1)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at com.google.apps.tiktok.concurrent.f.run(Unknown Source:3)
+12-20 09:24:11.577  2006  2343 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:923)
+12-20 09:24:11.637   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-20 09:24:11.645  7438  7438 I Gralloc4: mapper 4.x is not supported
+12-20 09:24:11.656  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534108
+12-20 09:24:11.749  6658  7285 D abkp    : Starting download: https://c.tenor.com/RQcrdyXkM2YAAAAk/tenor.gif
+12-20 09:24:11.749  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/RQcrdyXkM2YAAAAk/tenor.gif)
+12-20 09:24:11.754  7438  7438 D HostConnection: createUnique: call
+12-20 09:24:11.754  7438  7438 D HostConnection: HostConnection::get() New Host Connection established 0x7d369969c510, tid 7438
+12-20 09:24:11.784  7438  7438 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-20 09:24:11.795  2887  5583 I CarrierServices: [98] dtf.c: Bugle is default SMS app: true
+12-20 09:24:11.899  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534109
+12-20 09:24:11.987  2006  6779 I ModelDownloadController: requestHotwordModelUpdate modelType-2 modelLocale-en-US
+12-20 09:24:11.987  2006  6779 I ModelDownloadController: shouldDownloadModel: modelLocale is en-US
+12-20 09:24:11.987  2006  6779 I ModelDownloadController: We already downloaded model from given location.
+12-20 09:24:11.987  2006  6779 I ModelDownloadController: Model download not requested.
+12-20 09:24:11.988  2006  2314 W SearchServiceCore: Abort, client detached.
+12-20 09:24:11.988  2006  2314 W SearchServiceCore: Abort, client detached.
+12-20 09:24:12.037  2887  5583 W CarrierServices: [98] dvk.a: No config URL. RCS will be disabled!
+12-20 09:24:12.037  2887  5583 I CarrierServices: [98] ekb.b: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: false
+12-20 09:24:12.103  6658  7307 D abkp    : Starting download: https://c.tenor.com/GEfom6TUKQIAAAAk/tenor.gif
+12-20 09:24:12.103  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/GEfom6TUKQIAAAAk/tenor.gif)
+12-20 09:24:12.105  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534107
+12-20 09:24:12.105  6658  7285 D abkp    : Starting download: https://c.tenor.com/jPgPgvg4CjoAAAAk/tenor.gif
+12-20 09:24:12.105  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/jPgPgvg4CjoAAAAk/tenor.gif)
+12-20 09:24:12.136  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534110
+12-20 09:24:12.150  1425  2699 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=32 [CONTEXT service_id=21 ]
+12-20 09:24:12.150  1425  2692 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=agsa_icing_connection serviceId=33 [CONTEXT service_id=21 ]
+12-20 09:24:12.162  6658  7286 D abkp    : Starting download: https://c.tenor.com/CSkw57W8v1wAAAAk/tenor.gif
+12-20 09:24:12.162  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/CSkw57W8v1wAAAAk/tenor.gif)
+12-20 09:24:12.194  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534112
+12-20 09:24:12.243  6658  6733 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 86, <2: 182, <4: 75, <8: 105, <16: 180, <32: 170, <64: 132, <128: 116, <256: 62, <512: 17, <1024: 6, <2048: 1, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-20 09:24:12.249  1185  7396 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Updating password complexity components state.
+12-20 09:24:12.249  1185  7396 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.admin.DeviceAdminReceiver
+12-20 09:24:12.250  1185  7396 I Auth    : [AuthManaged,PasswordComplexityHelperImpl] Disabling com.google.android.gms.auth.managed.ui.SetNewPasswordActivity
+12-20 09:24:12.262  1425  7420 I ChromeSync: [Sync,SyncIntentOperation] Handling the intent: Intent { act=com.google.android.gms.phenotype.COMMITTED flg=0x10 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-20 09:24:12.264   502  1882 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-20 09:24:12.266   379   446 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-20 09:24:12.266   379   446 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-20 09:24:12.275  1185  7396 I PTCommittedOperation: Receive new configuration for com.google.android.gms.contextmanager
+12-20 09:24:12.289  1425  6453 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-20 09:24:12.349  1425  7420 I MdiSyncModule: flag handling is skipping irrelevant intent.
+12-20 09:24:12.368  2006  2314 W SearchServiceCore: Abort, client detached.
+12-20 09:24:12.373  1425  7420 W ModuleInitIntentOp: Dropping unexpected action com.google.android.gms.phenotype.COMMITTED
+12-20 09:24:12.420  2887  2999 W gle.android.im: Long monitor contention with owner AsyncTask #8 (5583) at android.content.IContentProvider android.app.ActivityThread.acquireExistingProvider(android.content.Context, java.lang.String, int, boolean)(ActivityThread.java:6942) waiters=0 in boolean android.app.ActivityThread.releaseProvider(android.content.IContentProvider, boolean) for 268ms
+12-20 09:24:12.444  6658  7307 D abkp    : Starting download: https://c.tenor.com/gOG397-puAsAAAAk/tenor.gif
+12-20 09:24:12.444  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/gOG397-puAsAAAAk/tenor.gif)
+12-20 09:24:12.450  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534111
+12-20 09:24:12.502  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534113
+12-20 09:24:12.516  6658  7286 D abkp    : Starting download: https://c.tenor.com/fynlBjSoN7kAAAAk/tenor.gif
+12-20 09:24:12.516  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/fynlBjSoN7kAAAAk/tenor.gif)
+12-20 09:24:12.536  2887  5583 I CarrierServices: [98] chn.h: BindingManager: binding and reset P/H Flag stay same
+12-20 09:24:12.634  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534114
+12-20 09:24:12.637  6658  7285 D abkp    : Starting download: https://c.tenor.com/wCB5JtcL9k4AAAAk/tenor.gif
+12-20 09:24:12.637  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/wCB5JtcL9k4AAAAk/tenor.gif)
+12-20 09:24:12.655  1425  6453 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-20 09:24:12.657  2887  5583 I CarrierServices: [98] dsd.a: RcsAvailabilityManager: Rcs Availability still DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)
+12-20 09:24:12.659  1425  6453 W Icing   : No valid account for uploading user actions [CONTEXT service_id=21 ]
+12-20 09:24:12.670  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534115
+12-20 09:24:12.671  6658  7286 D abkp    : Starting download: https://c.tenor.com/1NpGDEgyc98AAAAk/tenor.gif
+12-20 09:24:12.671  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/1NpGDEgyc98AAAAk/tenor.gif)
+12-20 09:24:12.718  1425  6453 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0 [CONTEXT service_id=21 ]
+12-20 09:24:12.726  6658  7307 D abkp    : Starting download: https://c.tenor.com/Aq48a65922EAAAAk/tenor.gif
+12-20 09:24:12.726  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/Aq48a65922EAAAAk/tenor.gif)
+12-20 09:24:12.728  1734  2990 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/Download/07_brak_polaczenia.png flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-20 09:24:12.748  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534116
+12-20 09:24:12.724  1734  1734 W com.google.android.providers.media.module: type=1400 audit(0.0:273): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=28392 scontext=u:r:mediaprovider_app:s0:c161,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.google.android.providers.media.module
+12-20 09:24:12.785   502   541 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-20 09:24:12.786   502   541 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-20 09:24:12.788  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534117
+12-20 09:24:12.790  6658  7285 D abkp    : Starting download: https://c.tenor.com/ef41wTywedgAAAAk/tenor.gif
+12-20 09:24:12.790  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/ef41wTywedgAAAAk/tenor.gif)
+12-20 09:24:12.802  6176  6176 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@7b05de6 in: PAUSED
+12-20 09:24:12.802  6176  6176 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=pl.magazyn.skaner.MainActivity@7b05de6
+12-20 09:24:12.833  1734  2990 W ModernMediaScanner: Failed to visit /sdcard/Download/07_brak_polaczenia.png: java.nio.file.AccessDeniedException: /sdcard/Download/07_brak_polaczenia.png
+12-20 09:24:12.834  1734  2990 I MediaProvider: Scanned internal due to REASON_DEMAND, found 0 items in 106ms, 0 inserts 0 updates 0 deletes
+12-20 09:24:12.835  1734  2990 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/Download/07_brak_polaczenia.png flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-20 09:24:12.914  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534118
+12-20 09:24:12.919  6658  7307 D abkp    : Starting download: https://c.tenor.com/Q-QaNnhrdpMAAAAk/tenor.gif
+12-20 09:24:12.919  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/Q-QaNnhrdpMAAAAk/tenor.gif)
+12-20 09:24:12.981  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534119
+12-20 09:24:13.040  6658  7285 D abkp    : Starting download: https://c.tenor.com/XL-Oqt3d6NcAAAAk/tenor.gif
+12-20 09:24:13.040  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/XL-Oqt3d6NcAAAAk/tenor.gif)
+12-20 09:24:12.724  1734  1734 W com.google.android.providers.media.module: type=1400 audit(0.0:274): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=28392 scontext=u:r:mediaprovider_app:s0:c161,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.google.android.providers.media.module
+12-20 09:24:13.049  6658  7307 D abkp    : Starting download: https://c.tenor.com/IjU5mwLSBB8AAAAk/tenor.gif
+12-20 09:24:13.049  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/IjU5mwLSBB8AAAAk/tenor.gif)
+12-20 09:24:13.092  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534120
+12-20 09:24:13.095  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534121
+12-20 09:24:13.135  6658  7286 D abkp    : Starting download: https://c.tenor.com/z-FczidyrWEAAAAk/tenor.gif
+12-20 09:24:13.135  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/z-FczidyrWEAAAAk/tenor.gif)
+12-20 09:24:13.136   502   541 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_CANCELLED
+12-20 09:24:12.724  1734  1734 W com.google.android.providers.media.module: type=1400 audit(0.0:275): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=28392 scontext=u:r:mediaprovider_app:s0:c161,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.google.android.providers.media.module
+12-20 09:24:13.180  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534122
+12-20 09:24:12.724  1734  1734 W com.google.android.providers.media.module: type=1400 audit(0.0:277): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=28392 scontext=u:r:mediaprovider_app:s0:c161,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.google.android.providers.media.module
+12-20 09:24:13.206  6658  7285 D abkp    : Starting download: https://c.tenor.com/sRGmaFiObpEAAAAk/tenor.gif
+12-20 09:24:13.206  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/sRGmaFiObpEAAAAk/tenor.gif)
+12-20 09:24:12.724  1734  1734 W com.google.android.providers.media.module: type=1400 audit(0.0:278): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=28392 scontext=u:r:mediaprovider_app:s0:c161,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.google.android.providers.media.module
+12-20 09:24:13.261  6658  7307 D abkp    : Starting download: https://c.tenor.com/99ocPzxp960AAAAk/tenor.gif
+12-20 09:24:13.261  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/99ocPzxp960AAAAk/tenor.gif)
+12-20 09:24:12.724  1734  1734 W com.google.android.providers.media.module: type=1400 audit(0.0:279): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=28392 scontext=u:r:mediaprovider_app:s0:c161,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.google.android.providers.media.module
+12-20 09:24:13.668  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534123
+12-20 09:24:13.682  6658  7286 D abkp    : Starting download: https://c.tenor.com/CqsQZ7nURzQAAAAk/tenor.gif
+12-20 09:24:13.682  6658  7286 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/CqsQZ7nURzQAAAAk/tenor.gif)
+12-20 09:24:13.684  6658  7307 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534124
+12-20 09:24:13.707  6658  7285 D abkp    : Starting download: https://c.tenor.com/vTq_MrD5b1kAAAAk/tenor.gif
+12-20 09:24:13.707  6658  7285 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/vTq_MrD5b1kAAAAk/tenor.gif)
+12-20 09:24:13.842   502  1885 W system_server: Long monitor contention with owner android.anim (542) at void com.android.server.wm.TaskChangeNotificationController.forAllLocalListeners(com.android.server.wm.TaskChangeNotificationController$TaskStackConsumer, android.os.Message)(TaskChangeNotificationController.java:351) waiters=2 in int com.android.server.wm.ActivityTaskManagerService.getLastResumedActivityUserId() for 154ms
+12-20 09:24:13.851   502   541 W system_server: Long monitor contention with owner android.anim (542) at void com.android.server.wm.TaskChangeNotificationController.forAllLocalListeners(com.android.server.wm.TaskChangeNotificationController$TaskStackConsumer, android.os.Message)(TaskChangeNotificationController.java:351) waiters=0 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 183ms
+12-20 09:24:13.864  6658  7286 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534125
+12-20 09:24:13.908   502  6278 D HostConnection: HostConnection::get() New Host Connection established 0x79f00d869190, tid 6278
+12-20 09:24:13.967  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Use cases [androidx.camera.core.Preview-a159d5f1-b747-4c4c-aa36-5b3071b0d410176208046, androidx.camera.core.ImageAnalysis-351afee3-4a60-4cd1-9b16-fe6330ca98f494885455] now DETACHED for camera
+12-20 09:24:13.967  6176  6220 D UseCaseAttachState: All use case: [] for camera: 1
+12-20 09:24:13.967  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Resetting Capture Session
+12-20 09:24:13.971  6658  7285 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1797758534126
+12-20 09:24:13.977  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Releasing session in state OPENED
+12-20 09:24:13.977  6176  6220 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-20 09:24:13.978  6176  6220 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-20 09:24:13.978  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Closing camera.
+12-20 09:24:13.978  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Transitioning camera internal state: OPENED --> CLOSING
+12-20 09:24:13.978  6176  6220 D CameraStateRegistry: Recalculating open cameras:
+12-20 09:24:13.978  6176  6220 D CameraStateRegistry: Camera                                       State
+12-20 09:24:13.978  6176  6220 D CameraStateRegistry: -------------------------------------------------------------------
+12-20 09:24:13.978  6176  6220 D CameraStateRegistry: Camera@40dc69[id=1]                          CLOSING
+12-20 09:24:13.978  6176  6220 D CameraStateRegistry: -------------------------------------------------------------------
+12-20 09:24:13.978  6176  6220 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-20 09:24:13.978  6176  6220 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-20 09:24:13.978  6176  6220 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-20 09:24:13.978  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Resetting Capture Session
+12-20 09:24:13.978  6176  6220 D Camera2CameraImpl: {Camera@40dc69[id=1]} Releasing session in state CLOSING
+12-20 09:24:13.979  6176  6220 D CaptureSession: onSessionFinished()
+12-20 09:24:13.979  6658  7307 D abkp    : Starting download: https://c.tenor.com/agHN4oO4YH8AAAAk/tenor.gif
+12-20 09:24:13.979  6658  7307 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/agHN4oO4YH8AAAAk/tenor.gif)
+12-20 09:24:13.980   298  6279 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-20 09:24:13.983   346   346 E Layer   : [Surface(name=Task=73)/@0x5c9edf9 - animation-leash#0] No local sync point found
+12-20 09:24:13.983   346   346 E Layer   : [Surface(name=Task=73)/@0x5c9edf9 - animation-leash#0] No local sync point found
+12-20 09:24:13.983   346   346 E Layer   : [Surface(name=Task=1)/@0xdf6f765 - animation-leash#0] No local sync point found
+12-20 09:24:13.983   346   346 E Layer   : [Surface(name=Task=1)/@0xdf6f765 - animation-leash#0] No local sync point found
+12-20 09:24:14.071   502  6278 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-20 09:24:14.089   502  6278 D EGL_emulation: eglCreateContext: 0x79effd912d50: maj 3 min 0 rcv 3
+12-20 09:24:14.095   502  6278 D EGL_emulation: eglMakeCurrent: 0x79effd912d50: ver 3 0 (tinfo 0x79ef9d9a4f80) (first time)
+12-20 09:24:14.127   425   754 I Camera3-Device: disconnectImpl: E
+12-20 09:24:14.127   425   754 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (67) samples:
+12-20 09:24:14.127   425   754 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-20 09:24:14.127   425   754 I CameraLatencyHistogram:      94.03   2.99   0.00   1.49   1.49   0.00   0.00   0.00   0.00   0.00 (%)
+12-20 09:24:14.127   425   754 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now AVAILABLE_OFF
+12-20 09:24:14.127   425   754 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-20 09:24:14.129  6176  6176 D SurfaceViewImpl: Surface destroyed.
+12-20 09:24:14.129  6176  6176 D SurfaceViewImpl: Surface closed androidx.camera.core.SurfaceRequest@5176861
+12-20 09:24:14.129  6176  6176 D DeferrableSurface: surface closed,  useCount=2 closed=true androidx.camera.core.SurfaceRequest$2@8cb2f86
+12-20 09:24:14.130  6176  6176 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@7b05de6 in: STOPPED
+12-20 09:24:14.130  6176  6176 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=pl.magazyn.skaner.MainActivity@7b05de6
+12-20 09:24:14.131  6176  6176 D DeferrableSurface: surface closed,  useCount=0 closed=true androidx.camera.core.processing.SurfaceEdge$SettableSurface@ca3b1ba
+12-20 09:24:14.131  6176  6176 D DeferrableSurface: Surface terminated[total_surfaces=2, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@ca3b1ba}
+12-20 09:24:14.131  6176  6176 D DeferrableSurface: use count-1,  useCount=1 closed=true androidx.camera.core.SurfaceRequest$2@8cb2f86
+12-20 09:24:14.131  6176  6176 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@b899e3
+12-20 09:24:14.158  6176  6176 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@7b05de6 in: DESTROYED
+12-20 09:24:14.159  6176  6176 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-20 09:24:14.167  6176  6196 I TestRunner: finished: e_brak_polaczenia_z_komputerem(pl.magazyn.skaner.FlowTest)
