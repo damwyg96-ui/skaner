@@ -18,11 +18,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Testy odbiornika (Windows PowerShell 5.1)
+      - name: Testy odbiornika - stary plik bez makr v20 (Windows PowerShell 5.1)
         id: t
         continue-on-error: true
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\receiver-tests.ps1 > test-receiver.log 2>&1
+
+      - name: Testy odbiornika - szybka sciezka (makra v20, SKANER_FAST=1)
+        id: tf
+        continue-on-error: true
+        shell: cmd
+        run: |
+          set SKANER_FAST=1
+          powershell -NoProfile -ExecutionPolicy Bypass -File tests\receiver-tests.ps1 > test-receiver-fast.log 2>&1
 
       - name: Publish test log
         if: always()
@@ -30,6 +38,7 @@ jobs:
         run: |
           mkdir -p /tmp/out
           cp test-receiver.log /tmp/out/ || true
+          cp test-receiver-fast.log /tmp/out/ || true
           cd /tmp/out
           git init -q
           git checkout -q -b test-receiver
@@ -40,6 +49,6 @@ jobs:
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" test-receiver
 
       - name: Fail when tests failed
-        if: steps.t.outcome == 'failure'
+        if: steps.t.outcome == 'failure' || steps.tf.outcome == 'failure'
         shell: bash
         run: exit 1

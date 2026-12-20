@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.3.2)
+#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.3.3)
 #  - wpisuje kody z telefonu (z Enterem) w aktywne okno Excela,
 #  - odsyla do telefonu nazwe i stan produktu z arkusza "Baza",
 #  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc,
@@ -61,6 +61,21 @@ public class SkanerWin32 {
         }
         return 0;
     }
+    // Wiersz Bazy A:J przekazany przez makro (od indeksu start: puste = brak, "n123.5" = liczba, "sTekst" = tekst) jako tablica 2D
+    // indeksowana od 1 - taka sama jak Range.Value2 z Excela.
+    public static object[,] ParseRow(string[] f, int start) {
+        Array a = Array.CreateInstance(typeof(object), new int[] { 1, 10 }, new int[] { 1, 1 });
+        for (int i = 0; i < 10; i++) {
+            string t = (start + i < f.Length) ? f[start + i] : "";
+            object val = null;
+            if (t.Length > 0) {
+                if (t[0] == 'n') { double d; if (double.TryParse(t.Substring(1), NumberStyles.Float, CultureInfo.InvariantCulture, out d)) val = d; }
+                else if (t[0] == 's') val = t.Substring(1);
+            }
+            a.SetValue(val, 1, i + 1);
+        }
+        return (object[,])a;
+    }
     // Ostatni wiersz (liczony od 1 = pierwszy wiersz zakresu) z niepusta wartoscia; naglowek (wiersz 1) pomijany; 1 = brak danych.
     public static int LastNonEmpty(object[,] v) {
         int lb = v.GetLowerBound(0), ub = v.GetUpperBound(0), lc = v.GetLowerBound(1);
@@ -99,6 +114,12 @@ $script:TmBusy = 0
 $script:BusyUntil = [DateTime]::MinValue
 # Ile operacji z telefonu wykonano od ostatniego zapisu pliku (do informacji "niezapisane operacje" w aplikacji).
 $script:OpsBezZapisu = 0
+# Szybka sciezka (skoroszyt v20): jedno wywolanie makra zamiast kilkudziesieciu wywolan Excela z zewnatrz.
+$script:FastWb = ""                          # nazwa skoroszytu z makrami v20 (pamiec podreczna; czyszczona przy bledzie)
+$script:FastOffUntil = [DateTime]::MinValue  # do kiedy nie probowac szybkiej sciezki (np. stary plik bez makr v20)
+$script:UsedFast = $false                    # czy biezace polecenie obsluzono szybkim makrem
+$script:FastMeasured = $false
+$Sep1 = [char[]]@([char]1)
 
 # Excel bywa chwilowo zajety (np. zapisuje plik w tle) - wtedy odrzuca wywolania. Zwraca $true, gdy po krotkiej
 # pauzie warto sprobowac jeszcze raz; $false, gdy czas oczekiwania dla tego polecenia minal.
@@ -335,6 +356,27 @@ function Get-Context([string]$kod) {
 
 # Wstawia ilosc w pole C3 aktywnego arkusza Skanowanie/Usuwanie (uruchamia makro Excela).
 function Set-Quantity([double]$q) {
+    $f = Invoke-Fast "TelefonIlosc" @($q) $true
+    if ($f.Ok) {
+        $p = $f.Text.Split($Sep1)
+        if ($p[0] -eq "OK") {
+            $it = ""
+            if ($p.Count -ge 3) { $it = $p[2] }
+            $tx = ""
+            if ($p.Count -ge 2) { $tx = $p[1] }
+            return @{ Ok = $true; Busy = $false; Text = $tx; Item = $it }
+        }
+        if ($p[0] -eq "ERR") { return @{ Ok = $false; Busy = $false; Text = ($(if ($p.Count -ge 2) { $p[1] } else { "Excel nie przyjął ilości." })) } }
+        if ($p[0] -ne "OTHERWB") {
+            # nieznana odpowiedz makra: nie wiadomo, czy ilosc zostala wpisana - nie powtarzamy operacji starą sciezka
+            return @{ Ok = $false; Busy = $false; Text = "Nie udało się potwierdzić zapisu ilości (nieoczekiwana odpowiedź Excela). Sprawdź stan produktu na komputerze, zanim powtórzysz operację." }
+        }
+        $script:FastWb = ""     # aktywny inny skoroszyt (makro nic nie zrobilo) - stara sciezka sama go znajdzie
+    } elseif ($f.Reason -eq "BUSY") {
+        return @{ Ok = $false; Busy = $true; Text = "" }
+    } elseif ($f.Reason -eq "FAIL") {
+        return @{ Ok = $false; Busy = $false; Text = "Nie udało się potwierdzić zapisu ilości (Excel nie odpowiedział). Sprawdź stan produktu na komputerze, zanim powtórzysz operację." }
+    }
     $xl = Get-Excel
     if ($null -eq $xl) { return @{ Ok = $false; Busy = $false; Text = "Odbiornik nie widzi otwartego Excela." } }
     $ws = $null
@@ -429,6 +471,136 @@ function Run-Macro($xl, $wb, [string]$name) {
     return ,$r
 }
 
+# Uruchamia makro z argumentami (Application.Run); ponawia, gdy Excel jest zajety (odrzucone wywolanie nie zostalo wykonane).
+function Invoke-RunArgs($xl, [string]$full, [object[]]$margs) {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $a = @($full)
+    if ($null -ne $margs) { $a += $margs }
+    while ($true) {
+        try {
+            $r = $xl.GetType().InvokeMember("Run", [System.Reflection.BindingFlags]::InvokeMethod, $null, $xl, $a)
+            break
+        } catch {
+            if ((Test-ComBusy $_.Exception) -and (Wait-Busy)) { continue }
+            $script:TmCom += $sw.ElapsedMilliseconds
+            throw
+        }
+    }
+    $script:TmCom += $sw.ElapsedMilliseconds
+    return ,$r
+}
+
+# Jednorazowy pomiar: ile trwa jedno wywolanie Excela z zewnatrz (wiersz w oknie i w odbiornik-czasy.txt).
+function Measure-ExcelCall($xl) {
+    if ($script:FastMeasured) { return }
+    $script:FastMeasured = $true
+    try {
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        for ($i = 0; $i -lt 5; $i++) { $null = Get-P $xl "Hwnd" }
+        $ms = [math]::Round($sw.ElapsedMilliseconds / 5.0)
+        $t = "pomiar: jedno wywolanie Excela z zewnatrz trwa srednio " + $ms + " ms"
+        Write-Host ((Stamp) + "  " + $t) -ForegroundColor DarkGray
+        if ($ZapisujCzasy -and $null -ne $PlikCzasow) {
+            try { Add-Content -LiteralPath $PlikCzasow -Value ((Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "  " + $t) -Encoding UTF8 } catch { }
+        }
+    } catch { }
+}
+
+# Uruchamia szybkie makro skoroszytu v20 jednym wywolaniem. Wynik: @{ Ok; Text } (Text = pola rozdzielone znakiem o kodzie 1)
+# albo @{ Ok = $false; Reason = NOFAST (brak makr - uzyj starej sciezki) | BUSY (Excel zajety) | NOCOM (brak Excela/skoroszytu) | FAIL (tylko $mut) }.
+# $mut = makro zmienia dane (wpisanie ilosci): nieznany blad NIE jest ponawiany ani zastepowany stara sciezka, zeby nie dopisac ilosci drugi raz.
+function Invoke-Fast([string]$macro, [object[]]$margs = @(), [bool]$mut = $false) {
+    if ([DateTime]::UtcNow -lt $script:FastOffUntil) { return @{ Ok = $false; Reason = "NOFAST" } }
+    $xl = Get-Excel
+    if ($null -eq $xl) { return @{ Ok = $false; Reason = "NOCOM" } }
+    for ($proba = 0; $proba -lt 2; $proba++) {
+        try {
+            if ($script:FastWb -eq "") {
+                $wb = Find-Book $xl
+                if ($null -eq $wb) { return @{ Ok = $false; Reason = "NOCOM" } }
+                $script:FastWb = [string](Get-P $wb "Name")
+                Measure-ExcelCall $xl
+            }
+            $r = Invoke-RunArgs $xl ("'" + $script:FastWb + "'!" + $macro) $margs
+            $script:UsedFast = $true
+            return @{ Ok = $true; Text = [string]$r }
+        } catch {
+            if (Test-ComBusy $_.Exception) { return @{ Ok = $false; Reason = "BUSY" } }
+            $brak = (Test-MacroMissing $_.Exception)
+            $msg = $_.Exception.Message
+            $script:FastWb = ""
+            if ($mut -and -not $brak) { return @{ Ok = $false; Reason = "FAIL"; Text = $msg } }
+            if ($proba -ge 1 -or (-not $brak)) {
+                $script:FastOffUntil = [DateTime]::UtcNow.AddSeconds(30)
+                return @{ Ok = $false; Reason = "NOFAST" }
+            }
+        }
+    }
+    return @{ Ok = $false; Reason = "NOFAST" }
+}
+
+# To samo co Get-Context, ale jednym wywolaniem makra TelefonStan (razem z szukaniem kodu w Bazie i danymi znalezionego wiersza).
+# $null = szybka sciezka niedostepna albo aktywny jest inny skoroszyt - wtedy wolajacy uzywa Get-Context.
+function Get-ContextFast([string]$kod) {
+    $cands = ""
+    if (-not [string]::IsNullOrEmpty($kod)) {
+        $kandydaci = @($kod)
+        if ($kod -match '^[0-9]{12}$') { $kandydaci += ("0" + $kod) }
+        if ($kod -match '^0[0-9]{12}$') { $kandydaci += $kod.Substring(1) }
+        $cands = ($kandydaci -join "|")
+    }
+    $c = @{ Status = "COM"; Mode = "OTHER"; Sheet = ""; Row = 0; Code = ""; Name = ""; Stock = ""; Unit = ""; Price = ""; Vat = ""; Saved = ""; Last = ""; Ver = 0 }
+    $f = Invoke-Fast "TelefonStan" @($cands)
+    if (-not $f.Ok) {
+        if ($f.Reason -eq "BUSY") { $c.Status = "BUSY"; return $c }
+        if ($f.Reason -eq "NOCOM") { $c.Status = "NOCOM"; return $c }
+        return $null
+    }
+    $p = $f.Text.Split($Sep1)
+    if ($p.Count -lt 10 -or $p[0] -ne "OK") { return $null }
+    if ($p[1] -ne "1") { return $null }
+
+    $fg = [SkanerWin32]::GetForegroundWindow().ToInt64()
+    $hw = [int64]0
+    [void][int64]::TryParse($p[5], [ref]$hw)
+    $excelFocused = Test-SameApp $fg $hw
+
+    $c.Saved = "0"
+    if ($p[6] -eq "1") { $c.Saved = "1" }
+    $full = $p[7]
+    if ($full -ne "" -and [System.IO.File]::Exists($full)) { try { $c.Last = [System.IO.File]::GetLastWriteTime($full).ToString("HH:mm:ss") } catch { } }
+    $ver = 0
+    [void][int]::TryParse($p[8], [ref]$ver)
+    $c.Ver = $ver
+
+    $arkusz = $p[2]
+    if ($arkusz -eq "Skanowanie") { $c.Sheet = "ADD" } elseif ($arkusz -eq "Usuwanie") { $c.Sheet = "REMOVE" } elseif ($arkusz -eq "Nowy produkt") { $c.Sheet = "NEWPROD"; $c.Mode = "NEWPROD" } else { $c.Sheet = "OTHER" }
+    if ($c.Sheet -eq "ADD" -or $c.Sheet -eq "REMOVE") {
+        $row = 0; $col = 0
+        [void][int]::TryParse($p[3], [ref]$row)
+        [void][int]::TryParse($p[4], [ref]$col)
+        if ($row -eq 3 -and $col -eq 3) { $c.Status = "WAITING"; return $c }
+        if ($row -eq 3 -and $col -eq 2) { $c.Mode = $c.Sheet }
+    }
+    if ([string]::IsNullOrEmpty($kod)) { return $c }
+    if ((-not $excelFocused) -and $c.Mode -ne "NEWPROD") { $c.Status = "FOCUS"; return $c }
+
+    $zn = 0
+    [void][int]::TryParse($p[9], [ref]$zn)
+    if ($zn -eq 0) { $c.Status = "NOTFOUND"; return $c }
+    $v1 = [SkanerWin32]::ParseRow([string[]]$p, 10)
+    $i = Get-RowInfo $v1 1 $zn
+    $c.Row   = $zn
+    $c.Code  = $i.Code
+    $c.Name  = $i.Name
+    $c.Stock = $i.Stock
+    $c.Unit  = $i.Unit
+    $c.Price = $i.Price
+    $c.Vat   = $i.Vat
+    $c.Status = "FOUND"
+    return $c
+}
+
 function Switch-Sheet($wb, [string]$nazwa) {
     $ws = Get-P (Get-P $wb "Worksheets") "Item" @($nazwa)
     $null = $wb.Activate()
@@ -448,6 +620,14 @@ function Get-ActiveScanSheet($xl, $wb) {
 
 # Przelacza arkusz na Skanowanie (ADD) albo Usuwanie (REMOVE) i czysci oczekujace pozycje.
 function Switch-Mode([string]$mode) {
+    $f = Invoke-Fast "TelefonTryb" @($mode)
+    if ($f.Ok) {
+        $p = $f.Text.Split($Sep1)
+        if ($p[0] -eq "OK") { return @{ Ok = $true; Busy = $false; Text = $mode } }
+        if ($p[0] -eq "ERR") { return (Result-Err ($(if ($p.Count -ge 2) { $p[1] } else { "Nie udało się przełączyć trybu." }))) }
+    } elseif ($f.Reason -eq "BUSY") {
+        return (Result-Busy)
+    }
     return (Invoke-Xl {
         param($xl, $wb, $mode)
         $cel = "Skanowanie"
@@ -523,6 +703,32 @@ function Pick-Product([int]$row, $nazwa = $null) {
         if ($arkusz -eq "Usuwanie") { $tryb = "REMOVE" }
         return @{ Ok = $true; Busy = $false; Text = ""; Info = $info; Mode = $tryb }
     } @{ Row = $row; Name = $nazwa })
+}
+
+# Wybor produktu z listy telefonu jednym wywolaniem makra TelefonWybierz (sprawdza tez wiersz, nazwe, arkusz i kursor w C3).
+# $null = szybka sciezka niedostepna (wolajacy uzywa Get-Context + Pick-Product). Wynik jak z Pick-Product, plus Waiting = kursor czeka w polu Ilosc.
+function Select-ProductFast([int]$row, $nazwa) {
+    $n = ""
+    if ($null -ne $nazwa) { $n = [string]$nazwa }
+    $f = Invoke-Fast "TelefonWybierz" @($row, $n)
+    if (-not $f.Ok) {
+        if ($f.Reason -eq "BUSY") { return (Result-Busy) }
+        return $null
+    }
+    $p = $f.Text.Split($Sep1)
+    $txt = ""
+    if ($p.Count -ge 2) { $txt = $p[1] }
+    switch ($p[0]) {
+        "OK" {
+            $v = [SkanerWin32]::ParseRow([string[]]$p, 2)
+            $info = Get-RowInfo $v 1 $row
+            return @{ Ok = $true; Busy = $false; Text = ""; Info = $info; Mode = $txt }
+        }
+        "STALE" { return (Result-Stale $txt) }
+        "BUSY"  { return @{ Ok = $false; Busy = $false; Waiting = $true; Text = "" } }
+        "ERR"   { return (Result-Err $txt) }
+        default { $script:FastWb = ""; return $null }
+    }
 }
 
 # Sprawdza dane nowego produktu tak samo jak makro w Excelu. Zwraca tekst bledu albo $null.
@@ -896,6 +1102,7 @@ function Handle-Line([string]$line) {
     # ile mozna czekac na zajety Excel: PING i CANCEL od razu (telefon odpytuje co kilka sekund), operacje zapisujace dluzej
     $script:TmCom = 0
     $script:TmBusy = 0
+    $script:UsedFast = $false
     $czekaj = $BusyWaitMs
     if ($cmd -ceq "PING" -or $cmd -ceq "CANCEL") { $czekaj = 0 }
     elseif ($cmd -ceq "QTY" -or $cmd -ceq "UNDO" -or $cmd -ceq "ADDPROD" -or $cmd -ceq "EDITPROD" -or $cmd -ceq "ASSIGNCODE" -or $cmd -ceq "ZEROALL" -or $cmd -ceq "SAVE") { $czekaj = $BusyWaitMs * 2 }
@@ -926,19 +1133,29 @@ function Handle-Line([string]$line) {
     }
 
     if ($cmd -ceq "PING") {
-        $ctx = Get-Context ""
         $status = "COM"
         $sheet = "NONE"
-        if ($ctx.Status -eq "NOCOM") { $status = "NOCOM" } elseif ($ctx.Sheet -ne "") { $sheet = $ctx.Sheet }
         $mac = 0
-        if ($payload -ceq "FULL" -and $status -eq "COM") { $mac = Get-MacroVersion }
         # stan zapisu pliku (od protokolu 7): zapisany 1/0, godzina ostatniego zapisu, ile operacji z telefonu czeka na zapis
         $sv = ""; $lastSave = ""
-        if ($status -eq "COM" -and $ctx.Status -ne "BUSY") {
-            $rs = Invoke-Xl { param($xl, $wb, $a) return @{ Ok = $true; Busy = $false; Text = ""; S = (Get-SaveState $wb) } }
-            if ($rs.Ok) {
-                $sv = $rs.S.Saved; $lastSave = $rs.S.Last
+        $ctx = Get-ContextFast ""
+        if ($null -ne $ctx) {
+            if ($ctx.Status -eq "NOCOM") { $status = "NOCOM" } elseif ($ctx.Sheet -ne "") { $sheet = $ctx.Sheet }
+            if ($status -eq "COM" -and $ctx.Status -ne "BUSY") {
+                $sv = $ctx.Saved; $lastSave = $ctx.Last
                 if ($sv -eq "1") { $script:OpsBezZapisu = 0 }
+                if ($payload -ceq "FULL") { $mac = $ctx.Ver }
+            }
+        } else {
+            $ctx = Get-Context ""
+            if ($ctx.Status -eq "NOCOM") { $status = "NOCOM" } elseif ($ctx.Sheet -ne "") { $sheet = $ctx.Sheet }
+            if ($payload -ceq "FULL" -and $status -eq "COM") { $mac = Get-MacroVersion }
+            if ($status -eq "COM" -and $ctx.Status -ne "BUSY") {
+                $rs = Invoke-Xl { param($xl, $wb, $a) return @{ Ok = $true; Busy = $false; Text = ""; S = (Get-SaveState $wb) } }
+                if ($rs.Ok) {
+                    $sv = $rs.S.Saved; $lastSave = $rs.S.Last
+                    if ($sv -eq "1") { $script:OpsBezZapisu = 0 }
+                }
             }
         }
         $out.Reply = "OK`tPING`t" + $status + "`t" + $sheet + "`t" + $WersjaProtokolu + "`t" + $mac + "`t" + $sv + "`t" + $lastSave + "`t" + $script:OpsBezZapisu
@@ -952,7 +1169,8 @@ function Handle-Line([string]$line) {
             Write-Host ((Stamp) + "  odrzucono kod z niedozwolonymi znakami") -ForegroundColor Yellow
             return $out
         }
-        $ctx = Get-Context $payload
+        $ctx = Get-ContextFast $payload
+        if ($null -eq $ctx) { $ctx = Get-Context $payload }
         $tekst = $null
         switch ($ctx.Status) {
             "BUSY"     { $out.Reply = "BUSY`tEXCEL";   Write-Host ((Stamp) + "  Excel zajety - nie wpisano: " + $payload) -ForegroundColor Yellow }
@@ -1043,10 +1261,14 @@ function Handle-Line([string]$line) {
         $nazwaSel = $null
         if ($sf.Count -ge 2) { $nazwaSel = $sf[1].Trim() }
         if (-not [int]::TryParse($sf[0].Trim(), [ref]$row)) { $out.Reply = "ERR`tNieprawidłowy numer produktu."; return $out }
-        $ctx = Get-Context ""
-        if ($ctx.Status -eq "BUSY") { $out.Reply = "BUSY`tEXCEL"; return $out }
-        if ($ctx.Status -eq "WAITING") { $out.Reply = "BUSY`tWAITING"; return $out }
-        $res = Pick-Product $row $nazwaSel
+        $res = Select-ProductFast $row $nazwaSel
+        if ($null -eq $res) {
+            $ctx = Get-Context ""
+            if ($ctx.Status -eq "BUSY") { $out.Reply = "BUSY`tEXCEL"; return $out }
+            if ($ctx.Status -eq "WAITING") { $out.Reply = "BUSY`tWAITING"; return $out }
+            $res = Pick-Product $row $nazwaSel
+        }
+        if ($res.Waiting -eq $true) { $out.Reply = "BUSY`tWAITING"; return $out }
         if ($res.Ok) {
             $out.Reply = Found-Reply $res.Mode $res.Info
             Write-Host ((Stamp) + "  wybrano z listy: " + $res.Info.Name) -ForegroundColor Green
@@ -1287,8 +1509,10 @@ function Handle-Line([string]$line) {
 $PlikCzasow = $null
 try { if ($PSScriptRoot) { $PlikCzasow = Join-Path $PSScriptRoot "odbiornik-czasy.txt" } } catch { }
 function Write-Czas([string]$cmd, [long]$razem, [long]$excel, [long]$czekanie, [long]$klawisze) {
-    if ($cmd -eq "" -or $cmd -ceq "PING" -or $cmd -ceq "CANCEL") { return }
+    if ($cmd -eq "" -or $cmd -ceq "CANCEL") { return }
+    if ($cmd -ceq "PING" -and $razem -lt 500) { return }     # szybkie odpytywanie telefonu nie zasmieca okna; wolne (od 0,5 s) jest widoczne
     $t = "czas " + $cmd + ": " + $razem + " ms (Excel " + $excel + " ms"
+    if ($script:UsedFast) { $t += ", szybkie makro" }
     if ($czekanie -gt 0) { $t += ", w tym czekanie na zajety Excel " + $czekanie + " ms" }
     if ($klawisze -gt 0) { $t += "; wpisanie klawiszy po odpowiedzi " + $klawisze + " ms" }
     $t += ")"
@@ -1344,7 +1568,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.3.2) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.3.3) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
 Write-Host ("Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): " + $env:COMPUTERNAME) -ForegroundColor Cyan
 Write-Host ""
@@ -1364,7 +1588,7 @@ Write-Host "To okno mozesz zminimalizowac (klikniecie w nie nie zatrzymuje juz o
 Write-Host "Aby zakonczyc: zamknij to okno."
 Write-Host ""
 
-Write-Dziennik "START odbiornika 3.3.2"
+Write-Dziennik "START odbiornika 3.3.3"
 try { if ($null -ne $PlikCzasow -and (Test-Path -LiteralPath $PlikCzasow) -and (Get-Item -LiteralPath $PlikCzasow).Length -gt 400000) { Remove-Item -LiteralPath $PlikCzasow -Force } } catch { }
 
 # ---------- petla glowna ----------

@@ -4,6 +4,9 @@ $ErrorActionPreference = "Stop"
 $env:SKANER_NOLOOP = "1"
 $global:Pass = 0
 $global:Fail = 0
+# SKANER_FAST=1: atrapa Excela ma makra skoroszytu v20 (TelefonStan/Wybierz/Tryb/Ilosc) i odbiornik uzywa szybkiej sciezki.
+# Bez tej zmiennej atrapa udaje stary plik (bez tych makr) i odbiornik dziala starą sciezka - te same scenariusze dzialaja w obu trybach.
+$global:FastMode = ($env:SKANER_FAST -eq "1")
 
 function global:Check($name, $actual, $expected) {
     if ($actual -ceq $expected) {
@@ -73,6 +76,10 @@ public class FakeState {
     public int MacroVersion = 2;      // wartosc zwracana przez TelefonWersja (2 = makra z zerowaniem stanow)
     public bool ZeroFails = false;    // TelefonZeruj zglasza blad (np. nie udala sie kopia zapasowa)
     public int ZeroCalls = 0;
+    public bool FastMacros = false;     // skoroszyt v20: makra TelefonStan/TelefonWybierz/TelefonTryb/TelefonIlosc
+    public bool FastOtherWb = false;    // w Excelu aktywny jest inny skoroszyt (makra odpowiadaja OTHERWB / aktywny=0)
+    public int FastThrow = 0;           // != 0: szybkie makro konczy sie tym bledem COM (zamiast odpowiedzi)
+    public bool FastThrowAfter = false; // blad dopiero PO wykonaniu operacji (np. zerwane polaczenie po wpisaniu ilosci)
 
     public void Check() {
         Checks++;
@@ -129,6 +136,108 @@ public class FakeState {
         LastRow = found; LastQty = qty; LastBefore = stan;
         BusyTimes = BusyAfterQty;
         Saved = false;
+    }
+
+    static string Cl(object o) {
+        string s = Convert.ToString(o, CultureInfo.InvariantCulture);
+        if (s == null) return "";
+        return s.Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ').Replace('|', ' ').Replace('\u0001', ' ').Trim();
+    }
+
+    // wiersz Bazy A:J jak w makrze WierszTekst: pola poprzedzone znakiem o kodzie 1 (puste, "n"+liczba, "s"+tekst)
+    string Dump(int r) {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        for (int c = 1; c <= 10; c++) {
+            object x = Baza.GetValue(r, c);
+            string t;
+            if (x == null) t = "";
+            else if (x is double) t = "n" + ((double)x).ToString("R", CultureInfo.InvariantCulture);
+            else if (x is string) t = "s" + ((string)x).Replace('\u0001', ' ');
+            else t = "s" + Convert.ToString(x, CultureInfo.InvariantCulture);
+            sb.Append('\u0001').Append(t);
+        }
+        return sb.ToString();
+    }
+
+    public static bool IsFastName(string n) {
+        return n == "TelefonStan" || n == "TelefonWybierz" || n == "TelefonTryb" || n == "TelefonIlosc";
+    }
+
+    // makra v20 - to samo, co robi VBA (Module1: TelefonStan, TelefonWybierz, TelefonTryb, TelefonIlosc)
+    public object RunMacroArgs(string name, object[] a) {
+        if (!FastMacros) throw new COMException("Cannot run the macro", -2146827284);
+        if (FastThrow != 0 && !FastThrowAfter) throw new COMException("Server threw an exception", FastThrow);
+        object res = FastImpl(name, a);
+        if (FastThrow != 0 && FastThrowAfter) throw new COMException("Server threw an exception", FastThrow);
+        return res;
+    }
+
+    bool IsScanSheet() { return ActiveSheetName == "Skanowanie" || ActiveSheetName == "Usuwanie"; }
+
+    object FastImpl(string name, object[] a) {
+        string sc = "\u0001";
+        int ver = TelefonMissing ? 0 : MacroVersion;
+        if (name == "TelefonStan") {
+            string cands = (a.Length > 0 && a[0] != null) ? Convert.ToString(a[0], CultureInfo.InvariantCulture) : "";
+            string zap = Saved ? "1" : "0";
+            if (FastOtherWb) return string.Join(sc, new string[] { "OK", "0", "", "0", "0", Hwnd.ToString(), zap, FullName, ver.ToString(), "0" });
+            if (BusyOnBaza && cands != "") throw new COMException("Call was rejected by callee", BusyCode);
+            int zn = 0;
+            if (cands != "") {
+                string[] cs = cands.Split('|');
+                for (int r = 2; r <= 3000; r++) {
+                    string k = CodeOf(r).Trim();
+                    if (k.Length > 0 && Array.IndexOf(cs, k) >= 0) { zn = r; break; }
+                }
+            }
+            string o = string.Join(sc, new string[] { "OK", "1", ActiveSheetName, Row.ToString(), Col.ToString(), Hwnd.ToString(), zap, FullName, ver.ToString(), zn.ToString() });
+            if (zn > 0) o += Dump(zn);
+            return o;
+        }
+        if (name == "TelefonWybierz") {
+            int row = Convert.ToInt32(a[0], CultureInfo.InvariantCulture);
+            string nazwa = (a.Length > 1 && a[1] != null) ? Convert.ToString(a[1], CultureInfo.InvariantCulture) : "";
+            if (FastOtherWb) return "OTHERWB" + sc + "W Excelu aktywny jest inny skoroszyt.";
+            if (IsScanSheet() && Row == 3 && Col == 3) return "BUSY" + sc + "WAITING";
+            if (row < 2 || row > 3000) return "ERR" + sc + "Nieprawidłowy numer produktu.";
+            object b = Baza.GetValue(row, 2);
+            if (b == null || Convert.ToString(b, CultureInfo.InvariantCulture).Trim() == "") return "STALE" + sc + "Tego produktu nie ma już w Bazie. Odświeżam listę.";
+            string nm = Cl(b);
+            if (nazwa != "" && string.CompareOrdinal(nm, nazwa) != 0) return "STALE" + sc + "Produkt w bazie zmienił się w międzyczasie. Odświeżam listę.";
+            if (!IsScanSheet()) return "ERR" + sc + "W Excelu aktywny jest arkusz '" + ActiveSheetName + "'. Wybierz tryb Dodawanie lub Usuwanie.";
+            string txt = "(#" + row + ")";
+            if (nm.Length > 0 && char.IsLetterOrDigit(nm[0])) txt = nm + " " + txt;
+            string sh = ActiveSheetName;
+            Cells[sh + "!B3"] = txt;
+            OnB3(sh, txt);
+            if (!(Row == 3 && Col == 3)) { Cells[sh + "!B3"] = null; return "ERR" + sc + "Excel nie przyjął produktu. Sprawdź komunikat na komputerze."; }
+            return "OK" + sc + (sh == "Usuwanie" ? "REMOVE" : "ADD") + Dump(row);
+        }
+        if (name == "TelefonTryb") {
+            string tryb = Convert.ToString(a[0], CultureInfo.InvariantCulture);
+            if (tryb != "ADD" && tryb != "REMOVE" && tryb != "NEWPROD") return "ERR" + sc + "Nieznany tryb.";
+            string cel = tryb == "REMOVE" ? "Usuwanie" : (tryb == "NEWPROD" ? "Nowy produkt" : "Skanowanie");
+            foreach (string n in new string[] { "Skanowanie", "Usuwanie" }) { Cells[n + "!B3"] = null; Cells[n + "!C3"] = null; }
+            ActiveSheetName = cel;
+            Row = 3; Col = 2;
+            return "OK" + sc + tryb;
+        }
+        if (name == "TelefonIlosc") {
+            double q = Convert.ToDouble(a[0], CultureInfo.InvariantCulture);
+            if (FastOtherWb) return "OTHERWB" + sc + "W Excelu aktywny jest inny skoroszyt.";
+            if (!IsScanSheet()) return "ERR" + sc + "W Excelu aktywny jest arkusz '" + ActiveSheetName + "'. Przejdź do Skanowania lub Usuwania.";
+            string sh = ActiveSheetName;
+            string b3 = Convert.ToString(Cells[sh + "!B3"], CultureInfo.InvariantCulture);
+            b3 = (b3 == null) ? "" : b3.Trim();
+            if (b3 == "") return "ERR" + sc + "Najpierw zeskanuj kod produktu.";
+            if (BusyOnSetC3) throw new COMException("Call was rejected by callee", BusyCode);
+            Cells[sh + "!C3"] = q;
+            Macro(sh, q);
+            string po = Convert.ToString(Cells[sh + "!B3"], CultureInfo.InvariantCulture);
+            if (po != null && po.Trim() != "") return "ERR" + sc + "Excel nie przyjął ilości. Sprawdź komunikat na komputerze.";
+            return "OK" + sc + Cl(Cells[sh + "!B18"]) + sc + b3;
+        }
+        throw new COMException("Cannot run the macro", -2146827284);
     }
 
     public object RunMacro(string name) {
@@ -289,13 +398,17 @@ public class FakeExcel {
     public FakeWorkbooks Workbooks { get { State.Check(); return new FakeWorkbooks(State); } }
     public FakeSheet ActiveSheet { get { State.Check(); return new FakeSheet(State, State.ActiveSheetName); } }
     public FakeRange ActiveCell { get { State.Check(); return new FakeRange(State, State.ActiveSheetName, "ACTIVE"); } }
-    public object Run(string macro) {
+    public object Run(string macro) { return RunN(macro, new object[0]); }
+    public object Run(string macro, object a1) { return RunN(macro, new object[] { a1 }); }
+    public object Run(string macro, object a1, object a2) { return RunN(macro, new object[] { a1, a2 }); }
+    private object RunN(string macro, object[] args) {
         State.Check();
         if (State.BusyOnRun) throw new COMException("Call was rejected by callee", State.BusyCode);
         if (State.MacroMissing) throw new COMException("Cannot run the macro", -2146827284);
         State.RunCount++;
         State.LastRun = macro;
         string name = macro.Substring(macro.IndexOf('!') + 1);
+        if (FakeState.IsFastName(name)) return State.RunMacroArgs(name, args);
         return State.RunMacro(name);
     }
 }
@@ -304,7 +417,12 @@ public class FakeExcel {
 function global:New-FakeExcel {
     param([string]$ActiveSheet = "Skanowanie", [int]$Row = 3, [int]$Col = 2)
     $script:OpsBezZapisu = 0
+    # szybka sciezka odbiornika: w trybie SKANER_FAST=1 atrapa ma makra v20; bez tego udaje stary plik i odbiornik nie probuje szybkich makr
+    $script:FastWb = ""
+    $script:UsedFast = $false
+    if ($global:FastMode) { $script:FastOffUntil = [DateTime]::MinValue } else { $script:FastOffUntil = [DateTime]::MaxValue }
     $st = New-Object FakeState
+    $st.FastMacros = $global:FastMode
     $st.ActiveSheetName = $ActiveSheet
     $st.Row = $Row
     $st.Col = $Col
@@ -996,14 +1114,14 @@ $st = $global:FakeXl.State
 $st.CellsRead = 0
 $r = T "1234|SCAN|$code"
 Check "SCAN - nadal znaleziony"                 $r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "SOKOŁÓW PARÓWKI") $true
-Check "SCAN - odczyt: kolumna kodow + jeden wiersz (3000 + 10 komorek)" $st.CellsRead 3010
+Check "SCAN - odczyt: kolumna kodow + jeden wiersz (3000 + 10 komorek; szybka sciezka: 0 - czyta makro)" $st.CellsRead ($(if ($global:FastMode) { 0 } else { 3010 }))
 $st.CellsRead = 0
 $r = T "1234|SCAN|9999999999999"
-Check "SCAN nieznany kod - odczyt tylko kolumny kodow (3000 komorek)" $st.CellsRead 3000
+Check "SCAN nieznany kod - odczyt tylko kolumny kodow (3000 komorek; szybka sciezka: 0)" $st.CellsRead ($(if ($global:FastMode) { 0 } else { 3000 }))
 Check "SCAN nieznany kod - NOTFOUND"            $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "ADD")
 $st.CellsRead = 0
 $null = T "1234|SELECT|3`tBANANY"
-Check "SELECT - odczyt jednego wiersza (10 komorek)" $st.CellsRead 10
+Check "SELECT - odczyt jednego wiersza (10 komorek; szybka sciezka: 0)" $st.CellsRead ($(if ($global:FastMode) { 0 } else { 10 }))
 $st.CellsRead = 0
 $f = (T "1234|LISTALL|").Reply.Split("`t")
 Check "LISTALL - odczyt kolumny nazw + porcji (3000 + 7 x 10)" $st.CellsRead 3070
@@ -1052,7 +1170,12 @@ $st = $global:FakeXl.State
 $st.Cells["Skanowanie!B3"] = $code
 $st.BusyAfterQty = 100000
 $r = T "1234|QTY|2"
-Check "QTY - Excel zajety bardzo dlugo po zapisie: nadal OK (nie BUSY)"    $r.Reply.StartsWith("OK" + $tab + "DONE" + $tab + "Ilość wpisana do Excela") $true
+if ($global:FastMode) {
+    # szybka sciezka: makro robi zapis i odczyt potwierdzenia w jednym wywolaniu, wiec zajety Excel po zapisie nie ma jak przeszkodzic
+    Check "QTY - Excel zajety bardzo dlugo po zapisie: nadal OK (nie BUSY)"    $r.Reply.StartsWith("OK" + $tab + "DONE" + $tab + "Dodano 2 szt. do: SOKOŁÓW PARÓWKI") $true
+} else {
+    Check "QTY - Excel zajety bardzo dlugo po zapisie: nadal OK (nie BUSY)"    $r.Reply.StartsWith("OK" + $tab + "DONE" + $tab + "Ilość wpisana do Excela") $true
+}
 Check "QTY - Excel zajety bardzo dlugo po zapisie: ilosc dopisana raz"     ([double]$st.Baza.GetValue(2, 4)) 27.0
 $st.BusyTimes = 0
 $st.BusyAfterQty = 0
@@ -1112,6 +1235,181 @@ Remove-Item -LiteralPath $PlikDziennika -ErrorAction SilentlyContinue
 $PlikDziennika = Join-Path $env:TEMP "skaner-nie-ma-takiego-folderu\dziennik.txt"
 Write-Dziennik "x"
 Check "dziennik - blad zapisu nie przerywa pracy (ostrzezenie raz)" $script:DziennikOstrzezono $true
+$global:FakeXl = New-FakeExcel
+
+# --- 6h. v3.3.3: szybka sciezka (makra skoroszytu v20: TelefonStan/Wybierz/Tryb/Ilosc) i powrot do starej sciezki ---
+# tryb: "fast" = atrapa ma makra v20; "old" = stary plik, odbiornik nie probuje szybkich makr; "missing" = stary plik, odbiornik probuje i odkrywa brak makr
+function global:Use-Fast([string]$tryb) {
+    $st = $global:FakeXl.State
+    $script:FastWb = ""
+    $script:UsedFast = $false
+    if ($tryb -eq "fast") { $st.FastMacros = $true; $script:FastOffUntil = [DateTime]::MinValue }
+    elseif ($tryb -eq "old") { $st.FastMacros = $false; $script:FastOffUntil = [DateTime]::MaxValue }
+    else { $st.FastMacros = $false; $script:FastOffUntil = [DateTime]::MinValue }
+}
+
+# ParseRow: pola z makra -> tablica 2D indeksowana od 1 jak Range.Value2
+$pf = [string[]]@("x", "", "n1.5", "sTekst", "n25", "?nieznane", "n1E-05")
+$pv = [SkanerWin32]::ParseRow($pf, 1)
+Check "ParseRow - dolna granica tablicy = 1"       ("" + $pv.GetLowerBound(0) + "," + $pv.GetLowerBound(1)) "1,1"
+Check "ParseRow - 10 kolumn"                       $pv.GetUpperBound(1) 10
+Check "ParseRow - puste pole = null"               ($null -eq $pv[1, 1]) $true
+Check "ParseRow - liczba"                          ([double]$pv[1, 2]) 1.5
+Check "ParseRow - tekst"                           ([string]$pv[1, 3]) "Tekst"
+Check "ParseRow - liczba calkowita jako double"    ($pv[1, 4] -is [double]) $true
+Check "ParseRow - pole bez znanej przedrostka = null" ($null -eq $pv[1, 5]) $true
+Check "ParseRow - zapis wykladniczy"               ([double]$pv[1, 6]) 1E-05
+Check "ParseRow - brakujace pola = null"          ($null -eq $pv[1, 10]) $true
+
+# a) ta sama odpowiedz co stara sciezka, ale jedno wywolanie Excela z zewnatrz
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Use-Fast "old"
+$st.Checks = 0
+$slow = T "1234|SCAN|$code"
+$checksSlow = $st.Checks
+Use-Fast "fast"
+$st.Checks = 0; $st.RunCount = 0; $st.CellsRead = 0
+$fastR = T "1234|SCAN|$code"
+$checksFirst = $st.Checks
+Check "szybka sciezka - SCAN: odpowiedz jak stara sciezka"   $fastR.Reply $slow.Reply
+Check "szybka sciezka - SCAN: wpisanie jak stara sciezka"    $fastR.Tekst $slow.Tekst
+Check "szybka sciezka - SCAN: jedno makro"                   $st.RunCount 1
+Check "szybka sciezka - SCAN: makro TelefonStan"             $st.LastRun "'magazyn.xlsm'!TelefonStan"
+Check "szybka sciezka - SCAN: Baza nie czytana z zewnatrz"   $st.CellsRead 0
+Check "szybka sciezka - SCAN: mniej wywolan Excela niz stara sciezka" ($checksFirst -lt $checksSlow) $true
+Check "szybka sciezka - znacznik uzycia (do pomiaru czasu)"  $script:UsedFast $true
+Check "szybka sciezka - nazwa skoroszytu zapamietana"        $script:FastWb "magazyn.xlsm"
+$st.Checks = 0
+$null = T "1234|SCAN|$code"
+Check "szybka sciezka - kolejny SCAN = dokladnie jedno wywolanie Excela" $st.Checks 1
+$st.Checks = 0
+$null = T "1234|PING|"
+Check "szybka sciezka - PING = dokladnie jedno wywolanie Excela"         $st.Checks 1
+$st.Checks = 0
+$null = T "1234|SELECT|3`tBANANY"
+Check "szybka sciezka - SELECT = dokladnie jedno wywolanie Excela"       $st.Checks 1
+$st.Cells["Skanowanie!B3"] = $null
+$st.Row = 3; $st.Col = 2
+$st.Checks = 0
+$null = T "1234|MODE|REMOVE"
+Check "szybka sciezka - MODE = dokladnie jedno wywolanie Excela"         $st.Checks 1
+$st.Cells["Usuwanie!B3"] = $code
+$st.Checks = 0
+$null = T "1234|QTY|1"
+Check "szybka sciezka - QTY = dokladnie jedno wywolanie Excela"          $st.Checks 1
+
+# b) te same scenariusze: odpowiedzi szybkiej i starej sciezki maja byc identyczne
+function global:Run-Scenario([string]$tryb, [string[]]$linie) {
+    $global:FakeXl = New-FakeExcel
+    Use-Fast $tryb
+    $o = @()
+    foreach ($l in $linie) { $r = T $l; $o += ([string]$r.Reply + " || " + [string]$r.Tekst + " || " + [string]$r.Log) }
+    $s2 = $global:FakeXl.State
+    $o += ("stan: " + $s2.Baza.GetValue(2, 4) + "," + $s2.Baza.GetValue(3, 4) + "," + $s2.Baza.GetValue(8, 4) + " | arkusz " + $s2.ActiveSheetName + " | kursor " + $s2.Row + "," + $s2.Col + " | B3=" + $s2.Cells["Skanowanie!B3"] + " | B3u=" + $s2.Cells["Usuwanie!B3"])
+    return ,$o
+}
+$scen = @("1234|PING|", "1234|PING|FULL", "1234|SCAN|$code", "1234|SCAN|5909999999999", "1234|SCAN|123456789012", "1234|SCAN|5901234123457",
+    "1234|SELECT|3`tBANANY", "1234|QTY|2", "1234|SELECT|3`tBANANY STARE", "1234|SELECT|50", "1234|SELECT|1", "1234|SELECT|3",
+    "1234|MODE|REMOVE", "1234|SELECT|8", "1234|QTY|1.5", "1234|QTY|1", "1234|MODE|NEWPROD", "1234|SELECT|3", "1234|PING|", "1234|MODE|ADD", "1234|MODE|XYZ", "1234|SELECT|abc", "1234|SCAN|$code")
+$oOld = Run-Scenario "old" $scen
+$oFast = Run-Scenario "fast" $scen
+$oMiss = Run-Scenario "missing" $scen
+Check "scenariusz - tyle samo wynikow (szybka/stara)" $oFast.Count $oOld.Count
+for ($i = 0; $i -lt $oOld.Count; $i++) {
+    $nm = "scenariusz " + $i
+    if ($i -lt $scen.Count) { $nm = $nm + ": " + $scen[$i].Replace("1234|", "").Replace("`t", " / ") } else { $nm = $nm + ": stan koncowy Excela" }
+    Check ($nm + " (szybka = stara)")          $oFast[$i] $oOld[$i]
+    Check ($nm + " (brak makr v20 = stara)")   $oMiss[$i] $oOld[$i]
+}
+
+# c) wpisanie ilosci zmienia dane - nigdy nie jest powtarzane po nieznanym bledzie
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Use-Fast "fast"
+$st.Cells["Skanowanie!B3"] = $code
+$st.FastThrow = -2147417851; $st.FastThrowAfter = $true
+$r = T "1234|QTY|2"
+Check "szybka sciezka - QTY: blad po wpisaniu ilosci = ERR z ostrzezeniem" ($r.Reply.StartsWith("ERR" + $tab + "Nie udało się potwierdzić zapisu ilości")) $true
+Check "szybka sciezka - QTY: ilosc dopisana tylko raz"       ([double]$st.Baza.GetValue(2, 4)) 27.0
+Check "szybka sciezka - QTY: makro uruchomione tylko raz"    $st.RunCount 1
+Check "szybka sciezka - QTY: po bledzie nie wylacza szybkiej sciezki" ($script:FastOffUntil -le [DateTime]::UtcNow) $true
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Use-Fast "fast"
+$st.Cells["Skanowanie!B3"] = $code
+$st.FastThrow = -2147417851; $st.FastThrowAfter = $false
+$r = T "1234|QTY|2"
+Check "szybka sciezka - QTY: blad przed zapisem = ERR (bez ponawiania starą sciezka)" ($r.Reply.StartsWith("ERR" + $tab + "Nie udało się potwierdzić zapisu ilości")) $true
+Check "szybka sciezka - QTY: nic nie dopisano"               ([double]$st.Baza.GetValue(2, 4)) 25.0
+Check "szybka sciezka - QTY: makro uruchomione tylko raz"    $st.RunCount 1
+
+# d) nieoczekiwany blad makra przy odczycie: stara sciezka daje poprawna odpowiedz, szybka sciezka robi przerwe 30 s
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Use-Fast "fast"
+$st.FastThrow = -2147417851
+$r = T "1234|SCAN|$code"
+Check "szybka sciezka - SCAN po bledzie makra: stara sciezka odpowiada" ($r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "SOKOŁÓW PARÓWKI")) $true
+Check "szybka sciezka - po bledzie przerwa w uzyciu makr" ($script:FastOffUntil -gt [DateTime]::UtcNow) $true
+$ile = $st.RunCount
+$null = T "1234|SCAN|$code"
+Check "szybka sciezka - w czasie przerwy makra nie sa wolane" $st.RunCount $ile
+
+# e) stary plik bez makr v20: dwie proby, potem przerwa; wszystko dziala jak dotad
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Use-Fast "missing"
+$r = T "1234|SCAN|$code"
+Check "brak makr v20 - SCAN dziala starą sciezka" ($r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "SOKOŁÓW PARÓWKI")) $true
+Check "brak makr v20 - dwie proby makra (z odswiezeniem nazwy skoroszytu)" $st.RunCount 2
+Check "brak makr v20 - potem przerwa 30 s" ($script:FastOffUntil -gt [DateTime]::UtcNow) $true
+$null = T "1234|PING|"
+Check "brak makr v20 - w czasie przerwy nie probuje ponownie" $st.RunCount 2
+Check "brak makr v20 - nie zostaje nazwa skoroszytu w pamieci" $script:FastWb ""
+$st.Cells["Skanowanie!B3"] = $code
+$r = T "1234|QTY|2"
+Check "brak makr v20 - QTY dziala starą sciezka" $r.Reply ("OK" + $tab + "DONE" + $tab + "Dodano 2 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 27)")
+Check "brak makr v20 - QTY: ilosc dopisana raz" ([double]$st.Baza.GetValue(2, 4)) 27.0
+
+# f) w Excelu aktywny inny skoroszyt: makra odpowiadaja OTHERWB / aktywny=0 i odbiornik uzywa starej sciezki (nic nie zostalo zrobione przez makro)
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Use-Fast "fast"
+$st.FastOtherWb = $true
+$r = T "1234|SCAN|$code"
+Check "inny skoroszyt - SCAN: stara sciezka"                ($r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "SOKOŁÓW PARÓWKI")) $true
+$r = T "1234|SELECT|3`tBANANY"
+Check "inny skoroszyt - SELECT: stara sciezka"              ($r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "BANANY")) $true
+Check "inny skoroszyt - SELECT: B3 wpisane raz"             $st.Cells["Skanowanie!B3"] "BANANY (#3)"
+$r = T "1234|QTY|1"
+Check "inny skoroszyt - QTY: stara sciezka, ilosc raz"      $r.Reply ("OK" + $tab + "DONE" + $tab + "Dodano 1 szt. do: BANANY (bylo 1.5, jest 2.5)")
+Check "inny skoroszyt - QTY: stan w Bazie"                  ([double]$st.Baza.GetValue(3, 4)) 2.5
+
+# g) kursor czeka w polu Ilosc, aktywny arkusz Baza, zajety Excel
+$global:FakeXl = New-FakeExcel -ActiveSheet "Skanowanie" -Row 3 -Col 3
+$st = $global:FakeXl.State
+Use-Fast "fast"
+$r = T "1234|SELECT|3"
+Check "szybka sciezka - SELECT gdy kursor czeka w polu Ilosc" $r.Reply ("BUSY" + $tab + "WAITING")
+Check "szybka sciezka - SELECT WAITING: jedno makro"           $st.RunCount 1
+$r = T "1234|SCAN|$code"
+Check "szybka sciezka - SCAN gdy kursor czeka w polu Ilosc"    $r.Reply ("BUSY" + $tab + "WAITING")
+$global:FakeXl = New-FakeExcel -ActiveSheet "Baza"
+Use-Fast "fast"
+Check "szybka sciezka - SELECT w arkuszu Baza"  (T "1234|SELECT|3").Reply ("ERR" + $tab + "W Excelu aktywny jest arkusz 'Baza'. Wybierz tryb Dodawanie lub Usuwanie.")
+$global:FakeXl = New-FakeExcel
+$st = $global:FakeXl.State
+Use-Fast "fast"
+$null = T "1234|SCAN|$code"
+$st.BusyHr = -2147418111
+Check "szybka sciezka - SELECT gdy Excel zajety (po zapamietaniu skoroszytu)" (T "1234|SELECT|3`tBANANY").Reply ("BUSY" + $tab + "EXCEL")
+$st.Cells["Skanowanie!B3"] = $code
+Check "szybka sciezka - QTY gdy Excel zajety"    (T "1234|QTY|2").Reply ("BUSY" + $tab + "EXCEL")
+Check "szybka sciezka - QTY zajety: nic nie dopisano" ([double]$st.Baza.GetValue(2, 4)) 25.0
+Check "szybka sciezka - MODE gdy Excel zajety"   (T "1234|MODE|REMOVE").Reply ("BUSY" + $tab + "EXCEL")
+Check "szybka sciezka - PING gdy Excel zajety"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
+Check "szybka sciezka - zajety Excel nie wylacza makr" ($script:FastOffUntil -le [DateTime]::UtcNow) $true
 $global:FakeXl = New-FakeExcel
 
 # --- wykrywanie komputera ---
