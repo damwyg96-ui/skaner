@@ -11,8 +11,8 @@ android {
         applicationId = "pl.magazyn.skaner"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "3.3.1"
+        versionCode = 9
+        versionName = "3.3.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

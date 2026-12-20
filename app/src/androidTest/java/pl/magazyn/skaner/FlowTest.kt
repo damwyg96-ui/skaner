@@ -1280,4 +1280,98 @@ class FlowTest {
         assertFalse(visible(sc, R.id.saveRow))
         sc.close()
     }
+
+    // ------------------------------------------------------------------ wersja 3.3.2: stan produktu poprawiany lokalnie po operacji
+
+    @Test
+    fun zv_ilosc_poprawia_stan_na_liscie_bez_ponownego_pobierania() {
+        val sel = "1234|SELECT|4\tBANANY"
+        val mock = startPc7 { line ->
+            when (line) {
+                sel -> "OK\tFOUND\tADD\tBANANY\t1.5\tkg\t5.99\t5%\t4\t"
+                "1234|QTY|1" -> "OK\tDONE\tDodano 1 kg do: BANANY (było 1,5, jest 2,5)"
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        Thread.sleep(500)
+        click(sc, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        setText(sc, R.id.searchInput, "banany")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        assertTrue(childText(sc, R.id.searchResults, 0).contains("stan: 1,5 kg"))
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("karta wybranego produktu") { text(sc, R.id.nameView) == "BANANY" }
+        click(sc, R.id.confirmBtn)
+        waitFor("potwierdzenie zapisu") { text(sc, R.id.modeChip) == "DODANO" }
+        assertTrue(mock.received.contains("1234|QTY|1"))
+        val loads = countOf(mock, "1234|LISTALL|2")
+        waitFor("powrót do podglądu aparatu", 6000) { !visible(sc, R.id.cardGroup) && visible(sc, R.id.idleGroup) }
+        // szukanie po operacji: lista pokazuje nowy stan i NIE jest pobierana od nowa
+        click(sc, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        setText(sc, R.id.searchInput, "banany")
+        waitFor("wynik z nowym stanem") { childCount(sc, R.id.searchResults) == 1 && childText(sc, R.id.searchResults, 0).contains("stan: 2,5 kg") }
+        Thread.sleep(800)
+        assertEquals("lista nie jest pobierana od nowa po zwykłej operacji", loads, countOf(mock, "1234|LISTALL|2"))
+        // nowy stan jest też w pamięci telefonu
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val cache = java.io.File(ctx.filesDir, ProductSync.cacheFileName("127.0.0.1", 5599))
+        waitFor("kopia listy z nowym stanem") { ProductSync.load(cache).firstOrNull { it.row == 4 }?.stock == "2.5" }
+        sc.close()
+    }
+
+    @Test
+    fun zw_potwierdzenie_bez_nowego_stanu_odswieza_liste_przy_otwarciu_szukania() {
+        val sel = "1234|SELECT|4\tBANANY"
+        val mock = startPc7 { line ->
+            when (line) {
+                sel -> "OK\tFOUND\tADD\tBANANY\t1.5\tkg\t5.99\t5%\t4\t"
+                "1234|QTY|1" -> "OK\tDONE\tIlość wpisana do Excela, ale nie udało się odczytać potwierdzenia. Sprawdź stan produktu na komputerze."
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        Thread.sleep(500)
+        click(sc, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        setText(sc, R.id.searchInput, "banany")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("karta wybranego produktu") { text(sc, R.id.nameView) == "BANANY" }
+        click(sc, R.id.confirmBtn)
+        waitFor("potwierdzenie zapisu") { text(sc, R.id.modeChip) == "DODANO" }
+        val loads = countOf(mock, "1234|LISTALL|2")
+        waitFor("powrót do podglądu aparatu", 6000) { !visible(sc, R.id.cardGroup) && visible(sc, R.id.idleGroup) }
+        click(sc, R.id.searchBtn)
+        waitFor("okno szukania") { visible(sc, R.id.searchOverlay) }
+        waitFor("lista pobrana od nowa (nie znamy nowego stanu)") { countOf(mock, "1234|LISTALL|2") > loads }
+        sc.close()
+    }
+
+    @Test
+    fun zx_cofniecie_odswieza_liste_od_razu() {
+        val mock = startPc7 { line ->
+            when (line) {
+                "1234|UNDOINFO|" -> "OK\tUNDOINFO\tDODANO 1 kg: BANANY. Stan teraz 2,5 kg, po cofnięciu 1,5 kg."
+                "1234|UNDO|" -> "OK\tUNDONE\tCofnięto: DODANO 1 kg - BANANY"
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        Thread.sleep(500)
+        val loads = countOf(mock, "1234|LISTALL|2")
+        click(sc, R.id.undoBtn)
+        waitFor("karta cofania") { text(sc, R.id.modeChip) == "COFNIJ OSTATNIĄ OPERACJĘ" }
+        click(sc, R.id.confirmBtn)
+        waitFor("potwierdzenie cofnięcia") { text(sc, R.id.modeChip) == "COFNIĘTO" }
+        waitFor("lista pobrana od nowa po cofnięciu") { countOf(mock, "1234|LISTALL|2") > loads }
+        sc.close()
+    }
 }

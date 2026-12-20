@@ -34,6 +34,18 @@ data class Product(
 
 data class Hit(val product: Product, val score: Int)
 
+/** Nowy stan z potwierdzenia komputera ("Dodano 2 szt. do: NAZWA (było 25, jest 27)"). */
+object StockText {
+    private val AFTER = Regex("jest (-?[0-9][0-9.,]*)\\)")
+
+    /** Liczba z "jest ..." (przecinek zamieniony na kropkę, jak w liście z komputera); null, gdy tekst nie ma takiej końcówki. */
+    fun after(confirmation: String): String? {
+        val m = AFTER.findAll(confirmation).lastOrNull() ?: return null
+        val s = m.groupValues[1].replace(',', '.').trimEnd('.')
+        return s.ifEmpty { null }
+    }
+}
+
 object TextFold {
     private val MARKS = Regex("\\p{M}+")
 
@@ -48,7 +60,7 @@ object TextFold {
     fun words(folded: String): List<String> = folded.split(NON_ALNUM).filter { it.isNotEmpty() }
 }
 
-private class Indexed(val p: Product) {
+private class Indexed(var p: Product) {
     val nameFold: String = TextFold.fold(p.name)
     val words: List<String> = TextFold.words(nameFold)
     /** Słowa rozdzielone spacjami, z interpunkcją ("3,2%", "28/30%", "0.5") - do dopasowania wpisanych liczb. */
@@ -71,6 +83,17 @@ class ProductIndex(products: List<Product>) {
     private val items: List<Indexed> = products.map { Indexed(it) }
 
     val size: Int get() = items.size
+
+    /** Zmienia stan jednego produktu (po własnej operacji z telefonu) bez przebudowy indeksu; false = nie ma takiego wiersza. */
+    fun updateStock(row: Int, stock: String): Boolean {
+        for (ip in items) {
+            if (ip.p.row == row) {
+                ip.p = ip.p.copy(stock = stock)
+                return true
+            }
+        }
+        return false
+    }
 
     /** Do podglądu i testów: skróty hurtowni rozpoznane w tej liście. */
     val abbreviations: List<String> get() = catalogAbbr.sorted()

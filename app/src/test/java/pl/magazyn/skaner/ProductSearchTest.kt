@@ -353,4 +353,33 @@ class ProductSearchTest {
         assertEquals("produkty_biuro_pc_5599.tsv", ProductSync.cacheFileName(" biuro/pc ", 5599))
         assertTrue(ProductSync.cacheFileName("a\\b:c", 1).matches(Regex("[0-9A-Za-z._\\-]+")))
     }
+
+    @Test
+    fun nowy_stan_z_potwierdzenia_komputera() {
+        assertEquals("27", StockText.after("Dodano 2 szt. do: SOKOŁÓW PARÓWKI (było 25, jest 27)"))
+        assertEquals("7.5", StockText.after("Dodano 2,5 kg do: SER GOUDA (było 5, jest 7,5)"))
+        assertEquals("0", StockText.after("Usunięto 3 szt. z: MLEKO (było 3, jest 0)"))
+        assertEquals("-2", StockText.after("Usunięto 5 szt. z: MLEKO (było 3, jest -2)"))
+        // nazwa produktu może zawierać "jest" - liczy się ostatnie wystąpienie
+        assertEquals("4", StockText.after("Dodano 1 szt. do: TO JEST 9) (było 3, jest 4)"))
+        assertNull(StockText.after("Zapisano w Excelu."))
+        assertNull(StockText.after("Ilość wpisana do Excela, ale nie udało się odczytać potwierdzenia. Sprawdź stan produktu na komputerze."))
+        assertNull(StockText.after(""))
+    }
+
+    @Test
+    fun zmiana_stanu_jednego_produktu_w_indeksie() {
+        val list = realProducts().take(200)
+        val index = ProductIndex(list)
+        val target = list[7]
+        assertTrue(index.updateStock(target.row, "123.5"))
+        val hit = index.search(target.name).firstOrNull { it.product.row == target.row }
+        assertNotNull("zmieniony produkt nadal da się znaleźć", hit)
+        assertEquals("123.5", hit!!.product.stock)
+        // inne produkty bez zmian
+        val other = list[8]
+        assertEquals(other.stock, index.search(other.name).first { it.product.row == other.row }.product.stock)
+        assertFalse(index.updateStock(99999, "1"))
+        assertEquals(list.size, index.size)
+    }
 }

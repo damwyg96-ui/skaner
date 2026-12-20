@@ -725,6 +725,9 @@ class MainActivity : AppCompatActivity() {
         val f = r.f
         if (f.getOrNull(0) == "OK" && f.getOrNull(1) == "DONE") {
             val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Zapisano w Excelu."
+            // Komputer podaje nowy stan w potwierdzeniu "(było X, jest Y)" - poprawiamy tylko ten jeden produkt na liście
+            // zamiast pobierać całą listę od nowa. Gdy się nie uda, lista zostanie odświeżona przy najbliższej okazji.
+            if (!applyLocalStock(currentRow, text)) listDirty = true
             val remove = currentMode == "REMOVE"
             showCard(if (remove) "USUNIĘTO" else "DODANO", if (remove) COLOR_RED else COLOR_GREEN, text, "")
             addRecent(text)
@@ -894,6 +897,7 @@ class MainActivity : AppCompatActivity() {
             if (r.ok && f.getOrNull(0) == "OK" && f.getOrNull(1) == "UNDONE") {
                 setConnection(CONN_OK)
                 val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Cofnięto ostatnią operację."
+                markListDirty()     // cofnięcie zmienia stan (albo usuwa nowy produkt) - tekst nie podaje nowego stanu, więc odświeżamy listę
                 showCard("COFNIĘTO", COLOR_AMBER, text, "")
                 addRecent(text)
                 feedbackDone()
@@ -1009,6 +1013,27 @@ class MainActivity : AppCompatActivity() {
     private fun onSyncFinished() {
         renderFilterChips()
         if (binding.searchOverlay.visibility == View.VISIBLE && liveSearch()) renderLocalResults()
+    }
+
+    /**
+     * Po własnej operacji ilościowej: wpisuje nowy stan ("jest Y" z potwierdzenia komputera) w jeden produkt na liście
+     * i w indeksie szukania, i zapisuje listę w pamięci telefonu. Zwraca false, gdy nie udało się ustalić stanu albo produktu
+     * nie ma na liście - wtedy wołający oznacza listę jako nieaktualną.
+     */
+    private fun applyLocalStock(row: Int, confirmation: String): Boolean {
+        val stock = StockText.after(confirmation) ?: return false
+        if (row < 2) return false
+        val i = products.indexOfFirst { it.row == row }
+        if (i < 0) return false
+        if (products[i].stock != stock) {
+            val updated = ArrayList(products)
+            updated[i] = updated[i].copy(stock = stock)
+            products = updated
+            index?.updateStock(row, stock)
+            val file = cacheFile()
+            if (file != null) netExecutor.execute { runCatching { ProductSync.save(file, updated) } }
+        }
+        return true
     }
 
     /** Po zmianach w Bazie zrobionych z tego telefonu lista jest odświeżana od razu (w tle). */
@@ -1975,7 +2000,9 @@ class MainActivity : AppCompatActivity() {
         private const val SAVE_TIMEOUT_MS = 30000
         private const val PAGE_SIZE = 40
         private const val SEARCH_DEBOUNCE_MS = 120L
-        private const val SYNC_MIN_AGE_MS = 20000L
+        // po własnych operacjach stan produktu poprawia się lokalnie, a zmiany struktury (nowy produkt, edycja, kod, zerowanie, cofnięcie)
+        // odświeżają listę od razu - lista starsza niż to jest pobierana ponownie dopiero przy otwarciu szukania (ręczne zmiany w Excelu)
+        private const val SYNC_MIN_AGE_MS = 120000L
         private const val SYNC_RETRY_MS = 30000L
         private const val MAX_LIST_CHUNKS = 20
         private const val TAG_MORE = "more"
