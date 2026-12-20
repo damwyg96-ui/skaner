@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pl.magazyn.skaner.ProductSearchTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-20T09:17:15" hostname="ip-10-0-131-245" time="5.845">
+  <properties/>
+  <testcase name="wlasne_slowa_szukaj_takze_jako" classname="pl.magazyn.skaner.ProductSearchTest" time="0.069"/>
+  <testcase name="nazwy_sa_wczytane" classname="pl.magazyn.skaner.ProductSearchTest" time="0.024"/>
+  <testcase name="kopia_jest_zapisywana_i_odczytywana_z_pliku" classname="pl.magazyn.skaner.ProductSearchTest" time="0.055"/>
+  <testcase name="polskie_znaki_wielkosc_liter_i_spacje" classname="pl.magazyn.skaner.ProductSearchTest" time="0.001"/>
+  <testcase name="szukanie_po_koncowce_kodu_i_symbolu" classname="pl.magazyn.skaner.ProductSearchTest" time="0.003"/>
+  <testcase name="wszystkie_wpisane_slowa_musza_pasowac" classname="pl.magazyn.skaner.ProductSearchTest" time="0.001"/>
+  <testcase name="filtr_tylko_bez_kodu" classname="pl.magazyn.skaner.ProductSearchTest" time="0.004"/>
+  <testcase name="kazdy_produkt_jest_znajdowany_na_wiele_sposobow" classname="pl.magazyn.skaner.ProductSearchTest" time="5.543"/>
+  <testcase name="uszkodzona_odpowiedz_jest_odrzucana" classname="pl.magazyn.skaner.ProductSearchTest" time="0.0"/>
+  <testcase name="szukanie_jest_szybkie" classname="pl.magazyn.skaner.ProductSearchTest" time="0.1"/>
+  <testcase name="trafnosc_znanych_zapytan" classname="pl.magazyn.skaner.ProductSearchTest" time="0.021"/>
+  <testcase name="budowa_indeksu_jest_szybka" classname="pl.magazyn.skaner.ProductSearchTest" time="0.012"/>
+  <testcase name="odpowiedz_z_lista_jest_poprawnie_czytana" classname="pl.magazyn.skaner.ProductSearchTest" time="0.001"/>
+  <testcase name="kopia_na_telefonie_zachowuje_dane" classname="pl.magazyn.skaner.ProductSearchTest" time="0.0"/>
+  <testcase name="nazwa_pliku_kopii_nie_ma_znakow_specjalnych" classname="pl.magazyn.skaner.ProductSearchTest" time="0.0"/>
+  <testcase name="porcje_sa_skladane_bez_powtorzen" classname="pl.magazyn.skaner.ProductSearchTest" time="0.001"/>
+  <testcase name="nowy_stan_z_potwierdzenia_komputera" classname="pl.magazyn.skaner.ProductSearchTest" time="0.002"/>
+  <testcase name="zmiana_stanu_jednego_produktu_w_indeksie" classname="pl.magazyn.skaner.ProductSearchTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
