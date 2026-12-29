@@ -64,7 +64,7 @@ public class FakeState {
     public int CellsRead = 0;         // ile komorek Bazy odczytano (odbiornik ma czytac tylko to, co potrzebne)
     public int Checks = 0;            // ile wywolan Excela wykonano (do sprawdzenia, ze PING nie czeka)
     public Hashtable Cells = new Hashtable();
-    public Array Baza = Array.CreateInstance(typeof(object), new int[] { 3000, 10 }, new int[] { 1, 1 });
+    public Array Baza = Array.CreateInstance(typeof(object), new int[] { 3000, 11 }, new int[] { 1, 1 });
     public string LastOp = null;
     public int LastRow = 0;
     public double LastQty = 0;
@@ -93,6 +93,18 @@ public class FakeState {
         return (k is double) ? ((double)k).ToString("0", CultureInfo.InvariantCulture) : Convert.ToString(k, CultureInfo.InvariantCulture);
     }
 
+    // skoroszyt v22: kolumna K "Kody dodatkowe" (kody po sredniku) - makra v22 (TelefonWersja >= 3) szukaja takze w niej
+    public bool HasK() { return (Baza.GetValue(1, 11) as string) == "Kody dodatkowe"; }
+    public int AliasRow(string code) {
+        if (!HasK() || MacroVersion < 3 || code == null || code == "") return 0;
+        for (int r = 2; r <= 3000; r++) {
+            string k = Baza.GetValue(r, 11) as string;
+            if (k == null) continue;
+            foreach (string t in k.Split(';')) { if (t.Trim() == code) return r; }
+        }
+        return 0;
+    }
+
     // jak makro: kod z bazy albo tekst konczacy sie na "(#wiersz)"
     public int ResolveRow(string text) {
         if (text == null) return 0;
@@ -107,7 +119,7 @@ public class FakeState {
         for (int r = 2; r <= 3000; r++) {
             if (CodeOf(r) == text) return r;
         }
-        return 0;
+        return AliasRow(text);
     }
 
     public void OnB3(string sheet, object value) {
@@ -189,6 +201,7 @@ public class FakeState {
                     string k = CodeOf(r).Trim();
                     if (k.Length > 0 && Array.IndexOf(cs, k) >= 0) { zn = r; break; }
                 }
+                if (zn == 0) { foreach (string c1 in cs) { int ar = AliasRow(c1); if (ar > 0) { zn = ar; break; } } }
             }
             string o = string.Join(sc, new string[] { "OK", "1", ActiveSheetName, Row.ToString(), Col.ToString(), Hwnd.ToString(), zap, FullName, ver.ToString(), zn.ToString() });
             if (zn > 0) o += Dump(zn);
@@ -266,6 +279,7 @@ public class FakeState {
             string nm = Convert.ToString(Baza.GetValue(LastRow, 2));
             if (LastOp == "NOWY PRODUKT") {
                 for (int c = 2; c <= 7; c++) Baza.SetValue(null, LastRow, c);
+                Baza.SetValue(null, LastRow, 11);
             } else {
                 Baza.SetValue((object)LastBefore, LastRow, 4);
             }
@@ -313,7 +327,7 @@ public class FakeRange {
         set {
             st.Check();
             if (st.BusyOnSetC3 && addr == "C3") throw new COMException("Call was rejected by callee", st.BusyCode);
-            if (sheet == "Baza" && addr.Length >= 2 && addr[0] >= 'B' && addr[0] <= 'G' && char.IsDigit(addr[1])) {
+            if (sheet == "Baza" && addr.Length >= 2 && ((addr[0] >= 'B' && addr[0] <= 'G') || addr[0] == 'K') && char.IsDigit(addr[1])) {
                 st.Baza.SetValue(value, int.Parse(addr.Substring(1)), addr[0] - 'A' + 1);
                 st.BazaWrites++;
                 return;
@@ -344,7 +358,7 @@ public class FakeRange {
             int a = int.Parse(p[0].Substring(1));
             int b = int.Parse(p[1].Substring(1));
             for (int i = a; i <= b; i++) st.Cells[sheet + "!B" + i] = null;
-        } else if (sheet == "Baza" && addr.Length >= 2 && addr[0] >= 'B' && addr[0] <= 'G' && char.IsDigit(addr[1])) {
+        } else if (sheet == "Baza" && addr.Length >= 2 && ((addr[0] >= 'B' && addr[0] <= 'G') || addr[0] == 'K') && char.IsDigit(addr[1])) {
             st.Baza.SetValue(null, int.Parse(addr.Substring(1)), addr[0] - 'A' + 1);
             st.BazaWrites++;
         } else {
@@ -456,17 +470,17 @@ Check "zly PIN"                  (T "9999|PING|").Reply ("ERR" + $tab + "Zły PI
 Check "pusta wiadomosc"          (T "").Reply ("ERR" + $tab + "Pusta wiadomość.")
 Check "zly format"               (T "abc").Reply ("ERR" + $tab + "Zły format wiadomości.")
 Check "nieznane polecenie"       (T "1234|FOO|x").Reply ("ERR" + $tab + "Nieznane polecenie.")
-Check "PING z Excelem (arkusz Skanowanie)" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
+Check "PING z Excelem (arkusz Skanowanie)" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "8" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl = New-FakeExcel -ActiveSheet "Usuwanie"
-Check "PING - arkusz Usuwanie"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "REMOVE" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
+Check "PING - arkusz Usuwanie"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "REMOVE" + $tab + "8" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl = New-FakeExcel -ActiveSheet "Baza"
-Check "PING - inny arkusz"       (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "OTHER" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
+Check "PING - inny arkusz"       (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "OTHER" + $tab + "8" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl = New-FakeExcel
-Check "PING FULL - wersja modulu makr" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "2" + $tab + "1" + $tab + "" + $tab + "0")
+Check "PING FULL - wersja modulu makr" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "8" + $tab + "2" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl.State.TelefonMissing = $true
-Check "PING FULL - brak modulu makr (KOD 7)" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
+Check "PING FULL - brak modulu makr (KOD 7)" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "8" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $global:FakeXl = $null
-Check "PING bez Excela"          (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
+Check "PING bez Excela"          (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "8" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
 
 # --- 2. skan: bez Excela ---
 $r = T "1234|SCAN|$code"
@@ -526,7 +540,7 @@ foreach ($hr in @(-2147418111, -2146777998, -2147417846)) {
 }
 $global:FakeXl = New-FakeExcel
 $global:FakeXl.State.BusyHr = -2147418111
-Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
+Check "PING gdy Excel zajety" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "8" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
 
 # Excel zajmuje sie dopiero przy czytaniu Bazy (po tym, jak odpowiadal na wczesniejsze pytania)
 $global:FakeXl = New-FakeExcel
@@ -678,7 +692,7 @@ Check "MODE NEWPROD - odpowiedz"          $r.Reply ("OK" + $tab + "MODE" + $tab 
 Check "MODE NEWPROD - aktywny arkusz"     $st.ActiveSheetName "Nowy produkt"
 Check "MODE NEWPROD - kursor w B3"        ("" + $st.Row + "," + $st.Col) "3,2"
 Check "MODE NEWPROD - czysci oczekujace pozycje" ($null -eq $st.Cells["Skanowanie!B3"]) $true
-Check "PING - arkusz Nowy produkt"        (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NEWPROD" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
+Check "PING - arkusz Nowy produkt"        (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NEWPROD" + $tab + "8" + $tab + "0" + $tab + "1" + $tab + "" + $tab + "0")
 $r = T "1234|SCAN|5900000000017"
 Check "SCAN w trybie NEWPROD - znany kod" $r.Reply ("OK" + $tab + "FOUND" + $tab + "NEWPROD" + $tab + "SOKOŁÓW PARÓWKI" + $tab + "25" + $tab + "szt." + $tab + "4.5" + $tab + "5%" + $tab + "2" + $tab + "5900000000017")
 Check "SCAN w trybie NEWPROD - nic nie wpisano klawiatura" ($null -eq $r.Tekst) $true
@@ -1030,7 +1044,7 @@ Check "ASSIGNCODE - autozapis"              $st.AutoSaves 1
 Check "ASSIGNCODE - skan znajduje produkt"  ((T "1234|SCAN|2000001000007").Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "BANANY")) $true
 Check "ASSIGNCODE - ten sam kod drugi raz"  (T (AsgCode 3 "BANANY" "2000001000007")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Produkt już ma ten kod: BANANY")
 $w = $st.BazaWrites
-Check "ASSIGNCODE - produkt ma juz inny kod" (T (AsgCode 3 "BANANY" "2000001000014")).Reply ("ERR" + $tab + "Ten produkt ma już kod (2000001000007). Jeśli ma być inny, zmień go przez Edytuj.")
+Check "ASSIGNCODE - produkt ma juz kod, a plik nie ma kolumny K (stary skoroszyt)" (T (AsgCode 3 "BANANY" "2000001000014")).Reply ("ERR" + $tab + "Ten produkt ma już kod (2000001000007), a ten plik Excela nie ma kolumny Kody dodatkowe (K). Użyj skoroszytu Szablon_magazyn_skaner_v22 (lub nowszego) albo zmień kod przez Edytuj.")
 Check "ASSIGNCODE - kod innego produktu"    (T (AsgCode 7 "SER GOUDA" "5900000000017")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: SOKOŁÓW PARÓWKI.")
 Check "ASSIGNCODE - UPC-A 12 cyfr = EAN z zerem innego produktu" (T (AsgCode 7 "SER GOUDA" "123456789012")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: SER ŻÓŁTY.")
 $st.Baza.SetValue("036000291452", 8, 3)
@@ -1055,6 +1069,126 @@ $global:FakeXl = New-FakeExcel
 $global:FakeXl.State.MacroMissing = $true
 Check "ASSIGNCODE - makra wylaczone"        (T (AsgCode 7 "SER GOUDA" "5900000009999")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Przypisano kod 5900000009999 do: SER GOUDA")
 Check "ASSIGNCODE - makra wylaczone - kod zapisany" ([string]$global:FakeXl.State.Baza.GetValue(7, 3)) "5900000009999"
+
+# --- 6f. v3.4: kilka kodow kreskowych na produkt (kolumna K "Kody dodatkowe", skoroszyt v22, makra z TelefonWersja = 3) ---
+function global:New-FakeExcelK {
+    $x = New-FakeExcel
+    $x.State.Baza.SetValue("Kody dodatkowe", 1, 11)
+    $x.State.MacroVersion = 3
+    $x.State.Baza.SetValue("5900000000101;5900000000102", 2, 11)   # SOKOŁÓW PARÓWKI: kod glowny + 2 dodatkowe
+    $x.State.Baza.SetValue("2000000000015", 3, 11)                  # BANANY: tylko kod dodatkowy (C puste)
+    $x.State.Baza.SetValue("123456789999", 6, 11)                   # CHLEB: dodatkowy 12-cyfrowy (UPC-A)
+    return $x
+}
+$global:FakeXl = New-FakeExcelK
+$st = $global:FakeXl.State
+Check "PING FULL - makra v22 (wersja 3), protokol 8" (T "1234|PING|FULL").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "8" + $tab + "3" + $tab + "1" + $tab + "" + $tab + "0")
+$r = T "1234|SCAN|5900000000102"
+Check "SCAN kodem dodatkowym - odpowiedz (kod glowny w odpowiedzi)" $r.Reply ("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "SOKOŁÓW PARÓWKI" + $tab + "25" + $tab + "szt." + $tab + "4.5" + $tab + "5%" + $tab + "2" + $tab + "5900000000017")
+Check "SCAN kodem dodatkowym - do Excela trafia kod glowny" $r.Tekst "5900000000017{ENTER}"
+$r = T "1234|SCAN|5900000000017"
+Check "SCAN kodem glownym nadal dziala" ($r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "SOKOŁÓW PARÓWKI")) $true
+$r = T "1234|SCAN|2000000000015"
+Check "SCAN produktu majacego tylko kod dodatkowy - odpowiedz" $r.Reply ("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "BANANY" + $tab + "1.5" + $tab + "kg" + $tab + "5.99" + $tab + "5%" + $tab + "3" + $tab + "")
+Check "SCAN produktu majacego tylko kod dodatkowy - do Excela trafia zeskanowany kod" $r.Tekst "2000000000015{ENTER}"
+$r = T "1234|SCAN|5900000000999"
+Check "SCAN nieznany kod przy kolumnie K" $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "ADD")
+$r = T "1234|SCAN|5900000000"
+Check "SCAN - fragment kodu dodatkowego nie pasuje" $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "ADD")
+$r = T "1234|SCAN|0123456789999"
+Check "SCAN - wariant EAN z zerem kodu dodatkowego UPC-A" ($r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "CHLEB")) $true
+# wybor z listy i ilosc po kodzie dodatkowym
+$r = T "1234|SELECT|3`tBANANY"
+Check "SELECT produktu z samym kodem dodatkowym" ($r.Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "BANANY")) $true
+$global:FakeXl = New-FakeExcelK
+$st = $global:FakeXl.State
+$null = T "1234|SCAN|2000000000015"
+$st.Cells["Skanowanie!B3"] = "2000000000015"; $st.OnB3("Skanowanie", "2000000000015")
+Check "kod dodatkowy wpisany w Excela przechodzi do pola Ilosc" ($st.Row + "," + $st.Col) "3,3"
+$r = T "1234|QTY|2"
+Check "QTY po kodzie dodatkowym - odpowiedz" $r.Reply ("OK" + $tab + "DONE" + $tab + "Dodano 2 szt. do: BANANY (bylo 1.5, jest 3.5)")
+
+# skoroszyt bez naglowka K (stary plik) - kolumna K jest ignorowana
+$global:FakeXl = New-FakeExcelK
+$global:FakeXl.State.Baza.SetValue($null, 1, 11)
+$r = T "1234|SCAN|5900000000102"
+Check "SCAN - bez naglowka 'Kody dodatkowe' kolumna K jest ignorowana" $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "ADD")
+
+# LISTALL z kodami dodatkowymi (telefon prosi o protokol 8: "wiersz<tab>8")
+$global:FakeXl = New-FakeExcelK
+$st = $global:FakeXl.State
+$f = (T "1234|LISTALL|2`t8").Reply.Split("`t")
+Check "LISTALL v8 - naglowek"                       ($f[0..4] -join "|") "OK|PLIST|2|0|7"
+Check "LISTALL v8 - produkt z dwoma kodami dodatkowymi (10. pole)" ($f[5..14] -join "|") "2|5900000000017|SOKOŁÓW PARÓWKI|25|szt.|4.5|5%|||5900000000101;5900000000102"
+Check "LISTALL v8 - produkt tylko z kodem dodatkowym"  ($f[15..24] -join "|") "3||BANANY|1.5|kg|5.99|5%|||2000000000015"
+Check "LISTALL v8 - produkt bez kodow dodatkowych"     ($f[25..34] -join "|") "4|0123456789012|SER ŻÓŁTY|10|szt.|12.5|23%|||"
+Check "LISTALL v8 - liczba pol (5 + 7 x 10)"           $f.Count 75
+$f = (T "1234|LISTALL|2").Reply.Split("`t")
+Check "LISTALL bez '8' (stara aplikacja) - nadal 9 pol na produkt" $f.Count 68
+$f = (T "1234|LISTALL|").Reply.Split("`t")
+Check "LISTALL bez payloadu - nadal 9 pol na produkt" $f.Count 68
+Check "LISTALL v8 - zly numer wiersza"              (T "1234|LISTALL|x`t8").Reply ("ERR" + $tab + "Nieprawidłowy numer wiersza.")
+$LiczbaWPorcji = 3
+$f = (T "1234|LISTALL|5`t8").Reply.Split("`t")
+Check "LISTALL v8 - porcja (wiersze 5-7)"           ($f[0..4] -join "|") "OK|PLIST|5|8|3"
+Check "LISTALL v8 - porcja: pierwszy produkt (MLEKO)" ($f[5..14] -join "|") "5|5901234123457|MLEKO|3|l|3.2|8%|||"
+$LiczbaWPorcji = 500
+$global:FakeXl = New-FakeExcel
+$f = (T "1234|LISTALL|2`t8").Reply.Split("`t")
+Check "LISTALL v8 w pliku bez kolumny K - 10. pole puste" ($f[5..14] -join "|") "2|5900000000017|SOKOŁÓW PARÓWKI|25|szt.|4.5|5%|||"
+Check "LISTALL v8 w pliku bez kolumny K - liczba pol"     $f.Count 75
+
+# ASSIGNCODE: drugi kod do produktu, ktory juz ma kod
+$global:FakeXl = New-FakeExcelK
+$st = $global:FakeXl.State
+$r = T (AsgCode 4 "SER ŻÓŁTY" "5909990000011")
+Check "ASSIGNCODE - produkt z kodem: kod trafia do kolumny K" $r.Reply ("OK" + $tab + "ASSIGNED" + $tab + "Dodano kod dodatkowy 5909990000011 do: SER ŻÓŁTY")
+Check "ASSIGNCODE - K po dopisaniu"                ([string]$st.Baza.GetValue(4, 11)) "5909990000011"
+Check "ASSIGNCODE - kod glowny bez zmian"           ([string]$st.Baza.GetValue(4, 3)) "0123456789012"
+Check "ASSIGNCODE - autozapis po dopisaniu kodu"    $st.AutoSaves 1
+$r = T (AsgCode 4 "SER ŻÓŁTY" "5909990000028")
+Check "ASSIGNCODE - trzeci kod: dopisany po sredniku" ([string]$st.Baza.GetValue(4, 11)) "5909990000011;5909990000028"
+Check "ASSIGNCODE - skan nowym kodem dodatkowym znajduje produkt" ((T "1234|SCAN|5909990000028").Reply.StartsWith("OK" + $tab + "FOUND" + $tab + "ADD" + $tab + "SER ŻÓŁTY")) $true
+Check "ASSIGNCODE - ten sam kod dodatkowy drugi raz" (T (AsgCode 4 "SER ŻÓŁTY" "5909990000011")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Produkt już ma ten kod: SER ŻÓŁTY")
+Check "ASSIGNCODE - kod glowny jako nowy kod"        (T (AsgCode 4 "SER ŻÓŁTY" "0123456789012")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Produkt już ma ten kod: SER ŻÓŁTY")
+$w = $st.BazaWrites
+Check "ASSIGNCODE - kod dodatkowy innego produktu"  (T (AsgCode 4 "SER ŻÓŁTY" "5900000000101")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: SOKOŁÓW PARÓWKI.")
+Check "ASSIGNCODE - kod glowny innego produktu"     (T (AsgCode 4 "SER ŻÓŁTY" "5901234123457")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: MLEKO.")
+Check "ASSIGNCODE - EAN z zerem = UPC-A dodatkowy innego produktu" (T (AsgCode 4 "SER ŻÓŁTY" "0123456789999")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: CHLEB.")
+$st.Baza.SetValue(5909990000099.0, 7, 11)
+$w = $st.BazaWrites
+Check "ASSIGNCODE - kod dodatkowy innego produktu zapisany w K jako liczba" (T (AsgCode 4 "SER ŻÓŁTY" "5909990000099")).Reply ("ERR" + $tab + "Ten kod ma już inny produkt: SER GOUDA.")
+Check "ASSIGNCODE - bledy nie zmieniaja Bazy (K)"   $st.BazaWrites $w
+$r = T (AsgCode 3 "BANANY" "2000000000022")
+Check "ASSIGNCODE - produkt tylko z kodem dodatkowym: kolejny do K" $r.Reply ("OK" + $tab + "ASSIGNED" + $tab + "Dodano kod dodatkowy 2000000000022 do: BANANY")
+Check "ASSIGNCODE - produkt tylko z kodem dodatkowym: K"            ([string]$st.Baza.GetValue(3, 11)) "2000000000015;2000000000022"
+Check "ASSIGNCODE - produkt tylko z kodem dodatkowym: C nadal puste" ($null -eq $st.Baza.GetValue(3, 3)) $true
+$global:FakeXl = New-FakeExcelK
+$st = $global:FakeXl.State
+$r = T (AsgCode 7 "SER GOUDA" "5900000009999")
+Check "ASSIGNCODE - produkt bez zadnego kodu: kod glowny (C), jak dawniej" $r.Reply ("OK" + $tab + "ASSIGNED" + $tab + "Przypisano kod 5900000009999 do: SER GOUDA")
+Check "ASSIGNCODE - produkt bez kodu: C zapisane, K puste" ([string]$st.Baza.GetValue(7, 3) + "|" + ($null -eq $st.Baza.GetValue(7, 11))) "5900000009999|True"
+$st.Baza.SetValue("1;2;3;4;5;6;7;8;9;10", 2, 11)
+$w = $st.BazaWrites
+Check "ASSIGNCODE - limit 10 kodow dodatkowych" (T (AsgCode 2 "SOKOŁÓW PARÓWKI" "5900000000555")).Reply ("ERR" + $tab + "Ten produkt ma już 10 kodów dodatkowych (maksimum). Usuń niepotrzebne w kolumnie K w Excelu.")
+Check "ASSIGNCODE - limit: baza bez zmian" $st.BazaWrites $w
+# makra wylaczone - dopisanie kodu dodatkowego i tak dziala
+$global:FakeXl = New-FakeExcelK
+$global:FakeXl.State.MacroMissing = $true
+Check "ASSIGNCODE - makra wylaczone: kod dodatkowy" (T (AsgCode 4 "SER ŻÓŁTY" "5909990000011")).Reply ("OK" + $tab + "ASSIGNED" + $tab + "Dodano kod dodatkowy 5909990000011 do: SER ŻÓŁTY")
+Check "ASSIGNCODE - makra wylaczone: K" ([string]$global:FakeXl.State.Baza.GetValue(4, 11)) "5909990000011"
+$global:FakeXl = New-FakeExcelK
+$global:FakeXl.State.BusyHr = -2147418111
+Check "ASSIGNCODE - kod dodatkowy, Excel zajety" (T (AsgCode 4 "SER ŻÓŁTY" "5909990000011")).Reply ("BUSY" + $tab + "EXCEL")
+
+# EDITPROD i ADDPROD: kod nie moze byc kodem dodatkowym innego produktu
+$global:FakeXl = New-FakeExcelK
+$st = $global:FakeXl.State
+Check "EDITPROD - nowy kod = kod dodatkowy innego produktu" (T (Ep 4 "SER ŻÓŁTY" "5900000000102" "SER ŻÓŁTY" "10" "szt." "23" "12.5")).Reply ("ERR" + $tab + "Inny produkt ma już ten kod: SOKOŁÓW PARÓWKI.")
+Check "EDITPROD - nowy kod = wlasny kod dodatkowy" (T (Ep 2 "SOKOŁÓW PARÓWKI" "5900000000101" "SOKOŁÓW PARÓWKI" "25" "szt." "5" "4.5")).Reply ("ERR" + $tab + "Ten kod jest już kodem dodatkowym tego produktu. Usuń go najpierw z kolumny K (Kody dodatkowe) w Excelu.")
+Check "EDITPROD - zmiana ceny nie rusza kodow dodatkowych" ((T (Ep 2 "SOKOŁÓW PARÓWKI" "5900000000017" "SOKOŁÓW PARÓWKI" "25" "szt." "5" "9")).Reply.StartsWith("OK" + $tab + "EDITED")) $true
+Check "EDITPROD - K bez zmian" ([string]$st.Baza.GetValue(2, 11)) "5900000000101;5900000000102"
+Check "ADDPROD - kod = kod dodatkowy innego produktu" (T (Np "2000000000015" "INNY PRODUKT" "1" "szt." "5" "1")).Reply ("ERR" + $tab + "Produkt o tym kodzie już istnieje w bazie: BANANY.")
 
 # ZEROINFO / ZEROALL
 $global:FakeXl = New-FakeExcel
@@ -1117,7 +1251,7 @@ Check "SCAN - nadal znaleziony"                 $r.Reply.StartsWith("OK" + $tab 
 Check "SCAN - odczyt: kolumna kodow + jeden wiersz (3000 + 10 komorek; szybka sciezka: 0 - czyta makro)" $st.CellsRead ($(if ($global:FastMode) { 0 } else { 3010 }))
 $st.CellsRead = 0
 $r = T "1234|SCAN|9999999999999"
-Check "SCAN nieznany kod - odczyt tylko kolumny kodow (3000 komorek; szybka sciezka: 0)" $st.CellsRead ($(if ($global:FastMode) { 0 } else { 3000 }))
+Check "SCAN nieznany kod - odczyt kolumny kodow + naglowka K (3000 + 1 komorka; szybka sciezka: 0)" $st.CellsRead ($(if ($global:FastMode) { 0 } else { 3001 }))
 Check "SCAN nieznany kod - NOTFOUND"            $r.Reply ("OK" + $tab + "NOTFOUND" + $tab + "ADD")
 $st.CellsRead = 0
 $null = T "1234|SELECT|3`tBANANY"
@@ -1191,15 +1325,15 @@ $st.FullName = $tmpFile
 $st.Cells["Skanowanie!B3"] = $code
 $r = T "1234|QTY|2"
 Check "QTY - wpis do dziennika" $r.Log ("ILOSC   Dodano 2 szt. do: SOKOŁÓW PARÓWKI (bylo 25, jest 27)   [pole B3: " + $code + "]")
-Check "PING po operacji - niezapisane, godzina zapisu pliku, 1 operacja" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "0" + $tab + $last + $tab + "1")
+Check "PING po operacji - niezapisane, godzina zapisu pliku, 1 operacja" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "8" + $tab + "0" + $tab + "0" + $tab + $last + $tab + "1")
 $st.Cells["Skanowanie!B3"] = $code
 $null = T "1234|QTY|1"
-Check "PING - druga operacja bez zapisu = 2"  (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "0" + $tab + $last + $tab + "2")
+Check "PING - druga operacja bez zapisu = 2"  (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "8" + $tab + "0" + $tab + "0" + $tab + $last + $tab + "2")
 $r = T "1234|SAVE|"
 Check "SAVE - odpowiedz" $r.Reply ("OK" + $tab + "SAVED" + $tab + "Zapisano o 12:34:56 (zapis trwal 0,1 s)")
 Check "SAVE - makro uruchomione raz" $st.SaveCalls 1
 Check "SAVE - wpis do dziennika" $r.Log "ZAPIS   Zapisano o 12:34:56 (zapis trwal 0,1 s)"
-Check "PING po zapisie - zapisane, 0 operacji" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "7" + $tab + "0" + $tab + "1" + $tab + $last + $tab + "0")
+Check "PING po zapisie - zapisane, 0 operacji" (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "ADD" + $tab + "8" + $tab + "0" + $tab + "1" + $tab + $last + $tab + "0")
 $st.SaveFails = $true
 Check "SAVE - blad zapisu"      (T "1234|SAVE|").Reply ("ERR" + $tab + "Zapis nie powiodl sie (plik tylko do odczytu).")
 $st.SaveFails = $false
@@ -1408,7 +1542,7 @@ $st.Cells["Skanowanie!B3"] = $code
 Check "szybka sciezka - QTY gdy Excel zajety"    (T "1234|QTY|2").Reply ("BUSY" + $tab + "EXCEL")
 Check "szybka sciezka - QTY zajety: nic nie dopisano" ([double]$st.Baza.GetValue(2, 4)) 25.0
 Check "szybka sciezka - MODE gdy Excel zajety"   (T "1234|MODE|REMOVE").Reply ("BUSY" + $tab + "EXCEL")
-Check "szybka sciezka - PING gdy Excel zajety"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
+Check "szybka sciezka - PING gdy Excel zajety"   (T "1234|PING|").Reply ("OK" + $tab + "PING" + $tab + "COM" + $tab + "NONE" + $tab + "8" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
 Check "szybka sciezka - zajety Excel nie wylacza makr" ($script:FastOffUntil -le [DateTime]::UtcNow) $true
 $global:FakeXl = New-FakeExcel
 
@@ -1475,7 +1609,7 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 Check "proces odbiornika nasluchuje na porcie" $ready $true
 if ($ready) {
-    Check "TCP: PING"                     (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
+    Check "TCP: PING"                     (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "8" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
     Check "TCP: zly PIN (polskie znaki)"  (Send-Line "0000|PING|") ("ERR" + $tab + "Zły PIN.")
     Check "TCP: niedozwolone znaki"       (Send-Line "1234|SCAN|a+b") ("ERR" + $tab + "Kod zawiera niedozwolone znaki.")
     Check "TCP: QTY bez Excela"           (Send-Line "1234|QTY|2") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
@@ -1495,7 +1629,7 @@ if ($ready) {
     $uc.Close()
     Check "UDP: odpowiedz na SKANER?" $odp ("SKANER!" + $tab + $env:COMPUTERNAME + $tab + "5599" + $tab + "7")
     Start-Sleep -Milliseconds 800
-    Check "TCP: proces zyje po wpisaniu klawiszy (PING)" (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "7" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
+    Check "TCP: proces zyje po wpisaniu klawiszy (PING)" (Send-Line "1234|PING|") ("OK" + $tab + "PING" + $tab + "NOCOM" + $tab + "NONE" + $tab + "8" + $tab + "0" + $tab + "" + $tab + "" + $tab + "0")
     Check "TCP: MODE bez Excela"          (Send-Line "1234|MODE|REMOVE") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
     Check "TCP: SEARCH bez Excela"        (Send-Line "1234|SEARCH|parowki") ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")
     Check "TCP: nowy produkt - polskie znaki w nazwie"  (Send-Line ("1234|ADDPROD|" + $tab + "ŻÓŁTY SER" + $tab + "1" + $tab + "szt." + $tab + "23" + $tab + "5")) ("ERR" + $tab + "Odbiornik nie widzi otwartego Excela.")

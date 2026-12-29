@@ -1,5 +1,5 @@
 ﻿# ============================================================
-#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.3.3)
+#  ODBIORNIK SKANERA DO EXCELA  (wersja 3.4.0)
 #  - wpisuje kody z telefonu (z Enterem) w aktywne okno Excela,
 #  - odsyla do telefonu nazwe i stan produktu z arkusza "Baza",
 #  - przyjmuje ilosc wpisana na telefonie i wstawia ja w pole Ilosc,
@@ -8,6 +8,7 @@
 #  - odpowiada na zapytanie telefonu "gdzie jest komputer?" (wykrywanie w sieci),
 #  - przekazuje telefonowi cala liste produktow (szukanie na telefonie), przypisuje kod do istniejacego produktu,
 #    zeruje stany przed remanentem (z kopia zapasowa pliku),
+#  - obsluguje kilka kodow kreskowych na produkt (kolumna K Bazy "Kody dodatkowe", skoroszyt v22),
 #  - zapisuje plik Excela na polecenie telefonu ("Zapisz teraz"), podaje telefonowi stan zapisu
 #    i prowadzi dziennik operacji (odbiornik-dziennik.txt).
 # ============================================================
@@ -25,7 +26,7 @@ $ZapisujCzasy    = $true    # zapis czasow polecen do pliku odbiornik-czasy.txt 
 $ZapisujDziennik = $true    # dziennik operacji z telefonu (ilosci, nowe produkty, edycje...) w pliku odbiornik-dziennik.txt - zabezpieczenie na wypadek awarii Excela
 # --------------------------------------------------
 
-$WersjaProtokolu = 7
+$WersjaProtokolu = 8
 $LiczbaWPorcji   = 500     # ile wierszy Bazy telefon pobiera w jednej porcji (lista produktow)
 
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
@@ -57,6 +58,23 @@ public class SkanerWin32 {
             if (s.Length == 0) continue;
             for (int i = 0; i < cands.Length; i++) {
                 if (string.Equals(s, cands[i], StringComparison.Ordinal)) return r - lb + 1;
+            }
+        }
+        return 0;
+    }
+    // Kolumna K "Kody dodatkowe" (kody oddzielone srednikiem): numer wiersza (liczony od 1 = pierwszy wiersz zakresu) z ktoryms z kandydatow; 0 = brak.
+    public static int FindAlias(object[,] v, string[] cands) {
+        int lb = v.GetLowerBound(0), ub = v.GetUpperBound(0), lc = v.GetLowerBound(1);
+        for (int r = lb + 1; r <= ub; r++) {
+            string s = CellText(v[r, lc]);
+            if (s.Length == 0) continue;
+            string[] t = s.Split(';');
+            for (int j = 0; j < t.Length; j++) {
+                string x = t[j].Trim();
+                if (x.Length == 0) continue;
+                for (int i = 0; i < cands.Length; i++) {
+                    if (string.Equals(x, cands[i], StringComparison.Ordinal)) return r - lb + 1;
+                }
             }
         }
         return 0;
@@ -231,8 +249,10 @@ function Get-NormName([string]$s) {
 }
 
 # Dane jednego wiersza Bazy (v = tablica Range.Value2, indeksowana od 1).
-function Get-RowInfo($v, [int]$r, [int]$nr = 0) {
+function Get-RowInfo($v, [int]$r, [int]$nr = 0, [bool]$zKodami = $false) {
     if ($nr -le 0) { $nr = $r }
+    $dod = ""
+    if ($zKodami -and $v.GetUpperBound(1) -ge 11) { $dod = (@(Get-AliasList $v[$r, 11]) -join ";") }
     $ks = $v[$r, 3]
     if ($ks -is [double]) { $ks = $ks.ToString("0", $Inv) }
     $stan = Format-Num $v[$r, 4]
@@ -249,7 +269,36 @@ function Get-RowInfo($v, [int]$r, [int]$nr = 0) {
         Vat   = $vs
         Sym   = (Clean-Text $v[$r, 9])
         Alias = (Clean-Text $v[$r, 10])
+        Codes = $dod
     }
+}
+
+# Kody dodatkowe z komorki kolumny K ("kod;kod"): tablica niepustych kodow bez spacji na brzegach.
+# Zwraca kody pojedynczo (bez "," - wywolujacy owija w @(...), zeby zawsze dostac tablice).
+function Get-AliasList($k) {
+    $t = Get-CellCode $k
+    if ($t -eq "") { return }
+    foreach ($x in $t.Split(";")) { $y = $x.Trim(); if ($y -ne "") { $y } }
+}
+
+# Czy skoroszyt ma kolumne K "Kody dodatkowe" (skoroszyt v22 lub nowszy) - czyta tylko naglowek.
+function Test-KolumnaK($wb) {
+    $h = Read-Zakres $wb "K1:K1"
+    return (([string]$h).Trim() -ceq "Kody dodatkowe")
+}
+
+# Wiersz produktu, ktory ma ktorys z kodow $kand w kolumnie C albo (gdy $zK) w kolumnie K; wiersz $pomin jest pomijany. 0 = zaden.
+# Porownanie bez rozrozniania wielkosci liter - tak jak w Excelu.
+function Find-CodeOwnerRow($v, [string[]]$kand, [int]$pomin, [bool]$zK) {
+    for ($r = 2; $r -le $MaxWierszBazy; $r++) {
+        if ($r -eq $pomin) { continue }
+        $ks = Get-CellCode $v[$r, 3]
+        if ($ks -ne "" -and ($kand -contains $ks)) { return $r }
+        if ($zK) {
+            foreach ($t in @(Get-AliasList $v[$r, 11])) { if ($kand -contains $t) { return $r } }
+        }
+    }
+    return 0
 }
 
 # Skoroszyt z arkuszem "Baza" (aktywny albo pierwszy z otwartych). $null = nie ma.
@@ -278,7 +327,7 @@ function Read-Zakres($wb, [string]$adres) {
 
 function Read-Baza($wb) {
     $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
-    $zakres = Get-P $baza "Range" @(("A1:J" + $MaxWierszBazy))
+    $zakres = Get-P $baza "Range" @(("A1:K" + $MaxWierszBazy))
     $v = Get-P $zakres "Value2"
     return ,$v
 }
@@ -331,6 +380,12 @@ function Get-Context([string]$kod) {
 
         $kolC = Read-Zakres $wb ("C1:C" + $MaxWierszBazy)
         $znaleziony = [SkanerWin32]::FindCode($kolC, [string[]]$kandydaci)
+
+        # nie ma w kolumnie C: skoroszyt v22 ma jeszcze kolumne K "Kody dodatkowe"
+        if ($znaleziony -eq 0 -and (Test-KolumnaK $wb)) {
+            $kolK = Read-Zakres $wb ("K1:K" + $MaxWierszBazy)
+            $znaleziony = [SkanerWin32]::FindAlias($kolK, [string[]]$kandydaci)
+        }
 
         if ($znaleziony -eq 0) {
             $c.Status = "NOTFOUND"
@@ -764,6 +819,10 @@ function Add-Product([hashtable]$p) {
                 }
             }
         }
+        if ($dup -eq "" -and $p.Code -ne "" -and ([string]$v[1, 11]).Trim() -ceq "Kody dodatkowe") {
+            $wk = Find-CodeOwnerRow $v ([string[]]@($p.Code)) 0 $true
+            if ($wk -gt 0) { $dup = Clean-Text $v[$wk, 2]; if ($dup -eq "") { $dup = "(bez nazwy)" } }
+        }
         if ($dup -ne "") { return (Result-Err ("Produkt o tym kodzie już istnieje w bazie: " + $dup + ".")) }
         if (($ost + 1) -gt $MaxWierszBazy) { return (Result-Err "Baza jest pełna.") }
 
@@ -856,6 +915,15 @@ function Edit-Product([int]$row, [string]$orig, [hashtable]$p) {
                     return (Result-Err ("Inny produkt ma już ten kod: " + $kto + "."))
                 }
             }
+            if (([string]$v[1, 11]).Trim() -ceq "Kody dodatkowe") {
+                if (@(Get-AliasList $v[$row, 11]) -contains $p.Code) { return (Result-Err "Ten kod jest już kodem dodatkowym tego produktu. Usuń go najpierw z kolumny K (Kody dodatkowe) w Excelu.") }
+                $wk = Find-CodeOwnerRow $v ([string[]]@($p.Code)) $row $true
+                if ($wk -gt 0) {
+                    $kto = Clean-Text $v[$wk, 2]
+                    if ($kto -eq "") { $kto = "(bez nazwy)" }
+                    return (Result-Err ("Inny produkt ma już ten kod: " + $kto + "."))
+                }
+            }
         }
 
         $zm = New-Object System.Collections.ArrayList
@@ -899,9 +967,10 @@ function Get-CellCode($k) {
 
 # Porcja listy produktow dla telefonu: wiersze od $from, najwyzej $LiczbaWPorcji.
 # Pola kazdego produktu (po tabulatorze): wiersz, kod, nazwa, stan, j.m., cena, vat, symbol dostawcy, dodatkowe slowa.
-function Get-ProductChunk([int]$from) {
+function Get-ProductChunk([int]$from, [bool]$kody = $false) {
     return (Invoke-Xl {
-        param($xl, $wb, $from)
+        param($xl, $wb, $a)
+        $from = $a.From; $kody = $a.Kody
         if ($from -lt 2) { $from = 2 }
         $nazwy = Read-Zakres $wb ("B1:B" + $MaxWierszBazy)
         $ost = [SkanerWin32]::LastNonEmpty($nazwy)
@@ -910,18 +979,20 @@ function Get-ProductChunk([int]$from) {
         $next = 0
         $do = [math]::Min($from + $LiczbaWPorcji - 1, $ost)
         if ($from -le $do) {
-            $v = Read-Zakres $wb ("A" + $from + ":J" + $do)
+            $zK = ($kody -and (Test-KolumnaK $wb))
+            if ($zK) { $v = Read-Zakres $wb ("A" + $from + ":K" + $do) } else { $v = Read-Zakres $wb ("A" + $from + ":J" + $do) }
             for ($k = 1; $k -le ($do - $from + 1); $k++) {
                 $nm = $v[$k, 2]
                 if ($null -eq $nm -or ([string]$nm).Trim() -eq "") { continue }
-                $i = Get-RowInfo $v $k ($from + $k - 1)
+                $i = Get-RowInfo $v $k ($from + $k - 1) $zK
                 [void]$sb.Append("`t" + $i.Row + "`t" + $i.Code + "`t" + $i.Name + "`t" + $i.Stock + "`t" + $i.Unit + "`t" + $i.Price + "`t" + $i.Vat + "`t" + $i.Sym + "`t" + $i.Alias)
+                if ($kody) { [void]$sb.Append("`t" + $i.Codes) }
                 $n++
             }
         }
         if ($do -lt $ost) { $next = $do + 1 }
         return @{ Ok = $true; Busy = $false; Text = ""; Body = $sb.ToString(); Count = $n; Next = $next; From = $from }
-    } $from)
+    } @{ From = $from; Kody = $kody })
 }
 
 # Przypisuje kod kreskowy do istniejacego produktu (np. po zeskanowaniu kodu, ktorego nie ma w Bazie).
@@ -934,29 +1005,35 @@ function Assign-Code([int]$row, [string]$orig, [string]$code) {
         if ($row -lt 2 -or $row -gt $MaxWierszBazy) { return (Result-Err "Nieprawidłowy numer produktu.") }
         $v = Read-Baza $wb
         if ($null -eq $v[$row, 2] -or ([string]$v[$row, 2]).Trim() -eq "") { return (Result-Stale "Tego produktu nie ma już w Bazie. Odświeżam listę.") }
-        $info = Get-RowInfo $v $row
+        $zK = (([string]$v[1, 11]).Trim() -ceq "Kody dodatkowe")   # skoroszyt v22+: kolumna K "Kody dodatkowe"
+        $info = Get-RowInfo $v $row 0 $zK
         if ($info.Name -cne $orig) { return (Result-Stale "Produkt w bazie zmienił się w międzyczasie. Odświeżam listę.") }
-        if ($info.Code -ne "") {
-            if ($info.Code -eq $code) { return @{ Ok = $true; Busy = $false; Text = ("Produkt już ma ten kod: " + $info.Name) } }
-            return (Result-Err ("Ten produkt ma już kod (" + $info.Code + "). Jeśli ma być inny, zmień go przez Edytuj."))
-        }
+        $dod = @()
+        if ($zK) { $dod = @(Get-AliasList $v[$row, 11]) }
+        if ($info.Code -eq $code -or ($dod -contains $code)) { return @{ Ok = $true; Busy = $false; Text = ("Produkt już ma ten kod: " + $info.Name) } }
         $kand = @($code)
         if ($code -match '^[0-9]{12}$') { $kand += ("0" + $code) }
         if ($code -match '^0[0-9]{12}$') { $kand += $code.Substring(1) }
-        for ($r = 2; $r -le $MaxWierszBazy; $r++) {
-            if ($r -eq $row) { continue }
-            $ks = Get-CellCode $v[$r, 3]
-            if ($ks -eq "") { continue }
-            if ($kand -contains $ks) {   # -contains nie rozroznia wielkosci liter - tak jak Excel
-                $kto = Clean-Text $v[$r, 2]
-                if ($kto -eq "") { $kto = "(bez nazwy)" }
-                return (Result-Err ("Ten kod ma już inny produkt: " + $kto + "."))
-            }
+        $kto = Find-CodeOwnerRow $v ([string[]]$kand) $row $zK
+        if ($kto -gt 0) {
+            $nazwaKto = Clean-Text $v[$kto, 2]
+            if ($nazwaKto -eq "") { $nazwaKto = "(bez nazwy)" }
+            return (Result-Err ("Ten kod ma już inny produkt: " + $nazwaKto + "."))
         }
         $baza = Get-P (Get-P $wb "Worksheets") "Item" @("Baza")
-        Set-P (Get-P $baza "Range" @("C" + $row)) "Value2" $code
+        if ($info.Code -eq "" -and $dod.Count -eq 0) {
+            # produkt bez zadnego kodu: kod glowny (kolumna C)
+            Set-P (Get-P $baza "Range" @("C" + $row)) "Value2" $code
+            try { $null = Run-Macro $xl $wb "AutoZapis" } catch { if (Test-ComBusy $_.Exception) { } }
+            return @{ Ok = $true; Busy = $false; Text = ("Przypisano kod " + $code + " do: " + $info.Name) }
+        }
+        # produkt ma juz kod: nowy kod trafia do kolumny K "Kody dodatkowe" (np. kod pojedynczej sztuki, gdy w C jest kod kartonu)
+        if (-not $zK) { return (Result-Err ("Ten produkt ma już kod (" + $info.Code + "), a ten plik Excela nie ma kolumny Kody dodatkowe (K). Użyj skoroszytu Szablon_magazyn_skaner_v22 (lub nowszego) albo zmień kod przez Edytuj.")) }
+        if ($dod.Count -ge 10) { return (Result-Err "Ten produkt ma już 10 kodów dodatkowych (maksimum). Usuń niepotrzebne w kolumnie K w Excelu.") }
+        $nowa = ((@($dod) + $code) -join ";")
+        Set-P (Get-P $baza "Range" @("K" + $row)) "Value2" $nowa
         try { $null = Run-Macro $xl $wb "AutoZapis" } catch { if (Test-ComBusy $_.Exception) { } }
-        return @{ Ok = $true; Busy = $false; Text = ("Przypisano kod " + $code + " do: " + $info.Name) }
+        return @{ Ok = $true; Busy = $false; Text = ("Dodano kod dodatkowy " + $code + " do: " + $info.Name) }
     } @{ Row = $row; Orig = $orig; Code = $code })
 }
 
@@ -1178,7 +1255,10 @@ function Handle-Line([string]$line) {
             "FOCUS"    { $out.Reply = "BUSY`tFOCUS";   Write-Host ((Stamp) + "  aktywne inne okno niz Excel - nie wpisano: " + $payload) -ForegroundColor Yellow }
             "FOUND"    {
                 $out.Reply = "OK`tFOUND`t" + $ctx.Mode + "`t" + $ctx.Name + "`t" + $ctx.Stock + "`t" + $ctx.Unit + "`t" + $ctx.Price + "`t" + $ctx.Vat + "`t" + $ctx.Row + "`t" + $ctx.Code
-                if ($ctx.Mode -ne "NEWPROD") { $tekst = $ctx.Code }   # w trybie NEWPROD (arkusz Nowy produkt) kodu nie wpisujemy
+                if ($ctx.Mode -ne "NEWPROD") {   # w trybie NEWPROD (arkusz Nowy produkt) kodu nie wpisujemy
+                    $tekst = $ctx.Code
+                    if ($tekst -eq "") { $tekst = $payload }   # produkt bez kodu w kolumnie C (ma tylko kody dodatkowe): Excel znajdzie go po zeskanowanym kodzie
+                }
                 Write-Host ((Stamp) + "  znaleziono: " + $ctx.Name + "  (stan " + $ctx.Stock + " " + $ctx.Unit + ")")
             }
             "NOTFOUND" {
@@ -1286,8 +1366,11 @@ function Handle-Line([string]$line) {
 
     if ($cmd -ceq "LISTALL") {
         $from = 2
-        if ($payload -ne "" -and -not [int]::TryParse($payload, [ref]$from)) { $out.Reply = "ERR`tNieprawidłowy numer wiersza."; return $out }
-        $res = Get-ProductChunk $from
+        $kody = $false
+        $lf = $payload.Split([char[]]@("`t"))
+        if ($lf.Count -ge 2 -and $lf[1].Trim() -ceq "8") { $kody = $true }   # protokol 8: telefon chce tez kody dodatkowe (10. pole produktu)
+        if ($payload -ne "" -and $lf[0].Trim() -ne "" -and -not [int]::TryParse($lf[0].Trim(), [ref]$from)) { $out.Reply = "ERR`tNieprawidłowy numer wiersza."; return $out }
+        $res = Get-ProductChunk $from $kody
         if ($res.Ok) {
             $out.Reply = "OK`tPLIST`t" + $res.From + "`t" + $res.Next + "`t" + $res.Count + $res.Body
             Write-Host ((Stamp) + "  lista produktow dla telefonu: " + $res.Count + " (od wiersza " + $res.From + ")") -ForegroundColor DarkGray
@@ -1568,7 +1651,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.3.3) - DZIALA ===" -ForegroundColor Green
+Write-Host "=== ODBIORNIK SKANERA DO EXCELA (v3.4.0) - DZIALA ===" -ForegroundColor Green
 Write-Host ""
 Write-Host ("Nazwa tego komputera (pokaze sie w telefonie po wcisnieciu 'Znajdz komputer'): " + $env:COMPUTERNAME) -ForegroundColor Cyan
 Write-Host ""
@@ -1588,7 +1671,7 @@ Write-Host "To okno mozesz zminimalizowac (klikniecie w nie nie zatrzymuje juz o
 Write-Host "Aby zakonczyc: zamknij to okno."
 Write-Host ""
 
-Write-Dziennik "START odbiornika 3.3.3"
+Write-Dziennik "START odbiornika 3.4.0"
 try { if ($null -ne $PlikCzasow -and (Test-Path -LiteralPath $PlikCzasow) -and (Get-Item -LiteralPath $PlikCzasow).Length -gt 400000) { Remove-Item -LiteralPath $PlikCzasow -Force } } catch { }
 
 # ---------- petla glowna ----------
