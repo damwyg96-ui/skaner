@@ -5,7 +5,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Shader
+import android.graphics.Typeface
 import android.os.ParcelFileDescriptor
 import android.view.View
 import android.view.ViewGroup
@@ -397,5 +400,173 @@ class PhotoFlowTest {
         feed(sc, lines("Mleko" to 60f, "butelka" to 40f, "1 l" to 30f))
         waitFor("po wznowieniu liczą się nowe napisy") { childCount(sc, R.id.searchResults) > 0 && childText(sc, R.id.searchResults, 0).startsWith("MLEKO") }
         sc.close()
+    }
+
+    // ---------------------------------------------------------------- lista nie znika
+
+    @Test
+    fun i_lista_nie_znika_gdy_produkt_wyjdzie_z_kadru_a_wyczysc_ja_kasuje() {
+        val mock = startPc()
+        setPrefs()
+        val sc = launchReady(mock)
+        openPhoto(sc)
+        feed(sc, gulaszLines())
+        waitFor("propozycje") { childCount(sc, R.id.searchResults) > 0 && childText(sc, R.id.searchResults, 0).startsWith(gulaszName) }
+        assertTrue(text(sc, R.id.photoHintView), text(sc, R.id.photoHintView).startsWith("Odczytano:"))
+        assertTrue(text(sc, R.id.photoHintView), text(sc, R.id.photoHintView).contains("Przyprawa do gulaszu"))
+        // produkt uciekł z kadru: kilka pustych klatek, potem śmieci
+        repeat(4) { feed(sc, emptyList()) }
+        repeat(3) { feed(sc, lines("Skład: woda, sól" to 9f, "Ala ma kota" to 20f)) }
+        Thread.sleep(800)
+        assertEquals("lista została", 1, childCount(sc, R.id.searchResults))
+        assertTrue(childText(sc, R.id.searchResults, 0).startsWith(gulaszName))
+        assertTrue(text(sc, R.id.searchStatus), text(sc, R.id.searchStatus).startsWith("Przytrzymane"))
+        shot("p05_lista_przytrzymana")
+        // propozycję można normalnie wybrać (to nadal kliknięcie w listę)
+        // inny produkt, wyraźnie odczytany, zastępuje listę
+        repeat(6) { feed(sc, lines("Mleko" to 60f, "butelka" to 40f, "1 l" to 30f)) }
+        waitFor("nowy produkt zastępuje listę") { childCount(sc, R.id.searchResults) > 0 && childText(sc, R.id.searchResults, 0).startsWith("MLEKO") }
+        assertFalse(text(sc, R.id.searchStatus), text(sc, R.id.searchStatus).startsWith("Przytrzymane"))
+        // Wyczyść: lista znika, aparat zaczyna od zera
+        click(sc, R.id.photoClearBtn)
+        waitFor("lista wyczyszczona") { childCount(sc, R.id.searchResults) == 0 }
+        assertTrue(text(sc, R.id.searchStatus), text(sc, R.id.searchStatus).contains("Czekam na napisy"))
+        feed(sc, gulaszLines())
+        waitFor("propozycje po wyczyszczeniu") { childCount(sc, R.id.searchResults) > 0 && childText(sc, R.id.searchResults, 0).startsWith(gulaszName) }
+        sc.close()
+    }
+
+    @Test
+    fun j_przytrzymana_lista_wraca_po_wpisaniu_i_wyczyszczeniu_pola() {
+        val mock = startPc()
+        setPrefs()
+        val sc = launchReady(mock)
+        openPhoto(sc)
+        feed(sc, gulaszLines())
+        waitFor("propozycje") { childCount(sc, R.id.searchResults) > 0 }
+        repeat(6) { feed(sc, emptyList()) }
+        setText(sc, R.id.searchInput, "mleko")
+        waitFor("wynik ręczny") { childCount(sc, R.id.searchResults) == 1 && childText(sc, R.id.searchResults, 0).startsWith("MLEKO") }
+        setText(sc, R.id.searchInput, "")
+        waitFor("przytrzymana lista wraca") { childCount(sc, R.id.searchResults) == 1 && childText(sc, R.id.searchResults, 0).startsWith(gulaszName) }
+        sc.close()
+    }
+
+    @Test
+    fun k_wyczysc_i_podglad_odczytu_dzialaja_tez_po_zatrzymaniu() {
+        val mock = startPc()
+        setPrefs()
+        val sc = launchReady(mock)
+        openPhoto(sc)
+        assertTrue(text(sc, R.id.photoHintView), text(sc, R.id.photoHintView).contains("ostrość"))
+        feed(sc, gulaszLines())
+        waitFor("propozycje") { childCount(sc, R.id.searchResults) > 0 }
+        click(sc, R.id.photoFreezeBtn)
+        assertTrue(text(sc, R.id.photoHintView), text(sc, R.id.photoHintView).contains("Wznów"))
+        assertTrue(text(sc, R.id.photoHintView), text(sc, R.id.photoHintView).contains("Odczytano:"))
+        feed(sc, emptyList())
+        click(sc, R.id.photoClearBtn)
+        waitFor("lista wyczyszczona") { childCount(sc, R.id.searchResults) == 0 }
+        click(sc, R.id.photoFreezeBtn)
+        feed(sc, emptyList())
+        waitFor("komunikat o braku napisów") { text(sc, R.id.photoHintView).startsWith("Nic nie odczytano") }
+        shot("p06_nic_nie_odczytano")
+        sc.close()
+    }
+
+    // ---------------------------------------------------------------- poprawa obrazu (kolorowe i stylizowane napisy)
+
+    private data class Style(val name: String, val draw: (Canvas) -> Unit)
+
+    private fun styles(): List<Style> {
+        fun text(c: Canvas, p: Paint, big: Boolean) {
+            p.isFakeBoldText = true
+            p.textSize = 170f
+            c.drawText("KAMIS", 60f, 210f, p)
+            p.textSize = 100f
+            c.drawText("CURRY", 60f, 350f, p)
+            p.isFakeBoldText = false
+            p.textSize = 80f
+            c.drawText("20 g", 60f, 470f, p)
+        }
+        return listOf(
+            Style("czarne_na_bialym") { c ->
+                c.drawColor(Color.WHITE)
+                val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.BLACK
+                text(c, p, true)
+            },
+            Style("czerwone_na_zielonym_ta_sama_jasnosc") { c ->
+                c.drawColor(Color.rgb(30, 127, 30))
+                val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(220, 30, 30)
+                text(c, p, true)
+            },
+            Style("zolte_na_bialym") { c ->
+                c.drawColor(Color.WHITE)
+                val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(255, 225, 0)
+                text(c, p, true)
+            },
+            Style("niebieskie_na_fioletowym") { c ->
+                c.drawColor(Color.rgb(120, 40, 160))
+                val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(40, 110, 200)
+                text(c, p, true)
+            },
+            Style("biale_z_czarnym_obrysem_na_gradiencie") { c ->
+                val bg = Paint(); bg.shader = LinearGradient(0f, 0f, 1080f, 700f, Color.rgb(230, 60, 60), Color.rgb(60, 60, 230), Shader.TileMode.CLAMP)
+                c.drawRect(0f, 0f, 1080f, 700f, bg)
+                val stroke = Paint(Paint.ANTI_ALIAS_FLAG); stroke.color = Color.BLACK; stroke.style = Paint.Style.STROKE; stroke.strokeWidth = 14f
+                text(c, stroke, true)
+                val fill = Paint(Paint.ANTI_ALIAS_FLAG); fill.color = Color.WHITE
+                text(c, fill, true)
+            },
+            Style("teczowy_gradient_kursywa_szeryfowa") { c ->
+                c.drawColor(Color.rgb(25, 25, 60))
+                val p = Paint(Paint.ANTI_ALIAS_FLAG)
+                p.typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC)
+                p.shader = LinearGradient(0f, 0f, 1080f, 0f, intArrayOf(Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN, Color.MAGENTA), null, Shader.TileMode.CLAMP)
+                text(c, p, true)
+            }
+        )
+    }
+
+    private fun readVariants(bmp: Bitmap): Map<String, List<OcrLine>> {
+        val got = AtomicReference<Map<String, List<OcrLine>>?>()
+        val latch = CountDownLatch(1)
+        OcrAnalyzer.recognizeVariants(bmp) { got.set(it); latch.countDown() }
+        assertTrue("ML Kit nie odpowiedział w 90 s", latch.await(90, TimeUnit.SECONDS))
+        return got.get()!!
+    }
+
+    private fun hits(lines: List<OcrLine>): Int {
+        val words = OcrText.evidence(lines).words.keys
+        return listOf("kamis", "curry").count { it in words }
+    }
+
+    @Test
+    fun l_pomiar_odczytu_kolorowych_napisow_w_wariantach_obrazu() {
+        val products = listOf(curry, gulasz, mleko).map { Product(it[0].toInt(), it[1], it[2], it[3], it[4], it[5], it[6]) }
+        val matcher = PhotoMatcher(products)
+        var origHits = 0
+        var unionHits = 0
+        var total = 0
+        var unionTop = 0
+        for (st in styles()) {
+            val bmp = Bitmap.createBitmap(1080, 700, Bitmap.Config.ARGB_8888)
+            st.draw(Canvas(bmp))
+            val v = readVariants(bmp)
+            val union = OcrMerge.merge(v.values.flatten())
+            val o = hits(v.getValue("oryginal"))
+            val u = hits(union)
+            origHits += o
+            unionHits += u
+            total += 2
+            val top = matcher.suggest(OcrText.evidence(union), 1).firstOrNull()?.product?.name
+            if (top == "KAMIS CURRY 20G") unionTop++
+            println("WARIANTY ${st.name}: oryginal=${v.getValue("oryginal").joinToString("|") { it.text }} " +
+                "kontrast=${v.getValue("kontrast").joinToString("|") { it.text }} kanal=${v.getValue("kanal").joinToString("|") { it.text }} " +
+                "-> trafione słowa oryginal=$o razem=$u najlepszy=$top")
+        }
+        println("WARIANTY PODSUMOWANIE: słowa tylko oryginał $origHits/$total, z wariantami $unionHits/$total, produkt trafiony po połączeniu $unionTop/${styles().size}")
+        assertTrue("poprawa obrazu nie może pogorszyć odczytu: $origHits -> $unionHits", unionHits >= origHits)
+        assertTrue("zwykły czarny napis na białym musi być trafiony", unionTop >= 1)
     }
 }

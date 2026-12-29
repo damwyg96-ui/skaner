@@ -316,3 +316,69 @@ object PhotoRegion {
         return Rect(left, top, right, bottom)
     }
 }
+
+/**
+ * Przytrzymuje ostatnią dobrą listę propozycji, żeby nie znikała, gdy produkt wyjdzie z kadru (np. przy dotykaniu ekranu
+ * ręka z telefonem się rusza). Nowy wynik zastępuje listę dopiero wtedy, gdy:
+ *  - to ten sam produkt na górze (lista się odświeża), albo
+ *  - na liście było tylko słabe dopasowanie (nic dobrego do przytrzymania), albo
+ *  - aparat wyraźnie zobaczył INNY produkt: wynik co najmniej "możliwe" (>= 0,55) i wyraźnie lepszy niż poprzedni produkt
+ *    w nowych napisach (o co najmniej 0,10).
+ * Gdy nowy odczyt jest pusty albo słabszy, lista zostaje, a [held] = true (aplikacja pokazuje wtedy, że to stary odczyt).
+ */
+class PhotoHold {
+    var shown: List<PhotoMatch> = emptyList()
+        private set
+
+    /** true = na ekranie jest stary odczyt: aparat nie widzi teraz niczego pewnego. */
+    var held: Boolean = false
+        private set
+
+    fun reset() {
+        shown = emptyList()
+        held = false
+    }
+
+    /** Oznacza, że aktualne napisy są puste (aparat nic nie czyta); lista, jeśli jest, zostaje. */
+    fun markEmpty() {
+        if (shown.isNotEmpty()) held = true
+    }
+
+    /** [fresh] - propozycje z aktualnych napisów, od najlepszej. Zwraca true, gdy lista do pokazania się zmieniła. */
+    fun update(fresh: List<PhotoMatch>): Boolean {
+        if (fresh.isEmpty()) {
+            markEmpty()
+            return false
+        }
+        val old = shown
+        if (old.isEmpty()) {
+            shown = fresh
+            held = false
+            return true
+        }
+        val oldTop = old[0]
+        val newTop = fresh[0]
+        val replace: Boolean = if (newTop.product.row == oldTop.product.row) {
+            // ten sam produkt: odświeżamy, chyba że odczyt wyraźnie się pogorszył (produkt wychodzi z kadru)
+            newTop.score >= oldTop.score - DEGRADE
+        } else if (oldTop.score < GOOD) {
+            true
+        } else {
+            val oldNow = fresh.firstOrNull { it.product.row == oldTop.product.row }?.score ?: 0.0
+            newTop.score >= GOOD && newTop.score >= oldNow + MARGIN
+        }
+        if (!replace) {
+            held = true
+            return false
+        }
+        shown = fresh
+        held = false
+        return true
+    }
+
+    companion object {
+        const val GOOD = 0.55
+        const val MARGIN = 0.10
+        const val DEGRADE = 0.15
+    }
+}

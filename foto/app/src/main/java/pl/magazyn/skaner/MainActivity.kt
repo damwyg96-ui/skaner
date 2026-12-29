@@ -264,6 +264,7 @@ class MainActivity : AppCompatActivity() {
         binding.photoBtn.setOnClickListener { openSearch(SearchMode.PICK, photo = true) }
         binding.photoToggleBtn.setOnClickListener { setPhoto(!photoActive) }
         binding.photoFreezeBtn.setOnClickListener { toggleFreeze() }
+        binding.photoClearBtn.setOnClickListener { clearPhoto() }
         enablePhotoTapToFocus()
 
         binding.minusBtn.setOnClickListener { changeQty(-1.0) }
@@ -2607,6 +2608,15 @@ class MainActivity : AppCompatActivity() {
     private var photoSig = ""
     private var photoSeq = 0
     private val photoEvidence = EvidenceWindow(5)
+
+    /** Ostatnia dobra lista propozycji: zostaje na ekranie, gdy produkt wyjdzie z kadru (ręka z telefonem się rusza). */
+    private val photoHold = PhotoHold()
+    private var photoHoldIndex: ProductIndex? = null
+    private var photoHoldNoCode = false
+    private var photoHeldShown = false
+
+    /** Co aparat odczytał z ostatniej klatki (pokazywane w oknie z aparatem). */
+    private var photoLastRead = ""
     private val matchExecutor = Executors.newSingleThreadExecutor()
     // dostępne tylko z wątku matchExecutor
     private var photoMatcher: PhotoMatcher? = null
@@ -2632,6 +2642,9 @@ class MainActivity : AppCompatActivity() {
         photoFrozen = false
         photoSig = ""
         photoEvidence.clear()
+        photoHold.reset()
+        photoHeldShown = false
+        photoLastRead = ""
         photoSeq++
         if (photoAnalyzerLazy.isInitialized()) photoAnalyzerLazy.value.enabled = on && photoCameraOcr
         val lp = binding.searchCard.layoutParams as FrameLayout.LayoutParams
@@ -2647,7 +2660,7 @@ class MainActivity : AppCompatActivity() {
         binding.photoToggleBtn.setBackgroundResource(if (on) R.drawable.bg_btn_green else R.drawable.bg_btn_neutral)
         binding.photoToggleBtn.text = if (on) "Foto: wł." else "Foto"
         binding.photoFreezeBtn.text = "Zatrzymaj"
-        binding.photoHintView.text = PHOTO_HINT
+        refreshPhotoHint()
         binding.searchTitle.text = if (on) "Foto: " + searchTitleFor(searchMode, true).replaceFirstChar { it.lowercase() } else searchTitleFor(searchMode, liveSearch())
         if (on) {
             hideKeyboard()
@@ -2664,7 +2677,7 @@ class MainActivity : AppCompatActivity() {
         if (!photoActive) return
         photoFrozen = !photoFrozen
         binding.photoFreezeBtn.text = if (photoFrozen) "Wznów" else "Zatrzymaj"
-        binding.photoHintView.text = if (photoFrozen) "Podgląd zatrzymany: propozycje się nie zmieniają. Dotknij „Wznów”." else PHOTO_HINT
+        refreshPhotoHint()
         if (photoAnalyzerLazy.isInitialized()) photoAnalyzerLazy.value.enabled = !photoFrozen && photoCameraOcr
         if (!photoFrozen) photoEvidence.clear()
     }
@@ -2707,6 +2720,8 @@ class MainActivity : AppCompatActivity() {
     /** Wołane na wątku głównym z każdej przeczytanej klatki (i z testów): dokłada napisy i odświeża propozycje. */
     internal fun onPhotoLines(lines: List<OcrLine>) {
         if (!photoActive || photoFrozen) return
+        photoLastRead = readText(lines)
+        refreshPhotoHint()
         photoEvidence.add(OcrText.evidence(lines))
         if (binding.searchInput.text.isNullOrBlank()) renderLocalResults()
     }
@@ -2726,9 +2741,60 @@ class MainActivity : AppCompatActivity() {
         return super.dispatchTouchEvent(ev)
     }
 
+    /** Linijka "Odczytano: ..." w oknie z aparatem: największe napisy z ostatniej klatki. */
+    private fun readText(lines: List<OcrLine>): String {
+        val texts = lines.sortedByDescending { it.height }.map { it.text.trim() }.filter { it.isNotEmpty() }.take(8)
+        return if (texts.isEmpty()) "Nic nie odczytano. Zbliż opakowanie albo włącz latarkę." else "Odczytano: " + texts.joinToString(" · ")
+    }
+
+    private fun refreshPhotoHint() {
+        val read = if (photoLastRead.isEmpty()) PHOTO_HINT else photoLastRead
+        binding.photoHintView.text = if (photoFrozen) "Podgląd zatrzymany („Wznów” szuka dalej). $read" else read
+    }
+
+    /** "Wyczyść": zapomina przytrzymaną listę i dotychczasowe napisy, zaczyna od zera. */
+    private fun clearPhoto() {
+        if (!photoActive) return
+        photoHold.reset()
+        photoHeldShown = false
+        photoEvidence.clear()
+        photoLastRead = ""
+        photoSig = ""
+        photoSeq++
+        refreshPhotoHint()
+        if (binding.searchInput.text.isNullOrBlank()) renderLocalResults()
+    }
+
+    /** Lista przytrzymana (stary odczyt) ma inny komunikat niż lista z bieżącego odczytu. */
+    private fun updatePhotoHeldStatus() {
+        if (photoHold.shown.isEmpty()) return
+        if (photoHold.held == photoHeldShown) return
+        photoHeldShown = photoHold.held
+        if (photoHold.held) {
+            setStatus("Przytrzymane: to ostatni odczyt, aparat teraz nie widzi nic pewnego. Dotknij produktu albo „Wyczyść”.", COLOR_AMBER)
+        } else {
+            setStatus("Propozycje z napisów na opakowaniu (kropki = pewność dopasowania). " + pickActionText())
+        }
+    }
+
     private fun renderPhotoResults(idx: ProductIndex) {
+        if (photoHoldIndex !== idx || photoHoldNoCode != noCodeOnly) {
+            // nowa lista produktów albo zmieniony filtr: przytrzymana lista mogłaby być nieaktualna
+            photoHoldIndex = idx
+            photoHoldNoCode = noCodeOnly
+            photoHold.reset()
+            photoHeldShown = false
+            photoSig = ""
+        }
         val ev = photoEvidence.combined()
         if (ev.words.isEmpty()) {
+            photoHold.markEmpty()
+            if (photoHold.shown.isNotEmpty()) {
+                // produkt wyszedł z kadru: lista zostaje
+                showPhotoMatches(photoHold.shown, idx)
+                updatePhotoHeldStatus()
+                return
+            }
             if (photoSig != SIG_WAIT || binding.searchResults.childCount > 0) {
                 photoSig = SIG_WAIT
                 binding.searchResults.removeAllViews()
@@ -2751,7 +2817,11 @@ class MainActivity : AppCompatActivity() {
             }
             val res = m.suggest(ev, PHOTO_CANDIDATES).filter { !onlyNoCode || !it.product.hasCode }.take(PHOTO_MAX)
             runOnUiThread {
-                if (seq == photoSeq && photoActive && !photoTouching && binding.searchInput.text.isNullOrBlank()) showPhotoMatches(res, idx)
+                if (seq == photoSeq && photoActive && !photoTouching && binding.searchInput.text.isNullOrBlank()) {
+                    photoHold.update(res)
+                    showPhotoMatches(photoHold.shown, idx)
+                    updatePhotoHeldStatus()
+                }
             }
         }
     }
@@ -2770,6 +2840,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         for (m in rows) addResultRow(m.product, false, m.level)
+        photoHeldShown = false
         setStatus("Propozycje z napisów na opakowaniu (kropki = pewność dopasowania). " + pickActionText())
         binding.searchScroll.post { binding.searchScroll.scrollTo(0, 0) }
     }
