@@ -1,12 +1,14 @@
 ﻿SKANER 4 (aplikacja 4.1.0) - INSTRUKCJA
 
-CO NOWEGO: KILKA KODÓW KRESKOWYCH NA JEDEN PRODUKT (aplikacja 4.1.0, odbiornik 3.4.0, skoroszyt v22)
+CO NOWEGO: KILKA KODÓW KRESKOWYCH NA JEDEN PRODUKT (aplikacja 4.1.0, odbiornik 3.4.0, skoroszyt v23)
 ====================================================================================================
-Wymień wszystkie trzy części: Skaner_4.1.0.apk, Odbiornik_PC_v3.4.0.zip i Szablon_magazyn_skaner_v22.xlsm.
-Stany przenosisz jak zawsze: w nowym pliku v22 wklej do Bazy kolumnę D (Ilość) ze starego pliku (Historia się nie przenosi).
+Wymień wszystkie trzy części: Skaner_4.1.0.apk, Odbiornik_PC_v3.4.0.zip i Szablon_magazyn_skaner_v23.xlsm.
+Stany przenosisz jak zawsze: w nowym pliku v23 wklej do Bazy kolumnę D (Ilość) ze starego pliku (Historia się nie przenosi).
 Jeśli w starym pliku zmieniałeś też nazwy, ceny albo kody (Edytuj produkt, Nowy produkt, Przypisz kod) albo dopisywałeś
 produkty, wklej jednym ruchem cały zakres A2:J3000 ze starej Bazy do nowej (układ kolumn A:J jest ten sam), ale PRZED tym
 niczego w nowej Bazie nie sortuj i nie wstawiaj wierszy. Kolumny K nie ruszaj: kody dodatkowe są przypisane do wierszy.
+Skoroszyt v23 to v22 z większą liczbą kodów w kolumnie K (30 produktów zamiast 8). Makra VBA są bajt w bajt te same co w v22
+(porównałem pliki), więc jeśli pracujesz już na v22, nie musisz niczego robić: v23 dajesz tylko, żeby dostać więcej kodów.
 
 CO BYŁO PROBLEMEM. Kamix w e-fakturze (KSeF) podaje czasem kod OPAKOWANIA ZBIORCZEGO (kartonu), a nie kod pojedynczej
 sztuki, którą skanujesz przy kasie. Takie kody są różne, więc skan sztuki dawał "NIE MA W BAZIE". Sprawdziłem też, czy
@@ -36,20 +38,37 @@ JAK TO DZIAŁA TERAZ
  4. ARKUSZ "ŹRÓDŁA KODÓW" (fioletowa karta): dla każdego kodu dodatkowego wpisanego przy przygotowaniu pliku: skąd pochodzi
     (numery faktur i Indeks Kamix albo strona internetowa z linkiem), jak bardzo można mu ufać i czy jest w kolumnie K.
     Kody dopisane później z telefonu nie mają tu wpisu (mają go tylko w K).
- 5. CO JUŻ JEST WPISANE W KOLUMNIE K (8 kodów, dla 8 produktów). To starsze kody z faktur Kamix dla TEGO SAMEGO Indeksu
-    produktu (Kamix zmieniał kod na fakturach), czyli te produkty skanują się teraz po obu kodach:
-      wysoka pewność (faktury + zgodność w Open Food Facts: ten sam kod, nazwa i gramatura): UN LIPTON 25, KRUSZWICA MASŁO
-         ROŚLINNE 500G, PRINGLES KETCHUP 165G;
-      dobra pewność (tylko faktury, w sieci tych kodów NIE znalazłem): UN LIPTON 50, JACOBS KRONUNG 250G, LUBLIN MAKARON 400G
-         PIÓRA, NES KAWA NESCAFE 100G, STE FOLIA ALUMINIOWA 18/20M.
+ 5. CO JUŻ JEST WPISANE W KOLUMNIE K (30 produktów; 8 z nich ma kolumnę C pustą, więc w K jest ich jedyny kod). Każdy wpis
+    ma wiersz w arkuszu "Źródła kodów" z linkiem i oceną pewności:
+      A) 8 starszych kodów z faktur Kamix dla TEGO SAMEGO Indeksu produktu (Kamix zmieniał kod na fakturach):
+         wysoka pewność (faktury + zgodność w Open Food Facts: ten sam kod, nazwa i gramatura): UN LIPTON 25, KRUSZWICA MASŁO
+            ROŚLINNE 500G, PRINGLES KETCHUP 165G;
+         dobra pewność (tylko faktury, w sieci tych kodów NIE znalazłem): UN LIPTON 50, JACOBS KRONUNG 250G, LUBLIN MAKARON
+            400G PIÓRA, NES KAWA NESCAFE 100G, STE FOLIA ALUMINIOWA 18/20M.
+      B) 22 nowe kody z Open Food Facts (pewność "średnia", bo to JEDNO źródło): 14 przypraw i musztard Kamis, Krakus (gulasz
+         wieprzowy, wieprzowina w sosie własnym), Kruszwica olej słonecznikowy 1L, Mlekovita ser Favita, dwa sery w plastrach
+         Mlekpol, President Camembert, Urbanek szczaw. Dopisałem tylko takie, gdzie zgadzały się razem: marka, wszystkie słowa
+         nazwy, gramatura, kraj (Polska), a przy produktach z kodem w C także początek kodu producenta, i kod nie należał do
+         żadnego innego produktu w Bazie.
+         Po zbudowaniu pliku sprawdziłem każdy z tych 22 kodów jeszcze raz bezpośrednio w Open Food Facts: wszystkie istnieją i
+         mają tę samą nazwę, markę i gramaturę, co wpis w arkuszu. Nie sprawdzałem, czy to rzeczywiście ten sam wariant
+         opakowania w sklepie, bo nie mam dostępu do opakowań.
+      C) 27 "kandydatów" z Open Food Facts jest w arkuszu "Źródła kodów", ale NIE w kolumnie K (np. Dan Cake bułeczki 400G,
+         Storck Merci, Toffifee, Raffaello T23, Profi pasztety, Hochland, Kamis papryka słodka). Zgodność była słabsza (brak
+         jednego słowa w nazwie, inny początek kodu itp.). Jeśli któryś zeskanujesz i telefon go nie zna, sprawdź kod w arkuszu
+         i dopisz go ręcznie do K albo przypisz przy kasie. Dwa produkty, którym wychodził ten sam kod (Mlekovita 1,5% i 3,2%
+         bez laktozy; Cisowianka gaz i niegaz), pominąłem celowo: kod pasuje najwyżej do jednego z nich, a nie wiem do którego.
  6. KODY Z INTERNETU: CO SIĘ UDAŁO, A CO NIE. Dla 6 produktów w fakturach jest kod kartonu w formacie GTIN-14, z którego
     da się policzyć kod sztuki (np. karton 38410667020106 -> sztuka 8410667020105). Sprawdziłem je w sieci (Open Food Facts,
     sklepy). Żadnego z tych 6 kodów nie znalazłem, więc NIE wpisałem ich do K: JONES CEJLON 100g, JOLCA OLIWKI CZARNE 350G,
     JOVI DUET 350G, FERRERO NUTELLA 350G, FIGARO MIKOŁAJ 40G, DILMAH CEYLON GOLD EX 50. Są w arkuszu "Źródła kodów" jako
     "kandydat" (kolumna "Jest w kolumnie K Bazy?" = "NIE"). Przy dwóch są uwagi o możliwie innych kodach znalezionych w sieci
     (Jolca: 8410667001616, Dilmah: 9312631122589), ale nie wiadomo, czy to ten sam wariant, więc też ich nie wpisałem.
-    Wyszukiwanie w sieci po samym kodzie kreskowym działa słabo, więc większość produktów nie ma kodów z internetu.
-    Tam, gdzie kod sztuki i tak nie pasuje, najpewniejsza jest nauka przy kasie (punkt 3).
+    Dlaczego tych kodów z internetu jest tylko 22, a nie setki: Open Food Facts zna tylko ok. 30% kodów z Twojej Bazy
+    (380 z 1255; to wolna, darmowa baza tworzona przez użytkowników), a przy wyszukiwaniu po marce serwis odrzucał większość
+    zapytań (błąd 503), więc przeszukałem tylko ok. 57 z 509 marek. Nie szukałem dalej, bo i tak zostałyby kody słabo
+    potwierdzone, a błędny kod jest gorszy niż brak kodu. Tam, gdzie kod sztuki nie pasuje, najpewniejsza jest nauka przy kasie
+    (punkt 3).
  7. SPRAWDZENIE KODÓW Z FAKTUR. W bazie jest 1800 produktów i 1255 kodów. Każdy kod ma poprawną cyfrę kontrolną (GS1), żaden
     się nie powtarza, a niezależne drugie odczytanie faktur (inną biblioteką) dało te same 4320 kody z 0 rzeczywistych
     rozbieżności. 12 kodów z faktur miało błędną cyfrę kontrolną (to błąd po stronie dostawcy, nie przepisywania) i zostały
@@ -57,19 +76,27 @@ JAK TO DZIAŁA TERAZ
     Twaróg śmietankowy 5900567005969 (7 pozycji OSM Garwolin) i "3 AVOCADO" 08044000 (to kod celny, nie kreskowy).
     Tych kodów nie wpisałem do Bazy. Jeśli któryś z tych produktów nie chce się zeskanować, przypisz mu kod przy kasie (punkt 3).
 
+ 8. PODEJRZANE KODY GŁÓWNE (do sprawdzenia, niczego nie zmieniałem). Przy porównaniu 1255 kodów z kolumny C z Open Food Facts
+    210 zgadza się z nazwą i gramaturą, a 4 wyglądają na rozbieżne (Open Food Facts też bywa błędny, więc to tylko sygnał):
+      wiersz 397 FERRERO RAFFAELLO BOMBONIER.T15 (kod 8000500045121) - w OFF to "lindor";
+      wiersz 875 MIESZKO ZOZOLE KÓŁKO KRZYŻYK 75G (5900353701812) - w OFF to "Fruit-tella zwierzaczki";
+      wiersz 1716 M HORTEX BARSZCZ UKRAIŃSKI 450G (5900477000914) - w OFF to "Hortex mieszanka warzywna z pieczarkami";
+      wiersz 1207 ROSHEN MINTEX MINT 1KG LUZ (4823077604553) - w OFF to "eucalypt" (marka Roshen).
+    Przy najbliższej okazji zeskanuj te towary i porównaj nazwę na karcie z tym, co trzymasz w ręku.
+
 ZGODNOŚĆ WERSJI
- - Aplikacja 4.1.0 + odbiornik 3.4.0 + skoroszyt v22: wszystko działa (protokół 8).
+ - Aplikacja 4.1.0 + odbiornik 3.4.0 + skoroszyt v23: wszystko działa (protokół 8).
  - Aplikacja 4.1.0 ze starym odbiornikiem (3.3.3): działa jak 4.0.0. Dopisanie drugiego kodu do produktu, który ma już kod,
-   jest wtedy zablokowane z komunikatem (trzeba odbiornika 3.4 i skoroszytu v22).
+   jest wtedy zablokowane z komunikatem (trzeba odbiornika 3.4 i skoroszytu v23).
  - Odbiornik 3.4.0 ze starym skoroszytem (v21 lub starszym): działa po staremu. Próba dopisania kodu dodatkowego kończy
-   się komunikatem, że plik nie ma kolumny K (potrzebny Szablon_magazyn_skaner_v22).
+   się komunikatem, że plik nie ma kolumny K (potrzebny Szablon_magazyn_skaner_v23).
  - Odbiornik 3.4.0 ze starą aplikacją (4.0.0 / 3.3.2): działa po staremu (stara aplikacja nie zna kodów dodatkowych,
    ale znajduje produkt, bo szukanie po kodzie robi odbiornik).
 
 CO SPRAWDZIŁEM I CZEGO NIE
  - Sprawdzone automatycznie: makra VBA kolumny K w silniku VBA programu LibreOffice (31 sprawdzeń: szukanie po C i K, warianty
    UPC/EAN, odrzucanie błędnych kodów, formuły wyboru produktu po kodzie z K) - wszystkie przeszły; struktura i formuły pliku
-   v22 (Baza A:J bez zmian względem v21, jedyne zmiany poza Bazą, Makro i nowym arkuszem to formuła B12 w Skanowaniu i Usuwaniu);
+   v23 (Baza A:J bez zmian względem v21, jedyne zmiany poza Bazą, Makro i nowym arkuszem to formuła B12 w Skanowaniu i Usuwaniu);
    testy odbiornika na Windows PowerShell 5.1 (512 sprawdzeń na atrapie Excela, w tym nowy zestaw dla kolumny K, kodów
    dodatkowych i dopisywania); 63 testy jednostkowe aplikacji i 68 testów na emulatorze Androida z atrapą odbiornika (w tym: karta po kodzie
    dodatkowym, produkt tylko z kodem dodatkowym, dopisanie kodu do produktu z kodem, blokada przy starym odbiorniku).
@@ -440,7 +467,7 @@ CZĘŚĆ D - codzienne używanie
 6. Pomyłka w ilości? "Cofnij" -> sprawdź opis -> COFNIJ.
 7. Zła nazwa, cena, VAT albo kod w bazie? "Edytuj produkt" na karcie (lub przycisk "Edytuj") -> popraw -> ZAPISZ ZMIANY.
 8. Nowy kod: karta "NIE MA W BAZIE" -> albo "Przypisz do istniejącego produktu" (produkt już jest w bazie; bez kodu dostaje kod
-   główny, a z kodem - kod dodatkowy, patrz na górze: odbiornik 3.4 i skoroszyt v22),
+   główny, a z kodem - kod dodatkowy, patrz na górze: odbiornik 3.4 i skoroszyt v23),
    albo DODAJ NOWY PRODUKT -> uzupełnij nazwę i cenę -> DODAJ DO BAZY.
 9. Dużo nowych produktów (np. z faktury): dotknij NOWY PRODUKT na górze ekranu. Excel przechodzi na arkusz
    "Nowy produkt", a telefon otwiera formularz (kod można zeskanować albo zostawić puste).
