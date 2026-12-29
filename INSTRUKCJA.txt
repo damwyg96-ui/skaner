@@ -1,8 +1,89 @@
-﻿SKANER 4 (aplikacja 4.0.0) - INSTRUKCJA
+﻿SKANER 4 (aplikacja 4.1.0) - INSTRUKCJA
 
-CO NOWEGO: SKANER 4, NOWY WYGLĄD I SZYBSZA PRACA (aplikacja 4.0.0)
+CO NOWEGO: KILKA KODÓW KRESKOWYCH NA JEDEN PRODUKT (aplikacja 4.1.0, odbiornik 3.4.0, skoroszyt v22)
+====================================================================================================
+Wymień wszystkie trzy części: Skaner_4.1.0.apk, Odbiornik_PC_v3.4.0.zip i Szablon_magazyn_skaner_v22.xlsm.
+Stany przenosisz jak zawsze: w nowym pliku v22 wklej do Bazy kolumnę D (Ilość) ze starego pliku (Historia się nie przenosi).
+Jeśli w starym pliku zmieniałeś też nazwy, ceny albo kody (Edytuj produkt, Nowy produkt, Przypisz kod) albo dopisywałeś
+produkty, wklej jednym ruchem cały zakres A2:J3000 ze starej Bazy do nowej (układ kolumn A:J jest ten sam), ale PRZED tym
+niczego w nowej Bazie nie sortuj i nie wstawiaj wierszy. Kolumny K nie ruszaj: kody dodatkowe są przypisane do wierszy.
+
+CO BYŁO PROBLEMEM. Kamix w e-fakturze (KSeF) podaje czasem kod OPAKOWANIA ZBIORCZEGO (kartonu), a nie kod pojedynczej
+sztuki, którą skanujesz przy kasie. Takie kody są różne, więc skan sztuki dawał "NIE MA W BAZIE". Sprawdziłem też, czy
+przepisując kody z faktur nie pomyliłem się (patrz niżej, punkt 7): nie, błąd leży w kodach z faktur, nie w przepisywaniu.
+
+JAK TO DZIAŁA TERAZ
+ 1. W Bazie jest nowa kolumna K "Kody dodatkowe". Kolumna C zostaje jak była (kod z faktury albo nadany w sklepie).
+    W K możesz wpisać jeden lub kilka dodatkowych kodów TEGO SAMEGO produktu, oddzielonych średnikiem (do 10 kodów):
+        5901234567890;5909876543210
+    Skanowanie, Usuwanie, telefon i szukanie znajdują produkt po kodzie z C ALBO z K (najpierw sprawdzana jest kolumna C).
+    Produkt może mieć kody tylko w K (kolumna C pusta) - nie jest wtedy zaznaczany na pomarańczowo jako "bez kodu".
+ 2. JEDEN KOD MOŻE NALEŻEĆ TYLKO DO JEDNEGO PRODUKTU. Gdy wpiszesz w K kod, który ma już inny produkt (w C albo w K), kod
+    równy kodowi głównemu tego samego produktu, powtórzony, zbyt długi albo ze znakami spoza liter, cyfr i . - _ /, makro
+    usuwa go z komórki i pokazuje komunikat, który kod odrzucono i dlaczego. Poprawne kody w tej samej komórce zostają.
+    Wpisanie w kolumnie C kodu, który jest kodem dodatkowym innego produktu, daje ostrzeżenie. Przy kontroli powtórzeń kod
+    12-cyfrowy (UPC-A) i ten sam kod 13-cyfrowy z zerem z przodu są traktowane jako ten sam kod.
+ 3. TELEFON UCZY SIĘ PRZY KASIE (to najważniejsze, bo to pewny sposób na uzupełnianie kodów):
+      a) zeskanuj sztukę; jeśli jest "NIE MA W BAZIE":
+      b) dotknij "Przypisz do istniejącego produktu", wpisz nazwę, dotknij właściwego produktu,
+      c) jeśli produkt NIE miał żadnego kodu: kod staje się jego kodem głównym (jak dotąd);
+         jeśli produkt JUŻ MIAŁ kod: telefon pokazuje okienko "Dopisać kod dodatkowy do tego produktu?" z listą jego
+         kodów. Potwierdzasz przyciskiem DOPISZ KOD i kod trafia do kolumny K. Na karcie pojawia się "KOD DODANY".
+    Każdy produkt robisz raz: od tej chwili sztuka i karton skanują się tak samo. W oknie szukania przy produktach widać
+    ich kody ("kod: ... · dodatkowe: ..."). UWAGA: błędny kod dopisany do złego produktu dopisuje stan do niewłaściwego
+    towaru - przed potwierdzeniem porównaj nazwę i gramaturę z tym, co trzymasz w ręku. Usunięcie błędnego kodu: wyczyść
+    go z komórki w kolumnie K w Bazie (w Excelu).
+ 4. ARKUSZ "ŹRÓDŁA KODÓW" (fioletowa karta): dla każdego kodu dodatkowego wpisanego przy przygotowaniu pliku: skąd pochodzi
+    (numery faktur i Indeks Kamix albo strona internetowa z linkiem), jak bardzo można mu ufać i czy jest w kolumnie K.
+    Kody dopisane później z telefonu nie mają tu wpisu (mają go tylko w K).
+ 5. CO JUŻ JEST WPISANE W KOLUMNIE K (8 kodów, dla 8 produktów). To starsze kody z faktur Kamix dla TEGO SAMEGO Indeksu
+    produktu (Kamix zmieniał kod na fakturach), czyli te produkty skanują się teraz po obu kodach:
+      wysoka pewność (faktury + zgodność w Open Food Facts: ten sam kod, nazwa i gramatura): UN LIPTON 25, KRUSZWICA MASŁO
+         ROŚLINNE 500G, PRINGLES KETCHUP 165G;
+      dobra pewność (tylko faktury, w sieci tych kodów NIE znalazłem): UN LIPTON 50, JACOBS KRONUNG 250G, LUBLIN MAKARON 400G
+         PIÓRA, NES KAWA NESCAFE 100G, STE FOLIA ALUMINIOWA 18/20M.
+ 6. KODY Z INTERNETU: CO SIĘ UDAŁO, A CO NIE. Dla 6 produktów w fakturach jest kod kartonu w formacie GTIN-14, z którego
+    da się policzyć kod sztuki (np. karton 38410667020106 -> sztuka 8410667020105). Sprawdziłem je w sieci (Open Food Facts,
+    sklepy). Żadnego z tych 6 kodów nie znalazłem, więc NIE wpisałem ich do K: JONES CEJLON 100g, JOLCA OLIWKI CZARNE 350G,
+    JOVI DUET 350G, FERRERO NUTELLA 350G, FIGARO MIKOŁAJ 40G, DILMAH CEYLON GOLD EX 50. Są w arkuszu "Źródła kodów" jako
+    "kandydat" (kolumna "Jest w kolumnie K Bazy?" = "NIE"). Przy dwóch są uwagi o możliwie innych kodach znalezionych w sieci
+    (Jolca: 8410667001616, Dilmah: 9312631122589), ale nie wiadomo, czy to ten sam wariant, więc też ich nie wpisałem.
+    Wyszukiwanie w sieci po samym kodzie kreskowym działa słabo, więc większość produktów nie ma kodów z internetu.
+    Tam, gdzie kod sztuki i tak nie pasuje, najpewniejsza jest nauka przy kasie (punkt 3).
+ 7. SPRAWDZENIE KODÓW Z FAKTUR. W bazie jest 1800 produktów i 1255 kodów. Każdy kod ma poprawną cyfrę kontrolną (GS1), żaden
+    się nie powtarza, a niezależne drugie odczytanie faktur (inną biblioteką) dało te same 4320 kody z 0 rzeczywistych
+    rozbieżności. 12 kodów z faktur miało błędną cyfrę kontrolną (to błąd po stronie dostawcy, nie przepisywania) i zostały
+    prawidłowo pominięte: m.in. Chleb 7 zbóż 5900704073390, Chleb wojskowy 5907704073707, Łowicz żurawina 159003977319,
+    Twaróg śmietankowy 5900567005969 (7 pozycji OSM Garwolin) i "3 AVOCADO" 08044000 (to kod celny, nie kreskowy).
+    Tych kodów nie wpisałem do Bazy. Jeśli któryś z tych produktów nie chce się zeskanować, przypisz mu kod przy kasie (punkt 3).
+
+ZGODNOŚĆ WERSJI
+ - Aplikacja 4.1.0 + odbiornik 3.4.0 + skoroszyt v22: wszystko działa (protokół 8).
+ - Aplikacja 4.1.0 ze starym odbiornikiem (3.3.3): działa jak 4.0.0. Dopisanie drugiego kodu do produktu, który ma już kod,
+   jest wtedy zablokowane z komunikatem (trzeba odbiornika 3.4 i skoroszytu v22).
+ - Odbiornik 3.4.0 ze starym skoroszytem (v21 lub starszym): działa po staremu. Próba dopisania kodu dodatkowego kończy
+   się komunikatem, że plik nie ma kolumny K (potrzebny Szablon_magazyn_skaner_v22).
+ - Odbiornik 3.4.0 ze starą aplikacją (4.0.0 / 3.3.2): działa po staremu (stara aplikacja nie zna kodów dodatkowych,
+   ale znajduje produkt, bo szukanie po kodzie robi odbiornik).
+
+CO SPRAWDZIŁEM I CZEGO NIE
+ - Sprawdzone automatycznie: makra VBA kolumny K w silniku VBA programu LibreOffice (31 sprawdzeń: szukanie po C i K, warianty
+   UPC/EAN, odrzucanie błędnych kodów, formuły wyboru produktu po kodzie z K) - wszystkie przeszły; struktura i formuły pliku
+   v22 (Baza A:J bez zmian względem v21, jedyne zmiany poza Bazą, Makro i nowym arkuszem to formuła B12 w Skanowaniu i Usuwaniu);
+   testy odbiornika na Windows PowerShell 5.1 (atrapa Excela, w tym nowy zestaw dla kolumny K, kodów dodatkowych i
+   dopisywania); testy jednostkowe aplikacji (63) i testy na emulatorze Androida z atrapą odbiornika (w tym: karta po kodzie
+   dodatkowym, produkt tylko z kodem dodatkowym, dopisanie kodu do produktu z kodem, blokada przy starym odbiorniku).
+ - NIE sprawdzone na prawdziwym Excelu, telefonie i komputerze. Makra VBA nadal nigdy nie były uruchomione w prawdziwym
+   Excelu (LibreOffice to nie to samo). Zanim użyjesz tego do spisu, wypróbuj na KOPII pliku: dopisz kod dodatkowy do
+   jednego produktu, zeskanuj nim sztukę, potem cofnij operację. Stara wersja (3.3.2 / v21) zostaje jako awaryjna.
+ - Kody z internetu: tylko 3 potwierdzone, patrz punkt 6. Jeśli któryś produkt nadal się nie znajduje, przyślij mi listę
+   (nazwa + kod ze skanu), a sprawdzę je pojedynczo.
+
+
+
+POPRZEDNIO: SKANER 4, NOWY WYGLĄD I SZYBSZA PRACA (aplikacja 4.0.0)
 ====================================================================
-Odbiornik zostaje 3.3.3 (Odbiornik_PC_v3.3.3.zip) i skoroszyt v21 - NIC na komputerze nie trzeba wymieniać.
+(Opis wersji 4.0.0: wtedy odbiornik zostawał 3.3.3 i skoroszyt v21. Teraz wymień wszystkie trzy części, patrz wyżej.)
 Cała zmiana jest w aplikacji na telefonie. Wszystkie dotychczasowe funkcje są (skanowanie, Dodawanie / Usuwanie /
 Nowy produkt, Szukaj, Edytuj, Cofnij, przypisanie kodu, zerowanie stanów, Zapisz teraz, znajdź komputer w sieci).
 
@@ -10,7 +91,7 @@ Nowy produkt, Szukaj, Edytuj, Cofnij, przypisanie kodu, zerowanie stanów, Zapis
     Stara zostaje na telefonie (na wypadek problemów, np. przy spisie z natury). Używaj w danej chwili jednej z nich.
     Przy pierwszym uruchomieniu Skanera 4 zezwól na aparat i wpisz od nowa: adres komputera ("Znajdź komputer w sieci"),
     port 5599 i PIN (ustawienia starej aplikacji nie przechodzą do nowej).
-    Instalacja: otwórz plik Skaner_4.0.0.apk na telefonie, zezwól na instalację z tego źródła, przy ostrzeżeniu
+    Instalacja: otwórz plik Skaner_4.1.0.apk (wcześniej 4.0.0) na telefonie, zezwól na instalację z tego źródła, przy ostrzeżeniu
     Play Protect wybierz "Zainstaluj mimo to".
 
  2. KARTA PRODUKTU POKAZUJE SIĘ OD RAZU. Po zeskanowaniu kodu telefon bierze nazwę, stan, cenę i VAT ze swojej listy
@@ -358,7 +439,8 @@ CZĘŚĆ D - codzienne używanie
 5. Towar bez kodu: "Szukaj", zacznij pisać nazwę (wyniki pojawiają się same), dotknij produktu, podaj ilość.
 6. Pomyłka w ilości? "Cofnij" -> sprawdź opis -> COFNIJ.
 7. Zła nazwa, cena, VAT albo kod w bazie? "Edytuj produkt" na karcie (lub przycisk "Edytuj") -> popraw -> ZAPISZ ZMIANY.
-8. Nowy kod: karta "NIE MA W BAZIE" -> albo "Przypisz do istniejącego produktu" (produkt już jest w bazie, tylko bez kodu),
+8. Nowy kod: karta "NIE MA W BAZIE" -> albo "Przypisz do istniejącego produktu" (produkt już jest w bazie; bez kodu dostaje kod
+   główny, a z kodem - kod dodatkowy, patrz na górze: odbiornik 3.4 i skoroszyt v22),
    albo DODAJ NOWY PRODUKT -> uzupełnij nazwę i cenę -> DODAJ DO BAZY.
 9. Dużo nowych produktów (np. z faktury): dotknij NOWY PRODUKT na górze ekranu. Excel przechodzi na arkusz
    "Nowy produkt", a telefon otwiera formularz (kod można zeskanować albo zostawić puste).
