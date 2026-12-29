@@ -8,11 +8,12 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "pl.magazyn.skaner"
+        // Osobny identyfikator: "Skaner 4" instaluje się OBOK starszej aplikacji 3.x (ta zostaje do czasu, aż nowa sprawdzi się w sklepie).
+        applicationId = "pl.magazyn.skaner.v4"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "3.3.2"
+        versionCode = 10
+        versionName = "4.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

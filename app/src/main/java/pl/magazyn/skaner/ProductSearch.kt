@@ -82,7 +82,31 @@ private class Indexed(var p: Product) {
 class ProductIndex(products: List<Product>) {
     private val items: List<Indexed> = products.map { Indexed(it) }
 
+    /** Kod z Bazy (dokładnie, bez zmiany wielkości liter - tak jak szuka odbiornik) -> pierwszy produkt z takim kodem. */
+    private val byCode: HashMap<String, Indexed> = HashMap<String, Indexed>().also { map ->
+        for (ip in items) {
+            val c = ip.p.code.trim()
+            if (c.isNotEmpty()) {
+                val prev = map[c]
+                if (prev == null || ip.p.row < prev.p.row) map[c] = ip
+            }
+        }
+    }
+
     val size: Int get() = items.size
+
+    /**
+     * Produkt o zeskanowanym kodzie z listy na telefonie (z tymi samymi wariantami EAN/UPC co w odbiorniku) albo null.
+     * Przy kilku trafieniach wygrywa wiersz położony wyżej w Bazie - tak samo jak po stronie komputera.
+     */
+    fun findByCode(scanned: String): Product? {
+        var best: Indexed? = null
+        for (c in CodeLookup.candidates(scanned)) {
+            val ip = byCode[c] ?: continue
+            if (best == null || ip.p.row < best.p.row) best = ip
+        }
+        return best?.p
+    }
 
     /** Zmienia stan jednego produktu (po własnej operacji z telefonu) bez przebudowy indeksu; false = nie ma takiego wiersza. */
     fun updateStock(row: Int, stock: String): Boolean {

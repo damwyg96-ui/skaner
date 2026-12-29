@@ -20,6 +20,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.util.Size
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -36,6 +37,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
+import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
@@ -47,16 +49,13 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import pl.magazyn.skaner.databinding.ActivityMainBinding
 import java.io.File
-import java.net.InetSocketAddress
-import java.net.Socket
-import java.net.SocketTimeoutException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * Skaner kodów kreskowych -> komputer (Wi-Fi), wersja 3.
+ * Skaner kodów kreskowych -> komputer (Wi-Fi), wersja 4 (ten sam protokół co 3.x; odbiornik 3.3 i nowszy).
  *
  * Aplikacja skanuje kod aparatem i wysyła go do programu "odbiornik" na komputerze, który:
  *  - wpisuje kod (z Enterem) w aktywną komórkę Excela,
@@ -80,13 +79,50 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var client: ReceiverClient
 
     private enum class Phase { SCANNING, BUSY, CARD, SETTINGS, OVERLAY }
 
-    /** Rodzaj karty na dole: sama informacja, ilość, cofanie albo propozycja dodania nowego produktu. */
-    private enum class CardKind { INFO, QTY, UNDO, NEWPROD, EXISTS }
+    /** Rodzaj karty na dole: sama informacja, ilość, cofanie, propozycja dodania nowego produktu albo nieudany zapis. */
+    private enum class CardKind { INFO, QTY, UNDO, NEWPROD, EXISTS, FAILED }
 
-    private class Reply(val ok: Boolean, val f: List<String>, val error: String)
+    /** Co robi przycisk główny karty nieudanego zapisu. */
+    private enum class FailAction { CHECK, RETRY, CLOSE }
+
+    /** Jak produkt trafił do Excela - żeby po nieudanym zapisie ustawić go tam jeszcze raz: zeskanowany kod albo wybór z listy. */
+    private sealed class Entry {
+        class Scan(val code: String) : Entry()
+        class Select(val row: Int, val name: String) : Entry()
+    }
+
+    /**
+     * Karta pokazana od razu z listy telefonu (zanim komputer odpowie na SCAN). Zapis ilości rusza dopiero wtedy,
+     * gdy komputer potwierdzi, że to dokładnie ten sam produkt (wiersz, nazwa, jednostka, tryb).
+     */
+    private class ScanCtx(val code: String, val local: Product, val mode: String) {
+        var verified = false               // odpowiedź komputera potwierdziła ten sam produkt
+        var done = false                   // karta zamknięta (anulowana, zastąpiona albo zamieniona na błąd)
+        var confirmedQty: String? = null   // ilość zatwierdzona, zanim komputer odpowiedział
+    }
+
+    /** Zapis ilości w Excelu: tyle, żeby w razie błędu pokazać, co się stało, i bezpiecznie ponowić. */
+    private class QtyOp(
+        val id: Int,
+        val entry: Entry,
+        val row: Int,
+        val name: String,
+        val unit: String,
+        val mode: String,
+        val qty: String,            // tekst z kropką, tak jak idzie do komputera
+        val stockBefore: String,    // stan z chwili zatwierdzenia (z komputera)
+        var startedAt: Long
+    ) {
+        var log: RecentLog.Item? = null
+        var outcome: QtyOutcome? = null
+        var failText = ""
+        var retryable = false
+        var verdictChecked = false
+    }
 
     private var phase = Phase.SCANNING
     private var camera: Camera? = null
@@ -95,10 +131,14 @@ class MainActivity : AppCompatActivity() {
     private var currentMode = "OTHER"
     private var currentName = ""
     private var currentUnit = ""
+    private var currentStock = ""
+    private var currentEntry: Entry? = null
     private var cardKind = CardKind.INFO
     private var pendingCode = ""
     private var serverSheet = ""
+    private var modePending = false
     private var receiverProto = -1
+    private var connState = CONN_NONE
     private var pollInFlight = false
     private var selectedVat = 23
     private var currentRow = 0
@@ -124,6 +164,8 @@ class MainActivity : AppCompatActivity() {
     private var syncGen = 0
     private var syncError = ""
     private var listDirty = false
+    private var afterSync: (() -> Unit)? = null
+    private var checkStartedAt = 0L
     private var formEditRow = 0          // 0 = formularz nowego produktu, >= 2 = edycja wiersza z Bazy
     private var formOrigName = ""
     private val vatChips = ArrayList<TextView>()
@@ -132,7 +174,15 @@ class MainActivity : AppCompatActivity() {
     private var lastCode = ""
     private var lastSentAt = 0L
 
-    private val recent = ArrayList<String>()
+    // szybka karta, zapisy w tle i błędy zapisu
+    private var scanCtx: ScanCtx? = null
+    private var failedOp: QtyOp? = null
+    private var failAction = FailAction.CLOSE
+    private var opCounter = 0
+    private val recentLog = RecentLog(5)
+    private val quickChips = ArrayList<TextView>()
+    private var quickKey = ""
+
     private val handler = Handler(Looper.getMainLooper())
     private val hideCardRunnable = Runnable { hideCard() }
     private val searchRunnable = Runnable { if (binding.searchOverlay.visibility == View.VISIBLE && liveSearch()) renderLocalResults() }
@@ -142,9 +192,15 @@ class MainActivity : AppCompatActivity() {
             handler.postDelayed(this, POLL_MS)
         }
     }
+    private val failureWatch = object : Runnable {
+        override fun run() {
+            maybeShowFailure()
+            handler.postDelayed(this, FAILURE_WATCH_MS)
+        }
+    }
 
     private val analysisExecutor = Executors.newSingleThreadExecutor()
-    private val netExecutor = Executors.newSingleThreadExecutor()
+    private val ioExecutor = Executors.newSingleThreadExecutor()
     private val discoveryExecutor = Executors.newSingleThreadExecutor()
 
     private val tone: ToneGenerator? by lazy {
@@ -183,6 +239,11 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+        client = ReceiverClient(
+            config = { ReceiverClient.Config(currentHost(), currentPort(), binding.pinInput.text.toString().trim()) },
+            post = { runOnUiThread(it) }
+        )
+
         val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         binding.ipInput.setText(prefs.getString("ip", ""))
         binding.portInput.setText(prefs.getString("port", DEFAULT_PORT.toString()))
@@ -208,11 +269,17 @@ class MainActivity : AppCompatActivity() {
         binding.plusBtn.setOnClickListener { changeQty(1.0) }
         binding.confirmBtn.setOnClickListener { onConfirmClicked() }
         binding.cancelBtn.setOnClickListener { cancelCard() }
+        binding.qtyInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = highlightQuick()
+        })
 
         binding.modeAddBtn.setOnClickListener { switchMode("ADD") }
         binding.modeRemoveBtn.setOnClickListener { switchMode("REMOVE") }
         binding.modeNewBtn.setOnClickListener { switchMode("NEWPROD") }
         renderMode()
+        renderRecent()
 
         binding.searchBtn.setOnClickListener { openSearch(SearchMode.PICK) }
         binding.editSearchBtn.setOnClickListener { openSearch(SearchMode.EDIT) }
@@ -247,6 +314,7 @@ class MainActivity : AppCompatActivity() {
         binding.npAddBtn.setOnClickListener { addNewProduct() }
         binding.npCancelBtn.setOnClickListener { closeNewProduct() }
         binding.findBtn.setOnClickListener { findComputers() }
+        enableTapToFocus()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -254,6 +322,8 @@ class MainActivity : AppCompatActivity() {
                     binding.settingsOverlay.visibility == View.VISIBLE -> closeSettings()
                     binding.searchOverlay.visibility == View.VISIBLE -> closeSearch()
                     binding.newProdOverlay.visibility == View.VISIBLE -> closeNewProduct()
+                    // nieudany zapis wymaga decyzji (ponów / odrzuć) - przypadkowy "wstecz" go nie zamyka
+                    binding.cardGroup.visibility == View.VISIBLE && cardKind == CardKind.FAILED -> {}
                     binding.cardGroup.visibility == View.VISIBLE && phase == Phase.CARD -> cancelCard()
                     else -> {
                         isEnabled = false
@@ -278,10 +348,13 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         handler.removeCallbacks(pollRunnable)
         handler.post(pollRunnable)
+        handler.removeCallbacks(failureWatch)
+        handler.postDelayed(failureWatch, FAILURE_WATCH_MS)
     }
 
     override fun onPause() {
         handler.removeCallbacks(pollRunnable)
+        handler.removeCallbacks(failureWatch)
         super.onPause()
     }
 
@@ -310,8 +383,10 @@ class MainActivity : AppCompatActivity() {
         updateSaveInfo(excelSeen, r.f.getOrNull(6), r.f.getOrNull(7), r.f.getOrNull(8)?.toIntOrNull() ?: 0)
         // "NONE" przy działającym Excelu = chwilowo zajęty (edycja komórki) - zostaw poprzedni tryb
         if (sheet == "ADD" || sheet == "REMOVE" || sheet == "NEWPROD" || sheet == "OTHER" || (sheet == "NONE" && !excelSeen)) {
-            serverSheet = sheet
-            renderMode()
+            if (!modePending) {
+                serverSheet = sheet
+                renderMode()
+            }
         }
     }
 
@@ -387,9 +462,9 @@ class MainActivity : AppCompatActivity() {
         val add = serverSheet == "ADD"
         val remove = serverSheet == "REMOVE"
         val newProd = serverSheet == "NEWPROD"
-        binding.modeAddBtn.setBackgroundResource(if (add) R.drawable.bg_btn_green else R.drawable.bg_chip)
-        binding.modeRemoveBtn.setBackgroundResource(if (remove) R.drawable.bg_btn_red else R.drawable.bg_chip)
-        binding.modeNewBtn.setBackgroundResource(if (newProd) R.drawable.bg_btn_blue else R.drawable.bg_chip)
+        binding.modeAddBtn.setBackgroundResource(if (add) R.drawable.bg_seg_green else 0)
+        binding.modeRemoveBtn.setBackgroundResource(if (remove) R.drawable.bg_seg_red else 0)
+        binding.modeNewBtn.setBackgroundResource(if (newProd) R.drawable.bg_seg_blue else 0)
         binding.modeAddBtn.setTextColor(if (add) COLOR_WHITE else COLOR_SECONDARY)
         binding.modeRemoveBtn.setTextColor(if (remove) COLOR_WHITE else COLOR_SECONDARY)
         binding.modeNewBtn.setTextColor(if (newProd) COLOR_WHITE else COLOR_SECONDARY)
@@ -399,9 +474,17 @@ class MainActivity : AppCompatActivity() {
     private fun switchMode(mode: String) {
         if (phase != Phase.SCANNING) return
         phase = Phase.BUSY
+        // wybrany tryb świeci od razu; wraca do poprzedniego, jeśli komputer go nie przełączy
+        val previous = serverSheet
+        modePending = true
+        serverSheet = mode
+        renderMode()
         request("MODE", mode, MODE_TIMEOUT_MS) { r ->
+            modePending = false
             phase = Phase.SCANNING
             if (!r.ok) {
+                serverSheet = previous
+                renderMode()
                 setConnection(CONN_FAIL)
                 showCard("BŁĄD", COLOR_RED, "Nie przełączono trybu", r.error)
                 feedback(false)
@@ -413,10 +496,14 @@ class MainActivity : AppCompatActivity() {
                 feedback(true)
                 if (serverSheet == "NEWPROD") openNewProduct("")   // Excel jest już na arkuszu "Nowy produkt" (B3)
             } else if (r.f.getOrNull(0) == "BUSY") {
+                serverSheet = previous
+                renderMode()
                 showCard("CZEKAJ", COLOR_AMBER, "Nie przełączono trybu", busyText(r.f.getOrNull(1)))
                 feedback(false)
                 hideCardLater(5000)
             } else {
+                serverSheet = previous
+                renderMode()
                 val msg = if (mode == "NEWPROD" && receiverProto in 0..4) {
                     "Na komputerze działa starsza wersja odbiornika. Zainstaluj odbiornik w wersji 3.2."
                 } else {
@@ -429,17 +516,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun busyText(kind: String?): String = when (kind) {
-        "WAITING" -> "Najpierw wpisz ilość poprzedniego produktu (kursor czeka w polu Ilość na komputerze)."
-        "FOCUS" -> "Na komputerze aktywne jest inne okno niż Excel. Kliknij w Excela i spróbuj ponownie."
-        else -> "Excel jest zajęty (edycja komórki albo otwarte okno dialogowe). Zamknij je i spróbuj ponownie."
-    }
+    private fun busyText(kind: String?): String = ProtocolText.busyText(kind)
 
-    private fun friendlyErr(msg: String?): String {
-        if (msg == null) return "Sprawdź PIN w ustawieniach."
-        if (msg.startsWith("Nieznane polecenie")) return "Odbiornik na komputerze jest w starej wersji. Zainstaluj odbiornik w wersji 3."
-        return msg
-    }
+    private fun friendlyErr(msg: String?): String = ProtocolText.friendlyErr(msg)
 
     // ------------------------------------------------------------------ aparat
 
@@ -495,50 +574,196 @@ class MainActivity : AppCompatActivity() {
         if (now - lastSentAt < MIN_GAP_MS) return
         if (code == lastCode && now - lastSentAt < SAME_CODE_GAP_MS) return
 
-        sendScan(code)
+        val local = instantProduct(code)
+        if (local != null) beginInstantScan(code, local) else sendScan(code)
     }
 
+    /** Zwykłe skanowanie: karta pokazuje się dopiero po odpowiedzi komputera (np. gdy produktu nie ma na liście telefonu). */
     private fun sendScan(code: String) {
         phase = Phase.BUSY
         lastCode = code
         lastSentAt = System.currentTimeMillis()
-        request("SCAN", code, SCAN_TIMEOUT_MS) { reply -> onScanReply(code, reply) }
+        request("SCAN", code, scanTimeoutMs) { reply -> onScanReply(code, reply) }
+    }
+
+    // ------------------------------------------------------------------ szybka karta (z listy telefonu)
+
+    /**
+     * Produkt z listy na telefonie, jeśli można pokazać kartę od razu: ilość wpisujemy na telefonie, Excel jest w trybie
+     * Dodawanie/Usuwanie, komputer odpowiada (ostatni PING) i lista z Bazy jest na telefonie. Inaczej null i działa zwykła ścieżka.
+     */
+    private fun instantProduct(code: String): Product? {
+        if (!binding.phoneQtySwitch.isChecked) return null
+        if (serverSheet != "ADD" && serverSheet != "REMOVE") return null
+        if (receiverProto < 6 || connState != CONN_OK) return null
+        val p = index?.findByCode(code) ?: return null
+        if (p.name.isBlank() || p.row < 2) return null
+        return p
+    }
+
+    /** Pokazuje kartę z listy telefonu i w tle pyta komputer (SCAN). Zapis ruszy dopiero po potwierdzeniu - patrz [reconcileScan]. */
+    private fun beginInstantScan(code: String, p: Product) {
+        val ctx = ScanCtx(code, p, serverSheet)
+        scanCtx = ctx
+        lastCode = code
+        lastSentAt = System.currentTimeMillis()
+        currentMode = ctx.mode
+        currentName = p.name
+        currentUnit = p.unit
+        currentRow = p.row
+        canEditCurrent = true
+        currentStock = p.stock
+        currentEntry = Entry.Scan(code)
+        val remove = ctx.mode == "REMOVE"
+        showCard(
+            if (remove) "USUWANIE" else "DODAWANIE",
+            if (remove) COLOR_RED else COLOR_GREEN,
+            p.name, infoText(p.stock, p.unit, p.price, p.vat),
+            kind = CardKind.QTY,
+            unit = p.unit,
+            confirmLabel = if (remove) "USUŃ" else "DODAJ",
+            confirmRed = remove
+        )
+        prepareQty("1", p.unit)
+        binding.verifyView.text = "Sprawdzam w Excelu…"
+        binding.verifyView.setTextColor(COLOR_SECONDARY)
+        binding.verifyView.visibility = View.VISIBLE
+        feedback(true)
+        phase = Phase.CARD
+        updatePendingBar()
+        request("SCAN", code, scanTimeoutMs) { r -> reconcileScan(ctx, r) }
+    }
+
+    /**
+     * Odpowiedź komputera na SCAN dla karty pokazanej z listy telefonu. Karta zostaje (i ewentualny zapis rusza) tylko wtedy,
+     * gdy komputer wskazał dokładnie ten sam produkt: ten sam wiersz, nazwę, jednostkę i tryb. W każdym innym przypadku
+     * pokazujemy to, co mówi komputer (jak przy zwykłym skanowaniu) i nic nie zapisujemy z nieaktualnej karty.
+     */
+    private fun reconcileScan(ctx: ScanCtx, r: Reply) {
+        lastSentAt = System.currentTimeMillis()
+        if (!r.ok) {
+            setConnection(CONN_FAIL)
+            if (!ctx.done) {
+                ctx.done = true
+                if (scanCtx === ctx) scanCtx = null
+                // komputer mógł przyjąć kod już po naszym czasie oczekiwania - wyczyść oczekujący kod w Excelu
+                request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
+                showCard("BŁĄD", COLOR_RED, "Nie wysłano kodu ${ctx.code}", r.error)
+                feedback(false)
+                phase = Phase.SCANNING
+                hideCardLater(6000)
+                if (ctx.confirmedQty != null) addRecent("Nie zapisano: ${ctx.local.name} (brak odpowiedzi komputera)", RecentLog.State.FAILED)
+                updatePendingBar()
+            }
+            return
+        }
+        val f = r.f
+        val found = r.isOk("FOUND")
+        if (ctx.done) return    // karta zamknięta wcześniej; kto ją zamknął, ten wysłał CANCEL
+
+        val same = found &&
+            f.getOrNull(2) == ctx.mode &&
+            f.getOrNull(8)?.toIntOrNull() == ctx.local.row &&
+            CodeLookup.sameName(f.getOrNull(3) ?: "", ctx.local.name) &&
+            (f.getOrNull(5) ?: "").trim() == ctx.local.unit.trim()
+        if (same) {
+            setConnection(CONN_OK)
+            ctx.verified = true
+            val stock = f.getOrNull(4) ?: ""
+            currentStock = stock
+            setLocalStock(ctx.local.row, stock)
+            binding.verifyView.visibility = View.GONE
+            binding.infoView.text = infoText(stock, f.getOrNull(5) ?: "", f.getOrNull(6) ?: "", f.getOrNull(7) ?: "")
+            binding.infoView.setTextColor(COLOR_SECONDARY)
+            val early = ctx.confirmedQty
+            if (early != null) startQtyOp(early)
+            updatePendingBar()
+            return
+        }
+
+        // inny produkt albo inna odpowiedź niż na liście telefonu
+        val early = ctx.confirmedQty
+        ctx.done = true
+        if (scanCtx === ctx) scanCtx = null
+        if (found) markListDirty()
+        onScanReply(ctx.code, r)
+        if (found) {
+            binding.verifyView.text = "Lista na telefonie była nieaktualna - to dane z Excela."
+            binding.verifyView.setTextColor(COLOR_AMBER)
+            binding.verifyView.visibility = View.VISIBLE
+        }
+        if (early != null) addRecent("Nie zapisano: ${ctx.local.name} (zmiana na liście)", RecentLog.State.FAILED)
+        updatePendingBar()
+    }
+
+    private fun infoText(stockRaw: String, unit: String, priceRaw: String, vat: String): String {
+        val stock = stockRaw.replace('.', ',')
+        val price = priceRaw.replace('.', ',')
+        return buildString {
+            append("Stan: ").append(if (stock.isEmpty()) "0" else stock).append(' ').append(unit)
+            if (price.isNotEmpty()) append("   ·   cena netto: ").append(price).append(" zł")
+            if (vat.isNotEmpty()) append("   ·   VAT ").append(vat)
+        }
+    }
+
+    // ------------------------------------------------------------------ szybkie ilości
+
+    private fun prepareQty(text: String, unit: String) {
+        binding.qtyInput.setText(text)
+        binding.qtyInput.setSelection(binding.qtyInput.text.length)
+        refreshQuickChips(unit)
+    }
+
+    private fun refreshQuickChips(unit: String) {
+        val key = if (Quantities.isFractional(unit)) "F" else "I"
+        if (key != quickKey) {
+            quickKey = key
+            binding.quickRow.removeAllViews()
+            quickChips.clear()
+            for (label in Quantities.chips(unit)) {
+                val t = TextView(this)
+                t.text = label
+                t.textSize = 17f
+                t.typeface = Typeface.DEFAULT_BOLD
+                t.gravity = Gravity.CENTER
+                t.setTextColor(COLOR_WHITE)
+                t.isClickable = true
+                t.isFocusable = true
+                t.setOnClickListener { setQty(label) }
+                val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                if (quickChips.isNotEmpty()) lp.marginStart = dp(6)
+                binding.quickRow.addView(t, lp)
+                quickChips.add(t)
+            }
+        }
+        highlightQuick()
+    }
+
+    private fun setQty(text: String) {
+        if (phase != Phase.CARD || cardKind != CardKind.QTY) return
+        binding.qtyInput.setText(text)
+        binding.qtyInput.setSelection(binding.qtyInput.text.length)
+    }
+
+    private fun highlightQuick() {
+        val cur = Quantities.parse(binding.qtyInput.text.toString())
+        for (c in quickChips) {
+            val v = Quantities.parse(c.text.toString())
+            c.setBackgroundResource(if (cur != null && v != null && cur == v) R.drawable.bg_quick_on else R.drawable.bg_quick)
+        }
     }
 
     // ------------------------------------------------------------------ sieć
 
-    private fun request(cmd: String, payload: String, readTimeoutMs: Int, done: (Reply) -> Unit) {
-        val host = binding.ipInput.text.toString().trim()
-        val port = binding.portInput.text.toString().trim().toIntOrNull() ?: DEFAULT_PORT
-        val pin = binding.pinInput.text.toString().trim()
-
-        if (host.isEmpty()) {
-            done(Reply(false, emptyList(), "Wpisz adres komputera w ustawieniach."))
-            return
-        }
-
-        netExecutor.execute {
-            val reply: Reply = try {
-                Socket().use { socket ->
-                    socket.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
-                    socket.soTimeout = readTimeoutMs
-                    val out = socket.getOutputStream()
-                    out.write("$pin|$cmd|$payload\n".toByteArray(Charsets.UTF_8))
-                    out.flush()
-                    val line = socket.getInputStream().bufferedReader(Charsets.UTF_8).readLine()
-                    if (line == null) {
-                        Reply(false, emptyList(), "Komputer zamknął połączenie bez odpowiedzi.")
-                    } else {
-                        Reply(true, line.split("\t"), "")
-                    }
-                }
-            } catch (e: SocketTimeoutException) {
-                Reply(false, emptyList(), "Komputer nie odpowiedział na czas. Sprawdź ekran Excela, może czeka tam okno dialogowe.")
-            } catch (e: Exception) {
-                Reply(false, emptyList(), "Brak połączenia z komputerem (${e.message}). Sprawdź IP, Wi-Fi i czy odbiornik działa.")
-            }
-            runOnUiThread { done(reply) }
-        }
+    private fun request(
+        cmd: String,
+        payload: String,
+        readTimeoutMs: Int,
+        busyRetries: Int = 0,
+        onRetry: ((Int) -> Unit)? = null,
+        done: (Reply) -> Unit
+    ) {
+        client.request(cmd, payload, readTimeoutMs, busyRetries, qtyBusyDelayMs, onRetry, done)
     }
 
     // ------------------------------------------------------------------ odpowiedź na skan
@@ -559,7 +784,7 @@ class MainActivity : AppCompatActivity() {
         val f = r.f
         when (f.getOrNull(0)) {
             "OK" -> when (f.getOrNull(1)) {
-                "FOUND" -> showFound(f)
+                "FOUND" -> showFound(f, Entry.Scan(code))
                 "NOTFOUND" -> {
                     updateSheet(f.getOrNull(2))
                     if (f.getOrNull(2) == "NEWPROD") {
@@ -613,19 +838,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showFound(f: List<String>) {
+    private fun showFound(f: List<String>, entry: Entry) {
         val mode = f.getOrNull(2) ?: "OTHER"
         val name = f.getOrNull(3) ?: ""
-        val stock = (f.getOrNull(4) ?: "").replace('.', ',')
+        val stockRaw = f.getOrNull(4) ?: ""
         val unit = f.getOrNull(5) ?: ""
-        val price = (f.getOrNull(6) ?: "").replace('.', ',')
+        val priceRaw = f.getOrNull(6) ?: ""
         val vat = f.getOrNull(7) ?: ""
-
-        val info = buildString {
-            append("Stan: ").append(if (stock.isEmpty()) "0" else stock).append(' ').append(unit)
-            if (price.isNotEmpty()) append("   ·   cena netto: ").append(price).append(" zł")
-            if (vat.isNotEmpty()) append("   ·   VAT ").append(vat)
-        }
+        val info = infoText(stockRaw, unit, priceRaw, vat)
 
         if (mode == "NEWPROD") {
             // tryb Nowy produkt: kod jest już w bazie - nic nie wpisujemy, można go tylko edytować
@@ -642,6 +862,8 @@ class MainActivity : AppCompatActivity() {
         currentMode = mode
         currentName = name
         currentUnit = unit
+        currentStock = stockRaw
+        currentEntry = entry
         currentRow = f.getOrNull(8)?.toIntOrNull() ?: 0
         canEditCurrent = currentRow >= 2
         updateSheet(mode)
@@ -659,8 +881,7 @@ class MainActivity : AppCompatActivity() {
                 confirmLabel = if (remove) "USUŃ" else "DODAJ",
                 confirmRed = remove
             )
-            binding.qtyInput.setText("1")
-            binding.qtyInput.setSelection(binding.qtyInput.text.length)
+            prepareQty("1", unit)
             phase = Phase.CARD
         } else {
             val chip = when (mode) {
@@ -679,78 +900,325 @@ class MainActivity : AppCompatActivity() {
 
     private fun changeQty(delta: Double) {
         if (phase != Phase.CARD) return
-        val cur = binding.qtyInput.text.toString().trim().replace(',', '.').toDoubleOrNull() ?: 0.0
+        val cur = Quantities.parse(binding.qtyInput.text.toString()) ?: 0.0
+        val min = if (Quantities.isFractional(currentUnit)) 0.5 else 1.0
         var next = cur + delta
-        if (next < 1.0) next = 1.0
-        val text = if (next == Math.floor(next)) next.toLong().toString() else next.toString()
-        binding.qtyInput.setText(text)
+        if (next < min) next = min
+        binding.qtyInput.setText(Quantities.format(next))
         binding.qtyInput.setSelection(binding.qtyInput.text.length)
     }
 
     private fun confirmQty() {
         if (phase != Phase.CARD) return
         val raw = binding.qtyInput.text.toString().trim().replace(',', '.')
-        val q = raw.toDoubleOrNull()
-        if (q == null || q <= 0.0) {
-            binding.infoView.text = "Wpisz ilość większą od zera."
-            binding.infoView.setTextColor(COLOR_AMBER)
-            return
-        }
-        // Excel odrzuca ułamki dla sztuk (i wyświetla okno na komputerze) - lepiej zatrzymać to już na telefonie
-        val fractionalUnit = currentUnit.trim().lowercase(Locale.ROOT) in FRACTIONAL_UNITS
-        if (!fractionalUnit && q != Math.floor(q)) {
-            binding.infoView.text = "Dla j.m. \"${currentUnit.ifBlank { "szt." }}\" wpisz liczbę całkowitą (ułamki tylko dla kg, g, l, m)."
+        val err = Quantities.validate(raw, currentUnit)
+        if (err != null) {
+            binding.infoView.text = err
             binding.infoView.setTextColor(COLOR_AMBER)
             return
         }
         hideKeyboard()
-        phase = Phase.BUSY
-        setCardButtonsEnabled(false)
-        request("QTY", raw, QTY_TIMEOUT_MS) { reply -> onQtyReply(reply) }
+        val ctx = scanCtx
+        if (ctx != null && !ctx.done && !ctx.verified) {
+            // komputer jeszcze nie potwierdził produktu z listy telefonu - zapis ruszy, gdy potwierdzi (patrz reconcileScan)
+            ctx.confirmedQty = raw
+            phase = Phase.BUSY
+            setCardButtonsEnabled(false)
+            binding.verifyView.text = "Czekam na potwierdzenie z Excela…"
+            binding.verifyView.setTextColor(COLOR_SECONDARY)
+            binding.verifyView.visibility = View.VISIBLE
+            return
+        }
+        startQtyOp(raw)
     }
 
-    private fun onQtyReply(r: Reply) {
-        setCardButtonsEnabled(true)
+    private fun nowText(): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 
-        if (!r.ok) {
-            setConnection(CONN_FAIL)
-            phase = Phase.CARD
-            binding.infoView.text = r.error
-            binding.infoView.setTextColor(COLOR_RED)
-            feedback(false)
+    private fun opLabel(op: QtyOp): String {
+        val sign = if (op.mode == "REMOVE") "−" else "+"
+        val q = Quantities.parse(op.qty)
+        return op.name + "  " + sign + (if (q != null) Quantities.format(q) else op.qty) + " " + op.unit
+    }
+
+    /** Zatwierdzenie ilości: karta od razu znika, można skanować dalej, a zapis w Excelu trwa w tle i wynik widać na liście operacji. */
+    private fun startQtyOp(raw: String) {
+        scanCtx = null
+        val entry = currentEntry ?: Entry.Scan("")
+        val op = QtyOp(++opCounter, entry, currentRow, currentName, currentUnit, currentMode, raw, currentStock, System.currentTimeMillis())
+        op.log = recentLog.add(nowText(), opLabel(op) + " - zapisuję…", RecentLog.State.PENDING)
+        lastSentAt = op.startedAt
+        hideCard()
+        renderRecent()
+        sendQty(op)
+    }
+
+    private fun sendQty(op: QtyOp) {
+        request("QTY", op.qty, qtyTimeoutMs, busyRetries = qtyBusyRetries, onRetry = { n ->
+            op.log?.text = opLabel(op) + " - Excel zajęty, ponawiam ($n/$qtyBusyRetries)…"
+            renderRecent()
+        }) { r -> onQtyReply(op, r) }
+    }
+
+    private fun onQtyReply(op: QtyOp, r: Reply) {
+        val outcome = QtyReply.classify(r)
+        op.outcome = outcome
+        val ms = System.currentTimeMillis() - op.startedAt
+        if (outcome == QtyOutcome.DONE) {
+            setConnection(CONN_OK)
+            val text = r.f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Zapisano w Excelu."
+            // Komputer podaje nowy stan w potwierdzeniu "(było X, jest Y)" - poprawiamy tylko ten jeden produkt na liście
+            // zamiast pobierać całą listę od nowa. Gdy się nie uda, lista zostanie odświeżona przy najbliższej okazji.
+            if (!applyLocalStock(op.row, text)) listDirty = true
+            op.log?.let {
+                it.text = text
+                it.state = RecentLog.State.DONE
+                it.ms = ms
+            }
+            lastSentAt = System.currentTimeMillis()
+            if (failedOp === op) {
+                failedOp = null
+                if (cardKind == CardKind.FAILED && binding.cardGroup.visibility == View.VISIBLE) hideCard()
+            }
+            renderRecent()
+            feedbackDone()
+            // potwierdzenie na karcie tylko wtedy, gdy ekran jest wolny (nie zasłaniamy kolejnego produktu)
+            if (phase == Phase.SCANNING && binding.cardGroup.visibility != View.VISIBLE) {
+                val remove = op.mode == "REMOVE"
+                showCard(if (remove) "USUNIĘTO" else "DODANO", if (remove) COLOR_RED else COLOR_GREEN, text, "")
+                hideCardLater(2500)
+            }
             return
         }
 
-        setConnection(CONN_OK)
-        val f = r.f
-        if (f.getOrNull(0) == "OK" && f.getOrNull(1) == "DONE") {
-            val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Zapisano w Excelu."
-            // Komputer podaje nowy stan w potwierdzeniu "(było X, jest Y)" - poprawiamy tylko ten jeden produkt na liście
-            // zamiast pobierać całą listę od nowa. Gdy się nie uda, lista zostanie odświeżona przy najbliższej okazji.
-            if (!applyLocalStock(currentRow, text)) listDirty = true
-            val remove = currentMode == "REMOVE"
-            showCard(if (remove) "USUNIĘTO" else "DODANO", if (remove) COLOR_RED else COLOR_GREEN, text, "")
-            addRecent(text)
-            feedbackDone()
-            phase = Phase.SCANNING
-            lastSentAt = System.currentTimeMillis()
-            hideCardLater(2500)
-        } else {
-            phase = Phase.CARD
-            val msg = when (f.getOrNull(0)) {
-                "BUSY" -> "Excel jest zajęty (edycja komórki albo okno dialogowe). Zamknij je i spróbuj ponownie."
-                else -> friendlyErr(f.getOrNull(1) ?: "Nie udało się zapisać ilości.")
+        // Zapis się nie udał albo nie wiadomo, czy się udał: nigdy nie powtarzamy na ślepo, żeby nie dopisać ilości dwa razy.
+        setConnection(if (r.ok) CONN_OK else CONN_FAIL)
+        op.failText = when (outcome) {
+            QtyOutcome.BUSY ->
+                "Excel jest zajęty (okno dialogowe albo edycja komórki). Zamknij je na komputerze i spróbuj ponownie. Nic nie zostało zapisane."
+            QtyOutcome.REJECTED -> friendlyErr(r.sub) + " Nic nie zostało zapisane."
+            else ->
+                if (!r.ok) r.error + " Nie wiadomo, czy ilość trafiła do Excela."
+                else friendlyErr(r.sub ?: "Nieoczekiwana odpowiedź komputera.")
+        }
+        op.retryable = outcome == QtyOutcome.BUSY || outcome == QtyOutcome.REJECTED
+        op.log?.let {
+            it.state = RecentLog.State.FAILED
+            it.text = (if (outcome == QtyOutcome.UNSURE) "Nie wiadomo, czy zapisano: " else "Nie zapisano: ") + opLabel(op)
+        }
+        failedOp = op
+        renderRecent()
+        feedback(false)
+        maybeShowFailure()
+    }
+
+    // ------------------------------------------------------------------ nieudany zapis ilości
+
+    /** Pokazuje kartę z nieudanym zapisem, gdy ekran jest wolny (nie otwarto ustawień, szukania ani formularza). */
+    private fun maybeShowFailure() {
+        val op = failedOp ?: return
+        if (cardKind == CardKind.FAILED && binding.cardGroup.visibility == View.VISIBLE) return
+        if (phase != Phase.SCANNING && phase != Phase.CARD) return
+        showFailure(op)
+    }
+
+    private fun showFailure(op: QtyOp) {
+        // kolejny produkt, którego karta była otwarta, trzeba będzie zeskanować jeszcze raz
+        val c = scanCtx
+        if (c != null) {
+            scanCtx = null
+            if (!c.done) {
+                c.done = true
+                request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
             }
-            binding.infoView.text = msg
-            binding.infoView.setTextColor(COLOR_RED)
-            feedback(false)
+        }
+        hideKeyboard()
+        val doubt = op.outcome == QtyOutcome.UNSURE && !op.verdictChecked
+        failAction = when {
+            doubt -> FailAction.CHECK
+            op.retryable -> FailAction.RETRY
+            else -> FailAction.CLOSE
+        }
+        val label = when (failAction) {
+            FailAction.CHECK -> "SPRAWDŹ STAN W EXCELU"
+            FailAction.RETRY -> "PONÓW ZAPIS"
+            FailAction.CLOSE -> "ROZUMIEM"
+        }
+        val q = Quantities.parse(op.qty)
+        val what = (if (op.mode == "REMOVE") "usunięcie " else "dodanie ") + (if (q != null) Quantities.format(q) else op.qty) + " " + op.unit
+        showCard(
+            if (doubt) "NIE WIEM, CZY ZAPISANO" else "NIE ZAPISANO",
+            if (doubt) COLOR_AMBER else COLOR_RED,
+            op.name,
+            "Operacja: $what\n${op.failText}",
+            kind = CardKind.FAILED,
+            confirmLabel = label,
+            cancelLabel = "Odrzuć"
+        )
+        phase = Phase.CARD
+        updatePendingBar()
+    }
+
+    private fun onFailureConfirm() {
+        val op = failedOp ?: return
+        when (failAction) {
+            FailAction.CHECK -> checkOpStock(op)
+            FailAction.RETRY -> retryOp(op)
+            FailAction.CLOSE -> dismissFailure(op)
         }
     }
 
-    private fun cancelCard() {
-        if (cardKind == CardKind.QTY && phase == Phase.CARD) {
-            // Wyczyść oczekujący kod w Excelu (nie czekamy na odpowiedź).
+    /** Zamyka kartę błędu (przycisk Odrzuć / Rozumiem): czyści oczekujący kod w Excelu i odświeża listę, bo stan mógł się zmienić. */
+    private fun dismissFailure(op: QtyOp) {
+        if (failedOp === op) failedOp = null
+        if (op.outcome == QtyOutcome.UNSURE && !op.verdictChecked) {
+            op.log?.text = "Do sprawdzenia ręcznie w Excelu: " + opLabel(op)
+        }
+        request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
+        renderRecent()
+        markListDirty()
+        hideCard()
+    }
+
+    /**
+     * Po niepewnym wyniku (brak odpowiedzi): pobiera świeżą listę i porównuje stan produktu ze stanem sprzed operacji.
+     * Dzięki temu wiadomo, czy ilość trafiła do Excela, zanim ktokolwiek spróbuje ją wpisać drugi raz.
+     */
+    private fun checkOpStock(op: QtyOp) {
+        if (receiverProto in 0..5 || currentHost().isEmpty()) {
+            op.failText = "Ta wersja odbiornika nie pozwala sprawdzić stanu z telefonu. Sprawdź Historię w Excelu na komputerze."
+            op.verdictChecked = true
+            showFailure(op)
+            return
+        }
+        setCardButtonsEnabled(false)
+        binding.infoView.text = "Sprawdzam aktualny stan w Excelu…"
+        binding.infoView.setTextColor(COLOR_SECONDARY)
+        checkStartedAt = System.currentTimeMillis()
+        syncGen++            // pobieranie rozpoczęte wcześniej mogło pokazywać stan sprzed operacji
+        syncing = false
+        afterSync = { evaluateStock(op) }
+        syncProducts()
+    }
+
+    private fun evaluateStock(op: QtyOp) {
+        if (failedOp !== op) return
+        val p = products.firstOrNull { it.row == op.row }
+        val fresh = syncError.isEmpty() && lastSyncAt >= checkStartedAt && p != null && CodeLookup.sameName(p.name, op.name)
+        if (!fresh) {
+            op.verdictChecked = false
+            val why = if (syncError.isNotEmpty()) syncError else "lista z komputera nie zawiera tego produktu"
+            op.failText = "Nie udało się sprawdzić stanu ($why). Spróbuj jeszcze raz albo sprawdź Historię w Excelu."
+            showFailure(op)
+            return
+        }
+        val remove = op.mode == "REMOVE"
+        val current = p?.stock
+        val verdict = StockCheck.verdict(op.stockBefore, op.qty, remove, current)
+        val before = StockCheck.parse(op.stockBefore)
+        val q = StockCheck.parse(op.qty)
+        val shown = (current ?: "").replace('.', ',')
+        val expected = if (before != null && q != null) Quantities.format(if (remove) before - q else before + q) else "?"
+        when (verdict) {
+            StockCheck.Verdict.APPLIED -> {
+                op.log?.let {
+                    it.text = "Zapisano (po sprawdzeniu stanu: $shown ${op.unit}): " + opLabel(op)
+                    it.state = RecentLog.State.DONE
+                }
+                failedOp = null
+                renderRecent()
+                feedbackDone()
+                hideCard()
+            }
+            StockCheck.Verdict.NOT_APPLIED -> {
+                op.verdictChecked = true
+                op.retryable = true
+                op.failText = "Sprawdziłem w Excelu: stan to nadal $shown ${op.unit}. Ilość NIE została zapisana. Możesz ponowić zapis."
+                showFailure(op)
+            }
+            StockCheck.Verdict.DIFFERENT -> {
+                op.verdictChecked = true
+                op.retryable = false
+                op.failText = "Stan w Excelu to $shown ${op.unit}, a po tej operacji powinno być $expected. " +
+                    "Nie ponawiam, żeby nie zepsuć stanu - sprawdź Historię w Excelu i w razie potrzeby popraw ręcznie (Edytuj produkt)."
+                showFailure(op)
+            }
+            StockCheck.Verdict.UNKNOWN -> {
+                op.verdictChecked = true
+                op.retryable = false
+                op.failText = "Nie mogę porównać stanów (przed: ${op.stockBefore}, teraz: $shown). Sprawdź Historię w Excelu."
+                showFailure(op)
+            }
+        }
+    }
+
+    /**
+     * Ponowienie zapisu po błędzie: najpierw czyścimy oczekujący kod w Excelu, potem ustawiamy ten sam produkt jeszcze raz
+     * (ten sam sposób co za pierwszym razem) i dopiero gdy komputer potwierdzi dokładnie ten wiersz, wysyłamy ilość.
+     */
+    private fun retryOp(op: QtyOp) {
+        setCardButtonsEnabled(false)
+        binding.infoView.text = "Ponawiam zapis…"
+        binding.infoView.setTextColor(COLOR_SECONDARY)
+        op.log?.let {
+            it.state = RecentLog.State.PENDING
+            it.text = opLabel(op) + " - ponawiam…"
+        }
+        renderRecent()
+        request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
+        when (val e = op.entry) {
+            is Entry.Scan -> request("SCAN", e.code, scanTimeoutMs) { r -> onRetryEntry(op, r) }
+            is Entry.Select -> request("SELECT", "${e.row}\t${e.name}", SELECT_TIMEOUT_MS) { r -> onRetryEntry(op, r) }
+        }
+    }
+
+    private fun onRetryEntry(op: QtyOp, r: Reply) {
+        val f = r.f
+        val sameProduct = r.isOk("FOUND") &&
+            f.getOrNull(2) == op.mode &&
+            f.getOrNull(8)?.toIntOrNull() == op.row &&
+            CodeLookup.sameName(f.getOrNull(3) ?: "", op.name)
+        if (sameProduct) {
+            setConnection(CONN_OK)
+            op.startedAt = System.currentTimeMillis()
+            sendQty(op)
+            return
+        }
+        // nic nie wpisano - zostaje karta błędu z powodem
+        if (r.ok && r.isOk("FOUND")) {
+            // komputer wskazał inny produkt niż przy pierwszej próbie: nie wolno wpisać tam ilości
             request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
+            op.retryable = false
+            op.failText = "Na komputerze ten wybór wskazuje teraz inny produkt (${f.getOrNull(3) ?: "?"}). Nic nie zapisano - zeskanuj produkt od nowa."
+        } else {
+            setConnection(if (r.ok) CONN_OK else CONN_FAIL)
+            op.retryable = r.ok && r.kind == "BUSY"
+            op.failText = when {
+                !r.ok -> r.error + " Nic nie zapisano."
+                r.kind == "BUSY" -> busyText(r.sub) + " Nic nie zapisano."
+                else -> "Komputer nie przyjął ponowienia (" + (r.sub ?: r.kind ?: "?") + "). Nic nie zapisano."
+            }
+        }
+        op.log?.let {
+            it.state = RecentLog.State.FAILED
+            it.text = "Nie zapisano: " + opLabel(op)
+        }
+        failedOp = op
+        renderRecent()
+        feedback(false)
+        showFailure(op)
+    }
+
+    private fun cancelCard() {
+        if (cardKind == CardKind.FAILED) {
+            failedOp?.let { dismissFailure(it) } ?: hideCard()
+            return
+        }
+        if (cardKind == CardKind.QTY && phase == Phase.CARD) {
+            scanCtx?.let { it.done = true }
+            scanCtx = null
+            // Wyczyść oczekujący kod w Excelu (nie czekamy na odpowiedź). Idzie za ewentualnym SCAN, więc kolejność jest dobra.
+            request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
+            updatePendingBar()
         }
         hideCard()
     }
@@ -774,7 +1242,8 @@ class MainActivity : AppCompatActivity() {
         kind: CardKind = CardKind.INFO,
         unit: String = "",
         confirmLabel: String = "",
-        confirmRed: Boolean = false
+        confirmRed: Boolean = false,
+        cancelLabel: String = "Anuluj"
     ) {
         handler.removeCallbacks(hideCardRunnable)
         cardKind = kind
@@ -788,11 +1257,14 @@ class MainActivity : AppCompatActivity() {
         binding.infoView.text = info
         binding.infoView.setTextColor(COLOR_SECONDARY)
         binding.infoView.visibility = if (info.isEmpty()) View.GONE else View.VISIBLE
+        binding.verifyView.visibility = View.GONE
 
         binding.qtyRow.visibility = if (showQty) View.VISIBLE else View.GONE
+        binding.quickRow.visibility = if (showQty) View.VISIBLE else View.GONE
         val btnVis = if (showButtons) View.VISIBLE else View.GONE
         binding.confirmBtn.visibility = btnVis
         binding.cancelBtn.visibility = btnVis
+        binding.cancelBtn.text = cancelLabel
         if (showQty) binding.unitView.text = unit
         val canAssign = kind == CardKind.NEWPROD && receiverProto >= 6 && pendingCode.isNotEmpty()
         binding.editBtn.text = if (canAssign) "Przypisz do istniejącego produktu" else "Edytuj produkt"
@@ -802,6 +1274,7 @@ class MainActivity : AppCompatActivity() {
             binding.confirmBtn.setBackgroundResource(if (confirmRed) R.drawable.bg_btn_red else R.drawable.bg_btn_green)
             setCardButtonsEnabled(true)
         }
+        updateLastOp()
     }
 
     /** Trzeci przycisk karty: "Edytuj produkt" (karta z ilością) albo "Przypisz do istniejącego produktu" (nieznany kod). */
@@ -815,6 +1288,7 @@ class MainActivity : AppCompatActivity() {
             CardKind.UNDO -> doUndo()
             CardKind.NEWPROD -> openNewProduct(pendingCode)
             CardKind.EXISTS -> editFromCard()
+            CardKind.FAILED -> onFailureConfirm()
             CardKind.INFO -> {}
         }
     }
@@ -826,6 +1300,7 @@ class MainActivity : AppCompatActivity() {
         binding.idleGroup.visibility = View.VISIBLE
         hideKeyboard()
         if (phase != Phase.SETTINGS && phase != Phase.OVERLAY) phase = Phase.SCANNING
+        updateLastOp()
     }
 
     private fun hideCardLater(ms: Long) {
@@ -838,11 +1313,42 @@ class MainActivity : AppCompatActivity() {
         imm.hideSoftInputFromWindow(binding.root.windowToken, 0)
     }
 
-    private fun addRecent(text: String) {
-        val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-        recent.add(0, "$time  $text")
-        while (recent.size > 4) recent.removeAt(recent.size - 1)
-        binding.recentView.text = recent.joinToString("\n")
+    private fun addRecent(text: String, state: RecentLog.State = RecentLog.State.INFO) {
+        recentLog.add(nowText(), text, state)
+        renderRecent()
+    }
+
+    private fun renderRecent() {
+        binding.recentView.text = if (recentLog.size == 0) "Tu pojawią się ostatnie operacje." else recentLog.render()
+        updateLastOp()
+        updatePendingBar()
+    }
+
+    /** Wynik ostatniej operacji nad otwartą kartą kolejnego produktu - żeby nie zgubić, że poprzedni zapis jeszcze trwa albo się nie udał. */
+    private fun updateLastOp() {
+        val newest = recentLog.newest()
+        val show = newest != null && binding.cardGroup.visibility == View.VISIBLE &&
+            cardKind != CardKind.FAILED && cardKind != CardKind.INFO
+        if (!show || newest == null) {
+            binding.lastOpView.visibility = View.GONE
+            return
+        }
+        binding.lastOpView.text = RecentLog.line(newest)
+        binding.lastOpView.setTextColor(
+            when (newest.state) {
+                RecentLog.State.DONE -> COLOR_GREEN
+                RecentLog.State.FAILED -> COLOR_AMBER
+                else -> COLOR_WHITE
+            }
+        )
+        binding.lastOpView.visibility = View.VISIBLE
+    }
+
+    /** Cienki pasek nad panelem: zapis w Excelu albo sprawdzenie produktu jeszcze trwa. */
+    private fun updatePendingBar() {
+        val ctx = scanCtx
+        val verifying = ctx != null && !ctx.done && !ctx.verified
+        binding.pendingBar.visibility = if (recentLog.hasPending() || verifying) View.VISIBLE else View.INVISIBLE
     }
 
     // ------------------------------------------------------------------ cofnij ostatnią operację
@@ -899,7 +1405,7 @@ class MainActivity : AppCompatActivity() {
                 val text = f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Cofnięto ostatnią operację."
                 markListDirty()     // cofnięcie zmienia stan (albo usuwa nowy produkt) - tekst nie podaje nowego stanu, więc odświeżamy listę
                 showCard("COFNIĘTO", COLOR_AMBER, text, "")
-                addRecent(text)
+                addRecent(text, RecentLog.State.DONE)
                 feedbackDone()
                 phase = Phase.SCANNING
                 lastSentAt = System.currentTimeMillis()
@@ -1006,22 +1512,25 @@ class MainActivity : AppCompatActivity() {
         listDirty = false
         syncError = ""
         val file = cacheFile()
-        if (file != null) netExecutor.execute { runCatching { ProductSync.save(file, merged) } }
+        if (file != null) ioExecutor.execute { runCatching { ProductSync.save(file, merged) } }
         onSyncFinished()
     }
 
     private fun onSyncFinished() {
         renderFilterChips()
         if (binding.searchOverlay.visibility == View.VISIBLE && liveSearch()) renderLocalResults()
+        val hook = afterSync
+        afterSync = null
+        hook?.invoke()
     }
 
-    /**
-     * Po własnej operacji ilościowej: wpisuje nowy stan ("jest Y" z potwierdzenia komputera) w jeden produkt na liście
-     * i w indeksie szukania, i zapisuje listę w pamięci telefonu. Zwraca false, gdy nie udało się ustalić stanu albo produktu
-     * nie ma na liście - wtedy wołający oznacza listę jako nieaktualną.
-     */
     private fun applyLocalStock(row: Int, confirmation: String): Boolean {
         val stock = StockText.after(confirmation) ?: return false
+        return setLocalStock(row, stock)
+    }
+
+    /** Wpisuje stan jednego produktu na liście telefonu (i w indeksie szukania) oraz zapisuje listę w pamięci telefonu. */
+    private fun setLocalStock(row: Int, stock: String): Boolean {
         if (row < 2) return false
         val i = products.indexOfFirst { it.row == row }
         if (i < 0) return false
@@ -1031,7 +1540,7 @@ class MainActivity : AppCompatActivity() {
             products = updated
             index?.updateStock(row, stock)
             val file = cacheFile()
-            if (file != null) netExecutor.execute { runCatching { ProductSync.save(file, updated) } }
+            if (file != null) ioExecutor.execute { runCatching { ProductSync.save(file, updated) } }
         }
         return true
     }
@@ -1368,7 +1877,7 @@ class MainActivity : AppCompatActivity() {
                 hideKeyboard()
                 binding.searchOverlay.visibility = View.GONE
                 phase = Phase.SCANNING
-                showFound(f)
+                showFound(f, Entry.Select(row, name ?: f.getOrNull(3).orEmpty()))
             } else if (!r.ok) {
                 setConnection(CONN_FAIL)
                 showSearchError(r.error)
@@ -1455,7 +1964,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun onAssigned(code: String, text: String) {
         closeSearch()
-        addRecent(text)
+        addRecent(text, RecentLog.State.DONE)
         feedbackDone()
         markListDirty()
         showCard("KOD PRZYPISANY", COLOR_GREEN, text, "Sprawdzam produkt po kodzie...")
@@ -1556,6 +2065,8 @@ class MainActivity : AppCompatActivity() {
         if (phase != Phase.CARD || (cardKind != CardKind.QTY && cardKind != CardKind.EXISTS) || currentRow < 2) return
         phase = Phase.BUSY
         setCardButtonsEnabled(false)
+        scanCtx?.let { it.done = true }   // karta z listy telefonu: jej CANCEL idzie zaraz za SCAN
+        scanCtx = null
         request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
         request("GETPROD", currentRow.toString(), SELECT_TIMEOUT_MS) { r ->
             setCardButtonsEnabled(true)
@@ -1653,7 +2164,7 @@ class MainActivity : AppCompatActivity() {
                     showCard("BEZ ZMIAN", COLOR_SECONDARY, "Nic nie zmieniono", "Dane produktu są takie same jak w Excelu.")
                 } else {
                     showCard("ZAPISANO", COLOR_GREEN, text, "")
-                    addRecent(text)
+                    addRecent(text, RecentLog.State.DONE)
                     feedbackDone()
                 }
                 lastSentAt = System.currentTimeMillis()
@@ -1666,7 +2177,7 @@ class MainActivity : AppCompatActivity() {
                 phase = Phase.SCANNING
                 markListDirty()
                 showCard("DODANO DO BAZY", COLOR_GREEN, text, "")
-                addRecent(text)
+                addRecent(text, RecentLog.State.DONE)
                 feedbackDone()
                 lastSentAt = System.currentTimeMillis()
                 hideCardLater(4500)
@@ -1751,6 +2262,7 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacks(hideCardRunnable)
         hideCard()
         phase = Phase.SETTINGS
+        refreshDiag()
         binding.settingsOverlay.visibility = View.VISIBLE
     }
 
@@ -1887,6 +2399,7 @@ class MainActivity : AppCompatActivity() {
         binding.settingsStatus.text = "Łączę z komputerem..."
         binding.settingsStatus.setTextColor(COLOR_SECONDARY)
         request("PING", "FULL", PING_TIMEOUT_MS) { r ->
+            refreshDiag()
             if (!r.ok) {
                 setConnection(CONN_FAIL)
                 binding.settingsStatus.text = r.error
@@ -1931,6 +2444,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setConnection(state: Int) {
+        connState = state
         when (state) {
             CONN_OK -> {
                 binding.statusChip.text = "● Połączono"
@@ -1974,10 +2488,36 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
         handler.removeCallbacksAndMessages(null)
         analysisExecutor.shutdown()
-        netExecutor.shutdown()
+        client.shutdown()
+        ioExecutor.shutdown()
         discoveryExecutor.shutdown()
         runCatching { scanner.close() }
         runCatching { tone?.release() }
+    }
+
+
+    // ------------------------------------------------------------------ dotknięcie = ostrość, informacje o wersji i czasach
+
+    private fun enableTapToFocus() {
+        binding.preview.setOnTouchListener { v, ev ->
+            if (ev.action == MotionEvent.ACTION_UP) {
+                runCatching {
+                    val point = binding.preview.meteringPointFactory.createPoint(ev.x, ev.y)
+                    camera?.cameraControl?.startFocusAndMetering(FocusMeteringAction.Builder(point).build())
+                }
+                v.performClick()
+            }
+            true
+        }
+    }
+
+    /** Wersja aplikacji i średni czas odpowiedzi komputera na polecenia (pokazuje, czy wolny jest Excel, czy sieć). */
+    private fun refreshDiag() {
+        val s = client.stats.summary()
+        binding.diagView.visibility = if (s.isEmpty()) View.GONE else View.VISIBLE
+        binding.diagView.text = "Czas odpowiedzi komputera (średnia): $s"
+        val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
+        binding.versionView.text = "Skaner do Excela $ver"
     }
 
     companion object {
@@ -1985,7 +2525,19 @@ class MainActivity : AppCompatActivity() {
         @Volatile
         var pollingEnabled = true
 
-        private val FRACTIONAL_UNITS = setOf("kg", "g", "l", "m", "mb")
+        // Czasy i liczba ponowień są zmienne tylko po to, żeby testy na emulatorze nie czekały 20 sekund na brak odpowiedzi.
+        @Volatile
+        internal var scanTimeoutMs = 6000
+
+        @Volatile
+        internal var qtyTimeoutMs = 20000
+
+        @Volatile
+        internal var qtyBusyRetries = QTY_BUSY_RETRIES_DEFAULT
+
+        @Volatile
+        internal var qtyBusyDelayMs = QTY_BUSY_DELAY_DEFAULT_MS
+
         private const val PREFS = "cfg"
         private const val DEFAULT_PORT = 5599
         private const val CONNECT_TIMEOUT_MS = 2500
@@ -2010,11 +2562,13 @@ class MainActivity : AppCompatActivity() {
         private const val ADDPROD_TIMEOUT_MS = 30000
         private const val UNDO_TIMEOUT_MS = 15000
         private const val DISCOVERY_MS = 2600
-        private const val SCAN_TIMEOUT_MS = 6000
-        private const val QTY_TIMEOUT_MS = 20000
         private const val CANCEL_TIMEOUT_MS = 4000
-        private const val MIN_GAP_MS = 1500L
-        private const val SAME_CODE_GAP_MS = 3500L
+        // po zatwierdzeniu ilości ten sam kod w kadrze nie jest skanowany od razu drugi raz, a inny produkt można skanować prawie od razu
+        private const val MIN_GAP_MS = 900L
+        private const val SAME_CODE_GAP_MS = 3000L
+        private const val FAILURE_WATCH_MS = 500L
+        private const val QTY_BUSY_RETRIES_DEFAULT = 3
+        private const val QTY_BUSY_DELAY_DEFAULT_MS = 700L
 
         private const val CONN_NONE = 0
         private const val CONN_OK = 1
