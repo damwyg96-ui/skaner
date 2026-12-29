@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pl.magazyn.skaner.ProtocolTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-29T10:36:37" hostname="ip-10-0-143-216" time="0.014">
+  <properties/>
+  <testcase name="qty_nieznana_odpowiedz_to_UNSURE" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="stan_bez_zmiany_to_niezapisane" classname="pl.magazyn.skaner.ProtocolTest" time="0.002"/>
+  <testcase name="sekundy_zaokraglone_do_dziesiatych" classname="pl.magazyn.skaner.ProtocolTest" time="0.004"/>
+  <testcase name="inny_stan_to_nie_wiadomo_i_nie_wolno_powtarzac" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="statystyka_czasow" classname="pl.magazyn.skaner.ProtocolTest" time="0.004"/>
+  <testcase name="qty_zwykle_odrzucenie_to_REJECTED" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="lista_operacji_ze_stanami_i_czasem" classname="pl.magazyn.skaner.ProtocolTest" time="0.001"/>
+  <testcase name="qty_potwierdzone_to_DONE" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="stan_po_usunieciu_to_zapisane" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="szybkie_ilosci_zaleza_od_jednostki" classname="pl.magazyn.skaner.ProtocolTest" time="0.001"/>
+  <testcase name="ulamki_tylko_dla_miar_ulamkowych" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="ilosc_musi_byc_dodatnia_liczba" classname="pl.magazyn.skaner.ProtocolTest" time="0.001"/>
+  <testcase name="qty_excel_zajety_to_BUSY_i_mozna_powtorzyc" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="stan_po_dodaniu_to_zapisane" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="brak_danych_to_unknown" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="qty_brak_odpowiedzi_to_UNSURE_bo_operacja_mogla_sie_wykonac" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="ilosc_do_pola_i_z_pola" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="ta_sama_nazwa_mimo_bialych_znakow" classname="pl.magazyn.skaner.ProtocolTest" time="0.001"/>
+  <testcase name="qty_blad_z_prosba_o_sprawdzenie_stanu_to_UNSURE" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <testcase name="warianty_kodu_jak_w_odbiorniku" classname="pl.magazyn.skaner.ProtocolTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
