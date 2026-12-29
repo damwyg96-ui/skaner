@@ -314,7 +314,7 @@ class FotoFlowTest {
 
     @Test
     fun f_niepewny_zapis_gdy_stan_sie_nie_zmienil_pozwala_zaczac_od_nowa() {
-        val mock = startPc { line -> if (line.contains("|QTY|")) "ERR\tNie mogę potwierdzić zapisu ilości. Sprawdź stan produktu w Excelu, zanim powtórzysz operację." else null }
+        startPc { line -> if (line.contains("|QTY|")) "ERR\tNie mogę potwierdzić zapisu ilości. Sprawdź stan produktu w Excelu, zanim powtórzysz operację." else null }
         val sc = launchReady(true)
         setText(sc, "szukaj", "curry")
         waitFor("wynik") { resultNames(sc).isNotEmpty() }
@@ -374,7 +374,8 @@ class FotoFlowTest {
         setText(sc, "port", port.toString())
         setText(sc, "pin", "1234")
         click(sc, "pobierz listę")
-        waitFor("lista pobrana") { hasText(sc, "Lista: 3 produktów") || ui(sc) { it.testStatus() }.contains("lista: 3") }
+        waitFor("lista pobrana") { hasText(sc, "Lista: 3 produktów") }
+        assertTrue(ui(sc) { it.testStatus() }.contains("lista: 3"))
         shot("08_ustawienia")
         assertTrue(mock.commands().any { it == "1234|LISTALL|2\t8" })
         sc.close()

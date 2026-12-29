@@ -332,7 +332,7 @@ class MainActivity : AppCompatActivity() {
 
         // nakładka na karty i formularze
         overlay = FrameLayout(this)
-        overlay.setBackgroundColor(0xF20B0F14.toInt())
+        overlay.setBackgroundColor(0xFF0B0F14.toInt())
         overlay.visibility = View.GONE
         overlay.isClickable = true
         val sv = ScrollView(this)
@@ -997,6 +997,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (!r.ok) connOk = false
                 renderStatus()
+                refreshSettingsMessage()
                 return@request
             }
             connOk = true
@@ -1010,12 +1011,14 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     setList(merged, "pc", save = true, info = "")
                 }
+                refreshSettingsMessage()
             } else if (chunk.next > from && acc.size < MAX_LIST_CHUNKS) {
                 syncChunk(chunk.next, acc, gen)
             } else {
                 syncing = false
                 syncError = "Lista produktów jest dłuższa niż oczekiwano. Odśwież jeszcze raz."
                 renderStatus()
+                refreshSettingsMessage()
             }
         }
     }
@@ -1118,6 +1121,22 @@ class MainActivity : AppCompatActivity() {
             t.setTextColor(color)
         } else {
             toast("LISTA", color, text, 6000L)
+        }
+    }
+
+    /** Po zakończeniu pobierania listy: ustawienia (jeśli otwarte) pokazują wynik zamiast starego „Pobieram…”. */
+    private fun refreshSettingsMessage() {
+        val t = settingsMsg ?: return
+        if (phase != Phase.PANEL || syncing) return
+        if (syncError.isNotEmpty()) {
+            t.text = "Nie udało się pobrać listy: $syncError"
+            t.setTextColor(C_RED)
+        } else if (products.isEmpty()) {
+            t.text = "Nie ma jeszcze listy produktów."
+            t.setTextColor(C_SECONDARY)
+        } else {
+            t.text = "Lista: ${products.size} produktów (${listInfoShort()})."
+            t.setTextColor(C_GREEN)
         }
     }
 
