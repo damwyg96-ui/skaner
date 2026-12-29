@@ -228,7 +228,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 showCard(
                     "BRAK ZGODY", COLOR_RED, "Aparat jest wyłączony",
-                    "Włącz uprawnienie do aparatu: Ustawienia telefonu > Aplikacje > Skaner do Excela > Uprawnienia."
+                    "Włącz uprawnienie do aparatu: Ustawienia telefonu > Aplikacje > Skaner 4 > Uprawnienia."
                 )
             }
         }
@@ -1005,6 +1005,12 @@ class MainActivity : AppCompatActivity() {
             it.state = RecentLog.State.FAILED
             it.text = (if (outcome == QtyOutcome.UNSURE) "Nie wiadomo, czy zapisano: " else "Nie zapisano: ") + opLabel(op)
         }
+        // jeśli poprzedni nieudany zapis nie został jeszcze rozstrzygnięty, zostaje w dzienniku jako "do sprawdzenia ręcznie"
+        failedOp?.let { old ->
+            if (old !== op && old.outcome == QtyOutcome.UNSURE && !old.verdictChecked) {
+                old.log?.text = "Do sprawdzenia ręcznie w Excelu: " + opLabel(old)
+            }
+        }
         failedOp = op
         renderRecent()
         feedback(false)
@@ -1029,6 +1035,7 @@ class MainActivity : AppCompatActivity() {
             if (!c.done) {
                 c.done = true
                 request("CANCEL", "", CANCEL_TIMEOUT_MS) { }
+                if (c.confirmedQty != null) addRecent("Nie zapisano: ${c.local.name} (najpierw rozstrzygnij poprzedni zapis)", RecentLog.State.FAILED)
             }
         }
         hideKeyboard()
@@ -2517,7 +2524,7 @@ class MainActivity : AppCompatActivity() {
         binding.diagView.visibility = if (s.isEmpty()) View.GONE else View.VISIBLE
         binding.diagView.text = "Czas odpowiedzi komputera (średnia): $s"
         val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
-        binding.versionView.text = "Skaner do Excela $ver"
+        binding.versionView.text = "Skaner 4  ·  wersja $ver"
     }
 
     companion object {
