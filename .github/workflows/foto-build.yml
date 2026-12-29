@@ -1,0 +1,63 @@
+name: Skaner Foto - budowanie
+
+on:
+  push:
+    branches: [ foto ]
+    paths:
+      - 'foto/**'
+      - '.github/workflows/foto-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.5
+
+      - name: Testy jednostkowe (dopasowanie napisow, CSV, protokol)
+        working-directory: foto
+        run: |
+          set -o pipefail
+          gradle testDebugUnitTest --no-daemon --stacktrace 2>&1 | tee unit.log
+
+      - name: Build debug APK
+        working-directory: foto
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: skaner-foto-apk
+          path: foto/app/build/outputs/apk/debug/*.apk
+
+      - name: Publish build result to branch foto-build-output
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp foto/build.log /tmp/out/build.log || true
+          cp foto/unit.log /tmp/out/unit.log || true
+          mkdir -p /tmp/out/unit-reports && cp -r foto/app/build/test-results/testDebugUnitTest/. /tmp/out/unit-reports/ || true
+          cp foto/app/build/outputs/apk/debug/*.apk /tmp/out/skaner-foto.apk || true
+          echo "$GITHUB_SHA" > /tmp/out/commit.txt
+          cd /tmp/out
+          git init -q
+          git checkout -q -b foto-build-output
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Build result for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" foto-build-output
