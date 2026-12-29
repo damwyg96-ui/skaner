@@ -125,6 +125,10 @@ class FlowTest {
         pc?.stop()
         udp?.stop()
         MainActivity.pollingEnabled = false
+        MainActivity.scanTimeoutMs = 6000
+        MainActivity.qtyTimeoutMs = 20000
+        MainActivity.qtyBusyRetries = 3
+        MainActivity.qtyBusyDelayMs = 700L
         Discovery.targetsOverride = null
         clearProductCache()
     }
@@ -372,15 +376,32 @@ class FlowTest {
     }
 
     @Test
-    fun i_blad_zapisu_ilosci_zostawia_karte_i_pokazuje_powod() {
-        startPc(mapOf("1234|QTY|1" to "ERR\tExcel nie przyjął ilości. Sprawdź komunikat na komputerze."))
+    fun i_blad_zapisu_ilosci_pokazuje_karte_bledu_z_powodem_i_blokuje_skanowanie() {
+        val mock = startPc(mapOf("1234|QTY|1" to "ERR\tExcel nie przyjął ilości. Sprawdź komunikat na komputerze."))
         setPrefs()
         val sc = launch()
         sc.onActivity { it.onCode(code) }
         waitFor("karta produktu") { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
         click(sc, R.id.confirmBtn)
-        waitFor("komunikat o błędzie") { text(sc, R.id.infoView).contains("Excel nie przyjął ilości") }
-        assertTrue(visible(sc, R.id.qtyRow))
+        waitFor("karta błędu zapisu") { text(sc, R.id.modeChip) == "NIE ZAPISANO" }
+        assertEquals("SOKOŁÓW PARÓWKI", text(sc, R.id.nameView))
+        val info = text(sc, R.id.infoView)
+        assertTrue(info, info.contains("Excel nie przyjął ilości"))
+        assertTrue(info, info.contains("Nic nie zostało zapisane"))
+        assertFalse(visible(sc, R.id.qtyRow))
+        assertEquals("PONÓW ZAPIS", text(sc, R.id.confirmBtn))
+        assertTrue(text(sc, R.id.recentView).contains("Nie zapisano"))
+        shot("20_blad_zapisu")
+        // dopóki błąd nie jest odrzucony, kolejne skany są ignorowane (nie ma jak pomylić produktów)
+        val scans = mock.received.count { it.contains("|SCAN|") }
+        sc.onActivity { it.onCode("5900000000048") }
+        Thread.sleep(600)
+        assertEquals(scans, mock.received.count { it.contains("|SCAN|") })
+        // Odrzuć: czyści oczekujący kod w Excelu i zamyka kartę
+        val cancels = countOf(mock, "1234|CANCEL|")
+        click(sc, R.id.cancelBtn)
+        waitFor("ukrycie karty błędu") { !visible(sc, R.id.cardGroup) }
+        waitFor("CANCEL po odrzuceniu") { countOf(mock, "1234|CANCEL|") > cancels }
         sc.close()
     }
 
@@ -1372,6 +1393,316 @@ class FlowTest {
         click(sc, R.id.confirmBtn)
         waitFor("potwierdzenie cofnięcia") { text(sc, R.id.modeChip) == "COFNIĘTO" }
         waitFor("lista pobrana od nowa po cofnięciu") { countOf(mock, "1234|LISTALL|2") > loads }
+        sc.close()
+    }
+
+    // ------------------------------------------------------------------ wersja 4: karta z listy telefonu, zapis w tle, błędy zapisu
+
+    private val bananyCode = "5900000000048"
+    private val bananyRow = listOf("4", bananyCode, "BANANY", "1.5", "kg", "5.99", "5%", "345678", "owoce")
+    private val bananyFound = "OK\tFOUND\tADD\tBANANY\t1.5\tkg\t5.99\t5%\t4\t$bananyCode"
+
+    /** Stan pA na liście z komputera - zmieniany w testach, żeby sprawdzić "co się stało z zapisem". */
+    @Volatile
+    private var stockA = "25"
+
+    private fun listWithStockA(): String {
+        val a = listOf("2", "5900000000017", "SOKOŁÓW PARÓWKI", stockA, "szt.", "4.5", "5%", "123456", "")
+        return plist(2, 0, a, pB, bananyRow)
+    }
+
+    /** Atrapa odbiornika 3.3.3 dla nowej aplikacji: lista z kodami, PING z protokołem 7, odpowiedzi z `extra`. */
+    private fun startPc4(extra: (String) -> String? = { null }): MockPc {
+        stockA = "25"
+        val mock = MockPc(5599) { line ->
+            extra(line) ?: when (line) {
+                "1234|PING|" -> "OK\tPING\tCOM\tADD\t7\t0\t1\t14:32:05\t0"
+                "1234|PING|FULL" -> "OK\tPING\tCOM\tADD\t7\t2\t1\t14:32:05\t0"
+                "1234|LISTALL|2" -> listWithStockA()
+                "1234|SCAN|$code" -> foundReply
+                "1234|SCAN|$bananyCode" -> bananyFound
+                "1234|CANCEL|" -> "OK\tCANCELED"
+                else -> "ERR\tBłąd testu: $line"
+            }
+        }
+        pc = mock
+        return mock
+    }
+
+    /** Czeka, aż telefon ma listę produktów i wie, że komputer odpowiada - wtedy karta pokazuje się od razu. */
+    private fun launchReady(mock: MockPc): ActivityScenario<MainActivity> {
+        val sc = launchPolling()
+        waitFor("pobranie listy") { mock.received.contains("1234|LISTALL|2") }
+        waitFor("połączenie") { text(sc, R.id.statusChip) == "● Połączono" }
+        Thread.sleep(500)
+        return sc
+    }
+
+    private fun scanAndVerify(sc: ActivityScenario<MainActivity>, scanCode: String, name: String) {
+        sc.onActivity { it.onCode(scanCode) }
+        waitFor("karta $name") { text(sc, R.id.nameView) == name }
+        waitFor("potwierdzenie z Excela") { !visible(sc, R.id.verifyView) }
+    }
+
+    @Test
+    fun zza_karta_pokazuje_sie_od_razu_z_listy_a_excel_potwierdza_w_tle() {
+        val mock = startPc4 { line -> if (line == "1234|SCAN|$code") { Thread.sleep(2000); foundReply } else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta z listy telefonu", 1500) { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        // odpowiedź komputera dopiero za ~2 s, a karta już jest
+        assertTrue(visible(sc, R.id.verifyView))
+        assertTrue(text(sc, R.id.verifyView).contains("Sprawdzam"))
+        assertEquals("DODAWANIE", text(sc, R.id.modeChip))
+        assertTrue(text(sc, R.id.infoView).contains("Stan: 25 szt."))
+        shot("21_karta_od_razu")
+        waitFor("potwierdzenie z Excela", 6000) { !visible(sc, R.id.verifyView) }
+        click(sc, R.id.confirmBtn)
+        waitFor("QTY wysłane") { mock.received.contains("1234|QTY|1") }
+        assertTrue("SCAN musi być przed QTY", mock.received.indexOf("1234|SCAN|$code") < mock.received.indexOf("1234|QTY|1"))
+        sc.close()
+    }
+
+    @Test
+    fun zzb_zatwierdzenie_przed_odpowiedzia_komputera_czeka_na_potwierdzenie_produktu() {
+        val mock = startPc4 { line ->
+            when (line) {
+                "1234|SCAN|$code" -> { Thread.sleep(1800); foundReply }
+                "1234|QTY|1" -> doneReply
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchReady(mock)
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta z listy telefonu", 1500) { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        click(sc, R.id.confirmBtn)
+        assertTrue(text(sc, R.id.verifyView).contains("Czekam na potwierdzenie"))
+        assertFalse("ilość nie może pójść przed potwierdzeniem produktu", mock.received.any { it.contains("|QTY|") })
+        waitFor("zapis po potwierdzeniu", 8000) { mock.received.contains("1234|QTY|1") }
+        assertTrue(mock.received.indexOf("1234|SCAN|$code") < mock.received.indexOf("1234|QTY|1"))
+        waitFor("wynik na liście operacji") { text(sc, R.id.recentView).contains("Dodano 2 szt.") }
+        sc.close()
+    }
+
+    @Test
+    fun zzc_gdy_komputer_wskazuje_inny_produkt_niz_lista_telefonu_nic_sie_nie_zapisuje() {
+        val other = "OK\tFOUND\tADD\tŁUKÓW PARÓWKI EKSTRA\t3\tszt.\t6\t8%\t3\t$code"
+        val mock = startPc4 { line ->
+            when (line) {
+                "1234|SCAN|$code" -> { Thread.sleep(1500); other }
+                "1234|QTY|1" -> doneReply
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchReady(mock)
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta z listy telefonu", 1500) { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        click(sc, R.id.confirmBtn)   // zatwierdzone, zanim komputer odpowiedział
+        waitFor("karta z danymi z Excela", 8000) { text(sc, R.id.nameView) == "ŁUKÓW PARÓWKI EKSTRA" }
+        assertTrue(text(sc, R.id.verifyView).contains("nieaktualna"))
+        assertTrue(visible(sc, R.id.qtyRow))
+        Thread.sleep(700)
+        assertFalse("nie wolno zapisać ilości przy innym produkcie", mock.received.any { it.contains("|QTY|") })
+        assertTrue(text(sc, R.id.recentView).contains("Nie zapisano: SOKOŁÓW PARÓWKI"))
+        shot("22_lista_nieaktualna")
+        sc.close()
+    }
+
+    @Test
+    fun zzd_gdy_excel_nie_zna_kodu_z_listy_telefonu_karta_zamienia_sie_na_nie_ma_w_bazie() {
+        val mock = startPc4 { line -> if (line == "1234|SCAN|$code") "OK\tNOTFOUND\tADD" else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        assertFalse(mock.received.any { it.contains("|QTY|") })
+        sc.close()
+    }
+
+    @Test
+    fun zze_brak_odpowiedzi_na_skan_zamienia_karte_na_blad_i_czysci_excela() {
+        MainActivity.scanTimeoutMs = 800
+        val mock = startPc4 { line -> if (line == "1234|SCAN|$code") { Thread.sleep(2000); foundReply } else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta z listy telefonu", 1500) { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        waitFor("błąd po braku odpowiedzi", 5000) { text(sc, R.id.modeChip) == "BŁĄD" }
+        assertTrue(text(sc, R.id.nameView).contains(code))
+        waitFor("CANCEL po błędzie", 8000) { countOf(mock, "1234|CANCEL|") >= 1 }
+        assertFalse(mock.received.any { it.contains("|QTY|") })
+        sc.close()
+    }
+
+    @Test
+    fun zzf_zajety_excel_jest_ponawiany_i_zapis_sie_udaje() {
+        MainActivity.qtyBusyDelayMs = 100
+        var qtyCalls = 0
+        val mock = startPc4 { line ->
+            if (line == "1234|QTY|1") { qtyCalls++; if (qtyCalls <= 2) "BUSY\tEXCEL" else doneReply } else null
+        }
+        setPrefs()
+        val sc = launchReady(mock)
+        scanAndVerify(sc, code, "SOKOŁÓW PARÓWKI")
+        click(sc, R.id.confirmBtn)
+        waitFor("zapis po ponowieniach") { text(sc, R.id.recentView).contains("Dodano 2 szt.") }
+        assertEquals(3, countOf(mock, "1234|QTY|1"))
+        assertFalse(text(sc, R.id.modeChip) == "NIE ZAPISANO")
+        sc.close()
+    }
+
+    @Test
+    fun zzg_stale_zajety_excel_pokazuje_karte_bledu_a_ponowienie_ustawia_produkt_od_nowa() {
+        MainActivity.qtyBusyRetries = 2
+        MainActivity.qtyBusyDelayMs = 100
+        var excelBusy = true
+        val mock = startPc4 { line ->
+            if (line == "1234|QTY|1") { if (excelBusy) "BUSY\tEXCEL" else doneReply } else null
+        }
+        setPrefs()
+        val sc = launchReady(mock)
+        scanAndVerify(sc, code, "SOKOŁÓW PARÓWKI")
+        click(sc, R.id.confirmBtn)
+        waitFor("karta błędu") { text(sc, R.id.modeChip) == "NIE ZAPISANO" }
+        assertEquals("1 próba + 2 ponowienia", 3, countOf(mock, "1234|QTY|1"))
+        assertTrue(text(sc, R.id.infoView).contains("Excel jest zajęty"))
+        assertEquals("PONÓW ZAPIS", text(sc, R.id.confirmBtn))
+        // użytkownik zamyka okno w Excelu i ponawia: CANCEL, nowy SCAN tego samego produktu, dopiero potem ilość
+        excelBusy = false
+        val before = mock.received.size
+        click(sc, R.id.confirmBtn)
+        waitFor("zapis po ponowieniu") { text(sc, R.id.recentView).contains("Dodano 2 szt.") }
+        val after = mock.received.drop(before)
+        val iScan = after.indexOf("1234|SCAN|$code")
+        val iQty = after.indexOf("1234|QTY|1")
+        assertTrue(after.toString(), iScan >= 0 && iQty > iScan)
+        assertTrue(after.toString(), after.indexOf("1234|CANCEL|") in 0 until iScan)
+        assertFalse(visible(sc, R.id.cardGroup) && text(sc, R.id.modeChip) == "NIE ZAPISANO")
+        sc.close()
+    }
+
+    @Test
+    fun zzh_brak_odpowiedzi_na_ilosc_nie_wiadomo_czy_zapisano_i_sprawdzenie_stanu_potwierdza_zapis() {
+        MainActivity.qtyTimeoutMs = 800
+        val mock = startPc4 { line -> if (line == "1234|QTY|1") { Thread.sleep(1500); doneReply } else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        scanAndVerify(sc, code, "SOKOŁÓW PARÓWKI")
+        click(sc, R.id.confirmBtn)
+        waitFor("karta wątpliwości", 6000) { text(sc, R.id.modeChip) == "NIE WIEM, CZY ZAPISANO" }
+        assertEquals("SPRAWDŹ STAN W EXCELU", text(sc, R.id.confirmBtn))
+        assertTrue(text(sc, R.id.infoView).contains("Nie wiadomo, czy ilość trafiła do Excela"))
+        assertEquals("bez ślepego ponawiania", 1, countOf(mock, "1234|QTY|1"))
+        shot("23_nie_wiem_czy_zapisano")
+        stockA = "26"   // Excel miał czas zapisać: 25 + 1
+        click(sc, R.id.confirmBtn)
+        waitFor("wynik sprawdzenia", 8000) { text(sc, R.id.recentView).contains("po sprawdzeniu stanu") }
+        assertTrue(text(sc, R.id.recentView).contains("26 szt."))
+        waitFor("karta zamknięta") { !visible(sc, R.id.cardGroup) }
+        assertEquals("ilość nie została wysłana drugi raz", 1, countOf(mock, "1234|QTY|1"))
+        sc.close()
+    }
+
+    @Test
+    fun zzi_sprawdzenie_stanu_gdy_nic_sie_nie_zapisalo_pozwala_ponowic() {
+        MainActivity.qtyTimeoutMs = 800
+        val mock = startPc4 { line -> if (line == "1234|QTY|1") { Thread.sleep(1500); doneReply } else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        scanAndVerify(sc, code, "SOKOŁÓW PARÓWKI")
+        click(sc, R.id.confirmBtn)
+        waitFor("karta wątpliwości", 6000) { text(sc, R.id.modeChip) == "NIE WIEM, CZY ZAPISANO" }
+        click(sc, R.id.confirmBtn)    // stan nadal 25
+        waitFor("stwierdzenie, że nie zapisano", 8000) { text(sc, R.id.modeChip) == "NIE ZAPISANO" }
+        assertTrue(text(sc, R.id.infoView).contains("nadal 25"))
+        assertEquals("PONÓW ZAPIS", text(sc, R.id.confirmBtn))
+        sc.close()
+    }
+
+    @Test
+    fun zzj_sprawdzenie_stanu_gdy_stan_jest_inny_niz_oczekiwany_nie_pozwala_ponawiac() {
+        MainActivity.qtyTimeoutMs = 800
+        val mock = startPc4 { line -> if (line == "1234|QTY|1") { Thread.sleep(1500); doneReply } else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        scanAndVerify(sc, code, "SOKOŁÓW PARÓWKI")
+        click(sc, R.id.confirmBtn)
+        waitFor("karta wątpliwości", 6000) { text(sc, R.id.modeChip) == "NIE WIEM, CZY ZAPISANO" }
+        stockA = "40"    // ktoś zmienił stan inaczej: ani 25, ani 26
+        click(sc, R.id.confirmBtn)
+        waitFor("stan inny niż oczekiwany", 8000) { text(sc, R.id.infoView).contains("powinno być 26") }
+        assertEquals("ROZUMIEM", text(sc, R.id.confirmBtn))
+        sc.close()
+    }
+
+    @Test
+    fun zzk_szybkie_ilosci_ustawiaja_pole_dla_sztuk_i_dla_kilogramow() {
+        val mock = startPc4()
+        setPrefs()
+        val sc = launchReady(mock)
+        scanAndVerify(sc, code, "SOKOŁÓW PARÓWKI")
+        assertTrue(visible(sc, R.id.quickRow))
+        assertEquals(7, childCount(sc, R.id.quickRow))
+        clickChipWithText(sc, R.id.quickRow, "10")
+        assertEquals("10", text(sc, R.id.qtyInput))
+        shot("24_szybkie_ilosci")
+        click(sc, R.id.cancelBtn)
+        waitFor("ukrycie karty") { !visible(sc, R.id.cardGroup) }
+        // kilogramy: inne przyciski, w tym pół kilograma
+        Thread.sleep(1000)   // odstęp między skanami
+        scanAndVerify(sc, bananyCode, "BANANY")
+        assertEquals(5, childCount(sc, R.id.quickRow))
+        clickChipWithText(sc, R.id.quickRow, "0,5")
+        assertEquals("0,5", text(sc, R.id.qtyInput))
+        sc.close()
+    }
+
+    @Test
+    fun zzl_anulowanie_karty_z_listy_telefonu_wysyla_cancel_po_skanie() {
+        val mock = startPc4 { line -> if (line == "1234|SCAN|$code") { Thread.sleep(1200); foundReply } else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        sc.onActivity { it.onCode(code) }
+        waitFor("karta z listy telefonu", 1500) { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        click(sc, R.id.cancelBtn)
+        waitFor("ukrycie karty") { !visible(sc, R.id.cardGroup) }
+        waitFor("CANCEL po SCAN", 6000) { mock.received.contains("1234|CANCEL|") }
+        assertTrue(mock.received.indexOf("1234|SCAN|$code") < mock.received.indexOf("1234|CANCEL|"))
+        assertFalse(mock.received.any { it.contains("|QTY|") })
+        // po anulowaniu karta nie wraca, gdy spóźniona odpowiedź SCAN przyjdzie
+        Thread.sleep(1500)
+        assertFalse(visible(sc, R.id.cardGroup))
+        sc.close()
+    }
+
+    @Test
+    fun zzm_kolejny_produkt_mozna_skanowac_gdy_poprzedni_zapis_trwa_w_tle() {
+        val mock = startPc4 { line ->
+            when (line) {
+                "1234|QTY|1" -> { Thread.sleep(1500); doneReply }
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchReady(mock)
+        scanAndVerify(sc, code, "SOKOŁÓW PARÓWKI")
+        click(sc, R.id.confirmBtn)
+        // zapis trwa ~1,5 s, a kamera jest już wolna na kolejny produkt
+        waitFor("wolny ekran po zatwierdzeniu", 1000) { !visible(sc, R.id.cardGroup) }
+        assertTrue(text(sc, R.id.recentView).contains("zapisuję"))
+        Thread.sleep(1000)   // odstęp między skanami
+        sc.onActivity { it.onCode(bananyCode) }
+        waitFor("karta kolejnego produktu", 1500) { text(sc, R.id.nameView) == "BANANY" }
+        // zapis pierwszego dokończył się w tle i jest w dzienniku, a karta bananów nie została zasłonięta
+        waitFor("wynik pierwszego zapisu", 6000) { text(sc, R.id.recentView).contains("Dodano 2 szt.") }
+        assertEquals("BANANY", text(sc, R.id.nameView))
+        // kolejność poleceń: SCAN, QTY, dopiero potem SCAN następnego produktu
+        val r = mock.received
+        assertTrue(r.toString(), r.indexOf("1234|QTY|1") < r.indexOf("1234|SCAN|$bananyCode"))
+        shot("25_zapis_w_tle")
         sc.close()
     }
 }
