@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pl.magazyn.skaner.ReceiverClientTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:38:08" hostname="runnervmee2he" time="0.127">
+  <properties/>
+  <testcase name="po_wyczerpaniu_ponowien_oddaje_BUSY" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.062"/>
+  <testcase name="brak_odpowiedzi_nie_jest_ponawiany_bo_operacja_mogla_sie_wykonac" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.003"/>
+  <testcase name="zajety_z_innego_powodu_nie_jest_ponawiany" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.001"/>
+  <testcase name="brak_komputera_to_blad_polaczenia" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.006"/>
+  <testcase name="mierzy_czasy_odpowiedzi_i_liczy_polecenia_w_kolejce" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.002"/>
+  <testcase name="puste_ip_zwraca_blad_od_razu" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.001"/>
+  <testcase name="wysyla_pin_polecenie_i_tresc_i_dzieli_odpowiedz_po_tabulatorach" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.001"/>
+  <testcase name="polecenia_ida_w_kolejnosci_wyslania" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.005"/>
+  <testcase name="excel_zajety_jest_ponawiany_w_tym_samym_miejscu_kolejki" classname="pl.magazyn.skaner.ReceiverClientTest" time="0.044"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

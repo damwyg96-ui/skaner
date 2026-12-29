@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pl.magazyn.skaner.CodeLookupTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:37:32" hostname="runnervmee2he" time="0.081">
+  <properties/>
+  <testcase name="produkt_tylko_z_kodem_dodatkowym_ma_kod" classname="pl.magazyn.skaner.CodeLookupTest" time="0.058"/>
+  <testcase name="zmiana_stanu_nie_gubi_kodow_dodatkowych" classname="pl.magazyn.skaner.CodeLookupTest" time="0.002"/>
+  <testcase name="warianty_12_i_13_cyfr_jak_w_odbiorniku" classname="pl.magazyn.skaner.CodeLookupTest" time="0.002"/>
+  <testcase name="kod_ze_spacjami_w_bazie_jest_przycinany" classname="pl.magazyn.skaner.CodeLookupTest" time="0.001"/>
+  <testcase name="zmiana_stanu_widoczna_przy_wyszukaniu_po_kodzie" classname="pl.magazyn.skaner.CodeLookupTest" time="0.001"/>
+  <testcase name="nieznany_pusty_i_bez_kodu_to_null" classname="pl.magazyn.skaner.CodeLookupTest" time="0.002"/>
+  <testcase name="znajduje_produkt_po_dokladnym_kodzie" classname="pl.magazyn.skaner.CodeLookupTest" time="0.001"/>
+  <testcase name="szukanie_po_koncowce_kodu_dodatkowego" classname="pl.magazyn.skaner.CodeLookupTest" time="0.004"/>
+  <testcase name="przy_dwoch_takich_samych_kodach_wygrywa_wyzszy_wiersz" classname="pl.magazyn.skaner.CodeLookupTest" time="0.001"/>
+  <testcase name="kod_dodatkowy_ma_te_same_warianty_12_13_cyfr" classname="pl.magazyn.skaner.CodeLookupTest" time="0.001"/>
+  <testcase name="kod_glowny_ma_pierwszenstwo_przed_dodatkowym_jak_w_odbiorniku" classname="pl.magazyn.skaner.CodeLookupTest" time="0.0"/>
+  <testcase name="znajduje_produkt_po_kodzie_dodatkowym" classname="pl.magazyn.skaner.CodeLookupTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

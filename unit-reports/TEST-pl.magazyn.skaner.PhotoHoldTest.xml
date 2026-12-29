@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pl.magazyn.skaner.PhotoHoldTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:37:32" hostname="runnervmee2he" time="0.023">
+  <properties/>
+  <testcase name="pustyOdczytBezListyNicNieZmienia" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.0"/>
+  <testcase name="smieciPoWyjsciuProduktuZKadruNieZastepujaDobrejListy" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.006"/>
+  <testcase name="odczytTegoSamegoProduktuOdswiezaListeAleSlabszyOdczytJejNieNiszczy" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.001"/>
+  <testcase name="pustyOdczytNieKasujeListyAleOznaczaPrzytrzymanie" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.001"/>
+  <testcase name="resetCzysci" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.0"/>
+  <testcase name="czerwoneLiteryNaZielonymTleOTejSamejJasnosciSaCzytelneWKanale" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.007"/>
+  <testcase name="blademuObrazowiRozciagaKontrast" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.0"/>
+  <testcase name="zoltyNaBialymWybieraKanalNiebieski" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.001"/>
+  <testcase name="jednolityObrazIPustaTablicaNieSypia" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.001"/>
+  <testcase name="pierwszyWynikJestPokazany" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.0"/>
+  <testcase name="wyraznieInnyProduktZastepujeListe" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.0"/>
+  <testcase name="slabaListaNieJestPrzytrzymywana" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.0"/>
+  <testcase name="laczenieLiniiZWariantowLiczyTaSamaLinieRaz" classname="pl.magazyn.skaner.PhotoHoldTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

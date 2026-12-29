@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pl.magazyn.skaner.PhotoRegionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:38:01" hostname="runnervmee2he" time="0.003">
+  <properties/>
+  <testcase name="prostokatSprawdzaSrodekLinii" classname="pl.magazyn.skaner.PhotoRegionTest" time="0.0"/>
+  <testcase name="widokOTymSamymKadrzeCoObrazPokazujeCalyObrazDoWysokosciOkna" classname="pl.magazyn.skaner.PhotoRegionTest" time="0.001"/>
+  <testcase name="szerszyWidokUcinaGoreIDolObrazu" classname="pl.magazyn.skaner.PhotoRegionTest" time="0.0"/>
+  <testcase name="nieznaneRozmiaryNieFiltruja" classname="pl.magazyn.skaner.PhotoRegionTest" time="0.0"/>
+  <testcase name="wezszyWidokUcinaBokiObrazu" classname="pl.magazyn.skaner.PhotoRegionTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

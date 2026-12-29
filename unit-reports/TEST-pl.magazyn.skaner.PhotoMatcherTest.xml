@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="pl.magazyn.skaner.PhotoMatcherTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:37:32" hostname="runnervmee2he" time="28.214">
+  <properties/>
+  <testcase name="nazwaZeSzumemDajeProduktWPierwszejPiatce" classname="pl.magazyn.skaner.PhotoMatcherTest" time="21.225"/>
+  <testcase name="oknoKlatekOslabiaPojedynczeBledy" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.002"/>
+  <testcase name="literowkaOcrNieMaZnaczenia" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.033"/>
+  <testcase name="drobnyDrukNieWygrywaZNazwaZPrzodu" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.032"/>
+  <testcase name="szybkoscJednegoDopasowania" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.248"/>
+  <testcase name="logoZlaneWJednoSlowoNieGubiMarki" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.018"/>
+  <testcase name="gramaturyPoprawnieRozpoznawane" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.001"/>
+  <testcase name="wlasnaNazwaZnajdujeProdukt" classname="pl.magazyn.skaner.PhotoMatcherTest" time="6.561"/>
+  <testcase name="gramaturaRozdzielaWarianty" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.026"/>
+  <testcase name="pustyObrazNieDajeZadnychPropozycji" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.012"/>
+  <testcase name="obcyTekstNieDajeMocnegoDopasowania" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.019"/>
+  <testcase name="skrotyHurtowniPasujaDoPelnychSlow" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.018"/>
+  <testcase name="poziomyPewnosciSaTrzy" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.002"/>
+  <testcase name="scenariuszTestuNaEmulatorze" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.001"/>
+  <testcase name="marka_i_nazwa_wystarczaja" classname="pl.magazyn.skaner.PhotoMatcherTest" time="0.016"/>
+  <system-out><![CDATA[z szumem w pierwszej piątce: 1090 z 1156 (94%)
+jedno dopasowanie: 10.3 ms (1592 produktów)
+własna nazwa w pierwszej piątce: 1592 z 1592 (100%)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
