@@ -15,6 +15,10 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.common.InputImage
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -568,5 +572,187 @@ class PhotoFlowTest {
         println("WARIANTY PODSUMOWANIE: słowa tylko oryginał $origHits/$total, z wariantami $unionHits/$total, produkt trafiony po połączeniu $unionTop/${styles().size}")
         assertTrue("poprawa obrazu nie może pogorszyć odczytu: $origHits -> $unionHits", unionHits >= origHits)
         assertTrue("zwykły czarny napis na białym musi być trafiony", unionTop >= 1)
+    }
+
+    // ---------------------------------------------------------------- kod kreskowy w oknie Foto
+
+    private val mlekoCode = "5900000000017"
+    private val mlekoName = "MLEKO 3,2% BUTELKA 1L"
+
+    private fun photoCodes(sc: ActivityScenario<MainActivity>, vararg codes: String) {
+        sc.onActivity { it.onPhotoCodes(codes.toList()) }
+    }
+
+    @Test
+    fun m_kod_w_kadrze_w_szukaniu_dziala_jak_zwykle_skanowanie() {
+        val mock = startPc { line ->
+            if (line == "1234|SCAN|$mlekoCode") "OK\tFOUND\tADD\t$mlekoName\t30\tszt.\t3.1\t5%\t4\t$mlekoCode" else null
+        }
+        setPrefs()
+        val sc = launchReady(mock)
+        openPhoto(sc)
+        feed(sc, gulaszLines())
+        waitFor("propozycje z napisów") { childCount(sc, R.id.searchResults) > 0 }
+        photoCodes(sc, mlekoCode)
+        waitFor("karta produktu z kodu") { text(sc, R.id.nameView) == mlekoName }
+        assertFalse(visible(sc, R.id.searchOverlay))
+        assertFalse(visible(sc, R.id.photoBar))
+        assertEquals(View.VISIBLE, visibility(sc, R.id.topBar))
+        waitFor("pytanie do komputera") { mock.received.contains("1234|SCAN|$mlekoCode") }
+        assertFalse("kod nie wybiera produktu po nazwie", mock.received.any { it.contains("|SELECT|") })
+        shot("p07_kod_w_foto_karta")
+        sc.close()
+    }
+
+    @Test
+    fun n_nieznany_kod_w_szukaniu_pokazuje_nie_ma_w_bazie() {
+        val unknown = "5900000000999"
+        val mock = startPc { line -> if (line == "1234|SCAN|$unknown") "OK\tNOTFOUND\tADD" else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        openPhoto(sc)
+        photoCodes(sc, unknown)
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        assertFalse(visible(sc, R.id.searchOverlay))
+        assertFalse(visible(sc, R.id.photoBar))
+        sc.close()
+    }
+
+    @Test
+    fun o_kilka_roznych_kodow_naraz_niczego_nie_wybiera() {
+        val mock = startPc()
+        setPrefs()
+        val sc = launchReady(mock)
+        openPhoto(sc)
+        photoCodes(sc, mlekoCode, "5900084266345")
+        waitFor("komunikat") { text(sc, R.id.searchStatus).contains("kilka kodów") }
+        Thread.sleep(500)
+        assertTrue(visible(sc, R.id.searchOverlay))
+        assertTrue(visible(sc, R.id.photoBar))
+        assertFalse(mock.received.any { it.contains("|SCAN|") || it.contains("|SELECT|") })
+        sc.close()
+    }
+
+    @Test
+    fun p_kod_w_oknie_edycji_otwiera_edycje_a_nieznany_daje_komunikat() {
+        val mock = startPc { line ->
+            if (line == "1234|GETPROD|4") "OK\tPRODUCT\t4\t$mlekoCode\t$mlekoName\t30\tszt.\t3.1\t5%" else null
+        }
+        setPrefs()
+        val sc = launchReady(mock)
+        click(sc, R.id.editSearchBtn)
+        waitFor("okno edycji") { visible(sc, R.id.searchOverlay) }
+        click(sc, R.id.photoToggleBtn)
+        waitFor("tryb Foto") { visible(sc, R.id.photoBar) }
+        photoCodes(sc, "5900000000999")
+        waitFor("komunikat o nieznanym kodzie") { text(sc, R.id.searchStatus).contains("nie ma na liście") }
+        assertTrue(visible(sc, R.id.photoBar))
+        assertFalse(mock.received.any { it.contains("|GETPROD|") })
+        photoCodes(sc, mlekoCode)
+        waitFor("formularz edycji") { visible(sc, R.id.newProdOverlay) }
+        assertEquals(mlekoName, text(sc, R.id.npName))
+        assertFalse(visible(sc, R.id.photoBar))
+        sc.close()
+    }
+
+    @Test
+    fun q_przy_przypisywaniu_kodu_kody_z_aparatu_sa_ignorowane() {
+        val newCode = "5900000000999"
+        val mock = startPc { line -> if (line == "1234|SCAN|$newCode") "OK\tNOTFOUND\tADD" else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        sc.onActivity { it.onCode(newCode) }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        click(sc, R.id.editBtn)
+        waitFor("okno przypisania") { visible(sc, R.id.searchOverlay) }
+        click(sc, R.id.photoToggleBtn)
+        waitFor("tryb Foto") { visible(sc, R.id.photoBar) }
+        photoCodes(sc, mlekoCode)
+        Thread.sleep(600)
+        assertTrue(visible(sc, R.id.photoBar))
+        var dialog = false
+        sc.onActivity { dialog = it.openDialog != null }
+        assertFalse(dialog)
+        assertFalse(mock.received.any { it.contains("|ASSIGNCODE|") || it.contains("|GETPROD|") || it.contains("|SELECT|") })
+        sc.close()
+    }
+
+    private fun buzzCount(sc: ActivityScenario<MainActivity>): Int {
+        var n = 0
+        sc.onActivity { n = it.photoBuzzCount }
+        return n
+    }
+
+    @Test
+    fun r_wibracja_raz_dla_nowego_pewnego_produktu() {
+        val mock = startPc()
+        setPrefs()
+        val sc = launchReady(mock)
+        openPhoto(sc)
+        assertEquals(0, buzzCount(sc))
+        feed(sc, gulaszLines())
+        waitFor("pierwsza wibracja") { buzzCount(sc) == 1 }
+        // ten sam produkt dalej na górze: bez kolejnej wibracji
+        repeat(3) { feed(sc, gulaszLines()) }
+        Thread.sleep(800)
+        assertEquals(1, buzzCount(sc))
+        // produkt wychodzi z kadru (lista przytrzymana): bez wibracji
+        repeat(6) { feed(sc, emptyList()) }
+        Thread.sleep(600)
+        assertEquals(1, buzzCount(sc))
+        // inny produkt: wibracja
+        repeat(6) { feed(sc, lines("Mleko" to 60f, "butelka" to 40f, "1 l" to 30f)) }
+        waitFor("druga wibracja") { buzzCount(sc) == 2 }
+        // po "Wyczyść" ten sam produkt znów jest nowością
+        click(sc, R.id.photoClearBtn)
+        waitFor("lista wyczyszczona") { childCount(sc, R.id.searchResults) == 0 }
+        feed(sc, lines("Mleko" to 60f, "butelka" to 40f, "1 l" to 30f))
+        waitFor("trzecia wibracja") { buzzCount(sc) == 3 }
+        sc.close()
+    }
+
+    /** Moduły (true = kreska) kodu EAN-13 wraz z polami ochronnymi po bokach. */
+    private fun ean13Modules(code: String): BooleanArray {
+        val l = arrayOf("0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011")
+        val g = arrayOf("0100111", "0110011", "0011011", "0100001", "0011101", "0111001", "0000101", "0010001", "0001001", "0010111")
+        val r = arrayOf("1110010", "1100110", "1101100", "1000010", "1011100", "1001110", "1010000", "1000100", "1001000", "1110100")
+        val parity = arrayOf("LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL")
+        val d = code.map { it - '0' }
+        val sb = StringBuilder("0".repeat(11)).append("101")
+        val par = parity[d[0]]
+        for (i in 1..6) sb.append(if (par[i - 1] == 'L') l[d[i]] else g[d[i]])
+        sb.append("01010")
+        for (i in 7..12) sb.append(r[d[i]])
+        sb.append("101").append("0".repeat(11))
+        return BooleanArray(sb.length) { sb[it] == '1' }
+    }
+
+    @Test
+    fun s_prawdziwy_odczyt_kodu_kreskowego_i_filtr_okna() {
+        val code = "5900084266345"
+        val bmp = Bitmap.createBitmap(1080, 700, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Color.WHITE)
+        val p = Paint()
+        p.color = Color.BLACK
+        val modules = ean13Modules(code)
+        val mw = 6f
+        val left = 40f
+        for (i in modules.indices) if (modules[i]) c.drawRect(left + i * mw, 120f, left + (i + 1) * mw, 520f, p)
+        val scanner = BarcodeScanning.getClient(BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_EAN_13).build())
+        val got = AtomicReference<List<Barcode>?>()
+        val latch = CountDownLatch(1)
+        scanner.process(InputImage.fromBitmap(bmp, 0))
+            .addOnSuccessListener { got.set(it) }
+            .addOnCompleteListener { latch.countDown() }
+        assertTrue("ML Kit nie odpowiedział w 60 s", latch.await(60, TimeUnit.SECONDS))
+        scanner.close()
+        val list = got.get()
+        assertNotNull("czytnik kodów zwrócił błąd", list)
+        println("KOD: " + list!!.joinToString { (it.rawValue ?: "?") + "@" + it.boundingBox })
+        assertEquals(listOf(code), OcrAnalyzer.codesOf(list))
+        // okno, w którym środek kodu się mieści, i takie, które go omija (kod poza widocznym oknem jest pomijany)
+        assertEquals(listOf(code), OcrAnalyzer.codesOf(list, PhotoRegion.Rect(0f, 0f, 700f, 700f)))
+        assertTrue(OcrAnalyzer.codesOf(list, PhotoRegion.Rect(800f, 0f, 1080f, 700f)).isEmpty())
     }
 }

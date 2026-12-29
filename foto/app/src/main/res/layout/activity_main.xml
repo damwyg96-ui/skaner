@@ -722,7 +722,7 @@
                     android:paddingTop="6dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="6dp"
-                    android:text="Skieruj aparat na przód opakowania. Dotknij obrazu, żeby ustawić ostrość."
+                    android:text="Skieruj aparat na przód opakowania albo na kod kreskowy. Dotknij obrazu, żeby ustawić ostrość."
                     android:textColor="@color/text_primary"
                     android:textSize="12sp" />
 

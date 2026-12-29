@@ -8,6 +8,9 @@ import android.os.SystemClock
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
+import java.util.concurrent.atomic.AtomicInteger
+import com.google.mlkit.vision.barcode.BarcodeScanner
+import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
@@ -25,7 +28,10 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
  */
 class OcrAnalyzer(
     private val onFrame: (List<OcrLine>) -> Unit,
-    private val minIntervalMs: Long = 400L
+    private val minIntervalMs: Long = 400L,
+    /** Czytnik kodów kreskowych (opcjonalnie): w trybie Foto kod widoczny w oknie jest czytany razem z napisami. */
+    private val codeScanner: BarcodeScanner? = null,
+    private val onCodes: (List<String>) -> Unit = {}
 ) : ImageAnalysis.Analyzer {
 
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -51,7 +57,7 @@ class OcrAnalyzer(
     var enhance: Boolean = true
 
     /** Zbiera linie z kilku odczytów tej samej klatki; gdy ostatni się skończy, oddaje połączony wynik i zwalnia klatkę. */
-    private inner class Pass(private var pending: Int, private val proxy: ImageProxy, private val startedAt: Long, private val variants: Boolean) {
+    private inner class Pass(private var pending: Int, private val startedAt: Long, private val variants: Boolean) {
         private val all = ArrayList<OcrLine>()
         private var okCount = 0
 
@@ -77,7 +83,6 @@ class OcrAnalyzer(
                 variantCycleMs = if (variantCycleMs == 0L) took else (variantCycleMs * 3 + took) / 4
                 if (variantCycleMs > SLOW_MS) variantsTooSlow = true
             }
-            proxy.close()
             if (ok) main.post { onFrame(merged) }
         }
     }
@@ -85,26 +90,50 @@ class OcrAnalyzer(
     @androidx.annotation.OptIn(ExperimentalGetImage::class)
     override fun analyze(proxy: ImageProxy) {
         val media = proxy.image
-        val now = SystemClock.elapsedRealtime()
-        if (!enabled || media == null || now - lastAt < minIntervalMs) {
+        if (!enabled || media == null) {
             proxy.close()
             return
         }
-        lastAt = now
+        val now = SystemClock.elapsedRealtime()
+        val ocr = now - lastAt >= minIntervalMs
+        val codes = codeScanner != null
+        if (!ocr && !codes) {
+            proxy.close()
+            return
+        }
         val rotation = proxy.imageInfo.rotationDegrees
         val upright = rotation == 90 || rotation == 270
         val area = region?.invoke(if (upright) proxy.height else proxy.width, if (upright) proxy.width else proxy.height)
+        // klatka jest zwalniana, gdy skończą z niej korzystać wszyscy: czytnik kodów, odczyt oryginału i przygotowanie wariantów
+        val holders = AtomicInteger((if (codes) 1 else 0) + (if (ocr) 2 else 0))
+        val release = {
+            if (holders.decrementAndGet() == 0) proxy.close()
+        }
+        if (codes) {
+            codeScanner!!.process(InputImage.fromMediaImage(media, rotation))
+                .addOnSuccessListener { list ->
+                    val found = codesOf(list, area)
+                    if (found.isNotEmpty()) onCodes(found)
+                }
+                .addOnCompleteListener { release() }
+        }
+        if (!ocr) return
+        lastAt = now
         val variants = enhance && !variantsTooSlow
-        val pass = Pass(if (variants) 1 + VARIANTS else 1, proxy, now, variants)
+        val pass = Pass(if (variants) 1 + VARIANTS else 1, now, variants)
         recognizer.process(InputImage.fromMediaImage(media, rotation))
             .addOnSuccessListener { text -> pass.add(lines(text, area)) }
-            .addOnCompleteListener { pass.finishOne() }
+            .addOnCompleteListener {
+                pass.finishOne()
+                release()
+            }
         if (variants) {
             val bitmaps = try {
                 enhancedVariants(proxy, rotation)
             } catch (t: Throwable) {
                 null
             }
+            release()
             if (bitmaps == null) {
                 variantsTooSlow = true
                 repeat(VARIANTS) { pass.finishOne() }
@@ -115,6 +144,8 @@ class OcrAnalyzer(
                         .addOnCompleteListener { pass.finishOne() }
                 }
             }
+        } else {
+            release()
         }
     }
 
@@ -139,6 +170,19 @@ class OcrAnalyzer(
     companion object {
         private const val VARIANTS = 2
         private const val SLOW_MS = 1600L
+
+        /** Różne kody kreskowe ([Barcode.rawValue]) ze środkiem w oknie [area] (null = cały obraz). */
+        fun codesOf(list: List<Barcode>, area: PhotoRegion.Rect? = null): List<String> {
+            val out = ArrayList<String>()
+            for (b in list) {
+                val raw = b.rawValue?.trim()
+                if (raw.isNullOrEmpty()) continue
+                val r = b.boundingBox
+                if (area != null && r != null && !area.contains(r.exactCenterX(), r.exactCenterY())) continue
+                if (raw !in out) out.add(raw)
+            }
+            return out
+        }
 
         /** Wycina [area] (w pikselach obrazu) albo zwraca cały obraz, gdy okna nie znamy. */
         internal fun crop(bmp: Bitmap, area: PhotoRegion.Rect?): Bitmap {

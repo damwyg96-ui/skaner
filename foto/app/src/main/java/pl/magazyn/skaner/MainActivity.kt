@@ -553,7 +553,7 @@ class MainActivity : AppCompatActivity() {
     @androidx.annotation.OptIn(ExperimentalGetImage::class)
     private fun analyze(proxy: ImageProxy) {
         if (photoActive) {
-            photoAnalyzerLazy.value.analyze(proxy)      // tryb Foto: czytamy napisy zamiast kodów kreskowych
+            photoAnalyzerLazy.value.analyze(proxy)      // tryb Foto: czytamy napisy, a kod kreskowy z widocznego okna też
             return
         }
         val media = proxy.image
@@ -2617,13 +2617,23 @@ class MainActivity : AppCompatActivity() {
 
     /** Co aparat odczytał z ostatniej klatki (pokazywane w oknie z aparatem). */
     private var photoLastRead = ""
+
+    /** Ostatni kod kreskowy obsłużony w trybie Foto (ten sam kod jest brany raz na kilka sekund). */
+    private var photoCode = ""
+    private var photoCodeAt = 0L
+
+    /** Wibracja przy pewnym wyniku: raz dla danego produktu na górze listy. */
+    private var photoBuzzRow = -1
+    private var photoBuzzed = false
+    @Volatile
+    internal var photoBuzzCount = 0
     private val matchExecutor = Executors.newSingleThreadExecutor()
     // dostępne tylko z wątku matchExecutor
     private var photoMatcher: PhotoMatcher? = null
     private var photoMatcherIndex: ProductIndex? = null
 
     private val photoAnalyzerLazy = lazy {
-        OcrAnalyzer(onFrame = { lines -> onPhotoLines(lines) }).also { a ->
+        OcrAnalyzer(onFrame = { lines -> onPhotoLines(lines) }, codeScanner = scanner, onCodes = { codes -> onPhotoCodes(codes) }).also { a ->
             a.enabled = photoCameraOcr
             a.region = { w, h -> PhotoRegion.visible(w, h, binding.preview.width, binding.preview.height, binding.photoBar.height) }
         }
@@ -2645,6 +2655,10 @@ class MainActivity : AppCompatActivity() {
         photoHold.reset()
         photoHeldShown = false
         photoLastRead = ""
+        photoCode = ""
+        photoCodeAt = 0L
+        photoBuzzRow = -1
+        photoBuzzed = false
         photoSeq++
         if (photoAnalyzerLazy.isInitialized()) photoAnalyzerLazy.value.enabled = on && photoCameraOcr
         val lp = binding.searchCard.layoutParams as FrameLayout.LayoutParams
@@ -2741,6 +2755,73 @@ class MainActivity : AppCompatActivity() {
         return super.dispatchTouchEvent(ev)
     }
 
+    /** Krótka wibracja, gdy na górze listy pojawił się NOWY pewny produkt (●●●); dla tego samego produktu tylko raz. */
+    private fun buzzIfConfident() {
+        val top = photoHold.shown.firstOrNull() ?: return
+        if (photoHold.held) return
+        if (top.product.row != photoBuzzRow) {
+            photoBuzzRow = top.product.row
+            photoBuzzed = false
+        }
+        if (!photoBuzzed && top.level == 3) {
+            photoBuzzed = true
+            photoBuzzCount++
+            vibrate(70L)
+        }
+    }
+
+    /**
+     * Kod kreskowy z widocznego okna aparatu w trybie Foto (wołane na wątku głównym).
+     *  - Szukaj: tak jak zwykłe skanowanie. Okno Foto się zamyka i działa zwykła ścieżka (karta z listy telefonu albo
+     *    odpowiedź komputera, także "Nie ma w bazie").
+     *  - Edytuj: produkt z takim kodem z listy telefonu otwiera się do edycji; nieznany kod tylko daje komunikat.
+     *  - Przypisz kod: kody są ignorowane (liczą się napisy; produkt wybierasz sam i potwierdzasz).
+     * Gdy w oknie widać kilka różnych kodów naraz, nic nie wybieramy.
+     */
+    internal fun onPhotoCodes(codes: List<String>) {
+        if (!photoActive || photoFrozen || phase != Phase.OVERLAY) return
+        if (binding.searchOverlay.visibility != View.VISIBLE || binding.newProdOverlay.visibility == View.VISIBLE) return
+        if (openDialog != null || !binding.searchGoBtn.isEnabled) return
+        if (searchMode == SearchMode.ASSIGN) return
+        val distinct = codes.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (distinct.isEmpty()) return
+        val now = System.currentTimeMillis()
+        if (distinct.size > 1) {
+            if (now - photoCodeAt >= PHOTO_CODE_GAP_MS) {
+                photoCodeAt = now
+                photoCode = ""
+                setStatus("Widać kilka kodów kreskowych naraz. Pokaż aparatowi jeden produkt.", COLOR_AMBER)
+            }
+            return
+        }
+        val code = distinct[0]
+        if (code == photoCode && now - photoCodeAt < PHOTO_CODE_GAP_MS) return
+        when (searchMode) {
+            SearchMode.PICK -> {
+                // te same ograniczenia co przy zwykłym skanowaniu: nie zamykamy Foto, jeśli skan i tak zostałby pominięty
+                if (now - lastSentAt < MIN_GAP_MS) return
+                if (code == lastCode && now - lastSentAt < SAME_CODE_GAP_MS) return
+                photoCode = code
+                photoCodeAt = now
+                closeSearch()
+                onCode(code)
+            }
+            SearchMode.EDIT -> {
+                photoCode = code
+                photoCodeAt = now
+                val p = index?.findByCode(code)
+                if (p != null && p.row >= 2 && p.name.isNotBlank()) {
+                    feedback(true)
+                    editPicked(p.row, p.name)
+                } else {
+                    feedback(false)
+                    setStatus("Kodu $code nie ma na liście produktów. Znajdź produkt po nazwie albo po zdjęciu.", COLOR_AMBER)
+                }
+            }
+            SearchMode.ASSIGN -> {}
+        }
+    }
+
     /** Linijka "Odczytano: ..." w oknie z aparatem: największe napisy z ostatniej klatki. */
     private fun readText(lines: List<OcrLine>): String {
         val texts = lines.sortedByDescending { it.height }.map { it.text.trim() }.filter { it.isNotEmpty() }.take(8)
@@ -2759,6 +2840,8 @@ class MainActivity : AppCompatActivity() {
         photoHeldShown = false
         photoEvidence.clear()
         photoLastRead = ""
+        photoBuzzRow = -1
+        photoBuzzed = false
         photoSig = ""
         photoSeq++
         refreshPhotoHint()
@@ -2821,6 +2904,7 @@ class MainActivity : AppCompatActivity() {
                     photoHold.update(res)
                     showPhotoMatches(photoHold.shown, idx)
                     updatePhotoHeldStatus()
+                    buzzIfConfident()
                 }
             }
         }
@@ -2871,7 +2955,8 @@ class MainActivity : AppCompatActivity() {
         private const val PHOTO_MAX = 8
         private const val PHOTO_CANDIDATES = 40
         private const val SIG_WAIT = "wait"
-        private const val PHOTO_HINT = "Skieruj aparat na przód opakowania. Dotknij obrazu, żeby ustawić ostrość."
+        private const val PHOTO_HINT = "Skieruj aparat na przód opakowania albo na kod kreskowy. Dotknij obrazu, żeby ustawić ostrość."
+        private const val PHOTO_CODE_GAP_MS = 3000L
 
         private const val PREFS = "cfg"
         private const val DEFAULT_PORT = 5599
