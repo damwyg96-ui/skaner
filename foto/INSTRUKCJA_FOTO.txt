@@ -1,4 +1,4 @@
-﻿SKANER FOTO 2.1.0 - cały Skaner 4 + rozpoznawanie produktu po zdjęciu opakowania
+﻿SKANER FOTO 2.2.0 - cały Skaner 4 + rozpoznawanie produktu po zdjęciu opakowania
 =================================================================================
 
 Co to jest
@@ -17,9 +17,9 @@ i NIE dodaje ilości sama. Po dotknięciu produktu dzieje się dokładnie to sam
 
 Instalacja i pierwsze uruchomienie
 ----------------------------------
-1. Zainstaluj Skaner_Foto_2.1.0.apk (Android może poprosić o zgodę na instalację z nieznanych źródeł).
+1. Zainstaluj Skaner_Foto_2.2.0.apk (Android może poprosić o zgodę na instalację z nieznanych źródeł).
    Aplikacja nazywa się „Skaner Foto”, ma niebieską ikonę i instaluje się OBOK Skanera 4 (nie zastępuje go).
-   Jeśli masz już „Skaner Foto” w wersji 1.0.0 albo 2.0.0, ta wersja zainstaluje się na jej miejscu (ustawienia powinny zostać).
+   Jeśli masz już „Skaner Foto” w wersji 1.0.0, 2.0.0 albo 2.1.0, ta wersja zainstaluje się na jej miejscu (ustawienia powinny zostać).
 2. Pozwól na użycie aparatu.
 3. Ustawienia (prawy górny róg): aplikacja ma WŁASNE ustawienia, wpisz adres IP komputera, port (zwykle 5599) i PIN
    z okna odbiornika albo użyj „ZNAJDŹ KOMPUTER W SIECI” (PIN wpisz sam). Jeśli nic nie ma, wpisz je jeszcze raz.
@@ -56,8 +56,19 @@ Jak używać
   produktu” (po zeskanowaniu nieznanego kodu): w oknie szukania jest przycisk „Foto” w prawym górnym rogu.
   Dzięki temu możesz zeskanować kod z towaru, którego nie ma w bazie, i rozpoznać po zdjęciu, do którego produktu należy.
   Przypisanie kodu nadal wymaga Twojego potwierdzenia w okienku.
-- WAŻNE: gdy Foto jest włączone, aparat czyta napisy, a NIE kody kreskowe. Po wybraniu produktu, po „Zamknij” albo
-  po wyłączeniu przełącznika Foto aparat znowu czyta kody kreskowe.
+- KOD KRESKOWY W OKNIE FOTO: aparat czyta napisy I kody kreskowe jednocześnie, ale tylko z widocznego okna u góry
+  (kody leżące na półce pod spodem nie liczą się).
+    * Szukaj (Dodawanie/Usuwanie): kod w kadrze działa jak zwykłe skanowanie. Okno Foto się zamyka i pojawia się karta
+      produktu (albo „Nie ma w bazie”, jeśli kodu nie ma w Bazie, a stamtąd możesz przypisać kod przez „Przypisz”).
+    * Edytuj: produkt z takim kodem otwiera się od razu do edycji. Nieznany kod tylko daje komunikat, okno zostaje.
+    * Przypisz kod: kody z aparatu są pomijane (liczą się napisy, produkt wybierasz sam i potwierdzasz).
+    * Gdy w oknie widać kilka różnych kodów naraz, aplikacja niczego nie wybiera i prosi o pokazanie jednego produktu.
+    * Ten sam kod jest brany najwyżej raz na 3 sekundy. Zdjęcie z kodem nie zastępuje potwierdzenia ilości:
+      po wyborze produktu zawsze pojawia się karta z ilością, jak przy zwykłym skanowaniu.
+  Po wybraniu produktu, po „Zamknij” albo po wyłączeniu przełącznika Foto aparat wraca do samych kodów kreskowych.
+- WIBRACJA: gdy na górze listy pojawi się NOWY produkt z wynikiem ●●●, telefon krótko zawibruje (raz dla danego produktu;
+  po „Wyczyść” i dla kolejnego produktu znowu). Dzięki temu nie musisz patrzeć na ekran. Wibracja zależy od ustawień
+  telefonu (tryb cichy, wyłączona wibracja). Pamiętaj: ●●● to tylko podpowiedź, nazwę nadal sprawdzasz.
 - Lista produktów jest na telefonie, więc propozycje pokazują się od razu, bez pytania komputera. Dopiero wybranie produktu
   (dodanie ilości, edycja, przypisanie) idzie do komputera, z tymi samymi zabezpieczeniami co w Skanerze 4
   (zgodność nazwy w wierszu, „LISTA NIEAKTUALNA”, brak ponawiania niepewnego zapisu itd.).
@@ -76,8 +87,10 @@ Co zostało sprawdzone, a co NIE
 Sprawdzone:
 - 96 testów jednostkowych (63 ze Skanera 4 + 33 dla rozpoznawania: dopasowanie napisów do nazw, wycinanie widocznego okna,
   przytrzymywanie listy, poprawa obrazu, łączenie odczytów).
-- 80 testów na emulatorze Androida z atrapą odbiornika: 68 dotychczasowych testów Skanera 4 (wszystkie przechodzą także w tej
-  aplikacji, więc nic z dotychczasowych funkcji nie zostało zepsute) i 12 dla Foto: przycisk Foto i propozycje, wybór
+- 87 testów na emulatorze Androida z atrapą odbiornika: 68 dotychczasowych testów Skanera 4 (wszystkie przechodzą także w tej
+  aplikacji, więc nic z dotychczasowych funkcji nie zostało zepsute) i 19 dla Foto (w tym 7 dla kodów i wibracji: kod przy
+  Szukaj, nieznany kod, kilka kodów naraz, kod przy Edytuj, pomijanie kodów przy Przypisz kod, liczenie wibracji,
+  prawdziwy odczyt kodu EAN-13 narysowanego w teście wraz z odrzuceniem kodu spoza okna). Dotychczasowe: przycisk Foto i propozycje, wybór
   produktu i dodanie ilości, Foto w Edytuj, Foto przy przypisaniu kodu, wpisywanie obok aparatu, Zatrzymaj/Wznów, brak listy,
   lista przytrzymana po wyjściu produktu z kadru i zastępowana innym produktem, „Wyczyść”, linijka „Odczytano”
   oraz prawdziwy odczyt napisów przez ML Kit z obrazków narysowanych w teście.
@@ -95,6 +108,10 @@ NIE sprawdzone:
   nieznane jest, jak często;
 - połączenie z prawdziwym odbiornikiem i Excelem na laptopie (atrapa odbiornika zachowuje się jak odbiornik 3.4.0,
   ale to nie jest prawdziwy Excel);
+- jak szybko i jak pewnie kod kreskowy jest czytany w oknie Foto na prawdziwym telefonie (przy zwykłym skanowaniu
+  aparat ma mniejszą rozdzielczość i czyta kody szybciej; w Foto klatki są większe, a aparat czyta jeszcze napisy, więc kod
+  może wymagać chwili dłuższego trzymania; nie mierzyłem tego);
+- czy wibracja jest wyczuwalna i nie męczy (testy tylko liczą, ile razy aplikacja ją uruchomiła);
 - szybkość i nagrzewanie się telefonu: odczyt trzech wersji obrazu zamiast jednej jest wolniejszy; w testach emulatora
   nie da się tego zmierzyć rzetelnie;
 - wygoda okna aparatu (wysokość ok. 250 dp) i trzech dużych przycisków przy obsłudze jedną ręką.
