@@ -2533,10 +2533,10 @@ class MainActivity : AppCompatActivity() {
         internal var qtyTimeoutMs = 20000
 
         @Volatile
-        internal var qtyBusyRetries = QTY_BUSY_RETRIES_DEFAULT
+        internal var qtyBusyRetries = 3
 
         @Volatile
-        internal var qtyBusyDelayMs = QTY_BUSY_DELAY_DEFAULT_MS
+        internal var qtyBusyDelayMs = 700L
 
         private const val PREFS = "cfg"
         private const val DEFAULT_PORT = 5599
@@ -2567,8 +2567,6 @@ class MainActivity : AppCompatActivity() {
         private const val MIN_GAP_MS = 900L
         private const val SAME_CODE_GAP_MS = 3000L
         private const val FAILURE_WATCH_MS = 500L
-        private const val QTY_BUSY_RETRIES_DEFAULT = 3
-        private const val QTY_BUSY_DELAY_DEFAULT_MS = 700L
 
         private const val CONN_NONE = 0
         private const val CONN_OK = 1
