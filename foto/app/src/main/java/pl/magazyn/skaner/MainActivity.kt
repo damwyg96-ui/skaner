@@ -2638,6 +2638,8 @@ class MainActivity : AppCompatActivity() {
         lp.topMargin = dp(if (on) PHOTO_WINDOW_DP else 28)
         binding.searchCard.layoutParams = lp
         binding.searchOverlay.setBackgroundColor(if (on) Color.TRANSPARENT else 0xD9000000.toInt())
+        // w trybie Foto karta jest nieprzezroczysta, żeby spod spodu nie prześwitywał dolny panel ekranu głównego
+        binding.searchCard.setBackgroundResource(if (on) R.drawable.bg_card_solid else R.drawable.bg_card)
         binding.photoBar.visibility = if (on) View.VISIBLE else View.GONE
         binding.topBar.visibility = if (on) View.INVISIBLE else View.VISIBLE
         binding.scanFrame.visibility = if (on) View.GONE else View.VISIBLE
