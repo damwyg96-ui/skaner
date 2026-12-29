@@ -305,6 +305,50 @@ class ProductSearchTest {
         assertTrue(empty!!.products.isEmpty())
     }
 
+    private val prodA8 = prodA + "5900000000101;5900000000102"
+    private val prodB8 = prodB + ""
+
+    @Test
+    fun odpowiedz_protokolu_8_ma_kody_dodatkowe() {
+        val c = ProductSync.parseChunk(plist(34, 0, prodA8, prodB8), withCodes = true)
+        assertNotNull(c)
+        assertEquals(listOf("5900000000101", "5900000000102"), c!!.products[0].codes)
+        assertTrue(c.products[1].codes.isEmpty())
+        assertEquals("5900000000017", c.products[0].code)
+        assertEquals("owoce", c.products[1].alias)
+    }
+
+    @Test
+    fun odpowiedz_protokolu_8_porzadkuje_kody_dodatkowe() {
+        val a = prodA + " 111 ; ;222;111; "
+        val c = ProductSync.parseChunk(plist(34, 0, a), withCodes = true)!!
+        assertEquals(listOf("111", "222"), c.products[0].codes)
+    }
+
+    @Test
+    fun liczba_pol_musi_pasowac_do_wersji_protokolu() {
+        // odpowiedź starego odbiornika (9 pól) czytana jako protokół 8 i odwrotnie jest odrzucana, a nie źle poskładana
+        assertNull(ProductSync.parseChunk(plist(34, 0, prodA, prodB), withCodes = true))
+        assertNull(ProductSync.parseChunk(plist(34, 0, prodA8, prodB8), withCodes = false))
+        assertNotNull(ProductSync.parseChunk(plist(34, 0, prodA, prodB), withCodes = false))
+    }
+
+    @Test
+    fun kopia_na_telefonie_zachowuje_kody_dodatkowe_i_czyta_stare_kopie() {
+        val list = listOf(
+            Product(34, "5900000000017", "SOKOŁÓW PARÓWKI", "25", "szt.", "4.5", "5%", "123456", "parówki", listOf("5900000000101", "5900000000102")),
+            Product(35, "", "BANANY", "0", "kg", "", "zw.", "", "", listOf("2000000000015"))
+        )
+        val back = ProductSync.deserialize(ProductSync.serialize(list))
+        assertEquals(list, back)
+        // kopia z wersji 4.0 (9 pól, bez kodów dodatkowych) nadal się wczytuje
+        val old = "34\t5900000000017\tSOKOŁÓW PARÓWKI\t25\tszt.\t4.5\t5%\t123456\tparówki\n"
+        val loaded = ProductSync.deserialize(old)
+        assertEquals(1, loaded.size)
+        assertTrue(loaded[0].codes.isEmpty())
+        assertEquals("5900000000017", loaded[0].code)
+    }
+
     @Test
     fun porcje_sa_skladane_bez_powtorzen() {
         val a = ProductSync.parseChunk(plist(34, 36, prodA, prodB))!!

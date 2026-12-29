@@ -1,7 +1,9 @@
 package pl.magazyn.skaner
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CodeLookupTest {
@@ -58,5 +60,69 @@ class CodeLookupTest {
     fun kod_ze_spacjami_w_bazie_jest_przycinany() {
         val idx = ProductIndex(listOf(p(2, " 5900000000024 ", "Z SPACJAMI")))
         assertEquals("Z SPACJAMI", idx.findByCode("5900000000024")?.name)
+    }
+
+    // ------------------------------------------------------------------ kody dodatkowe (kolumna K, protokół 8)
+
+    private fun pk(row: Int, code: String, name: String, vararg extra: String) =
+        Product(row = row, code = code, name = name, stock = "5", unit = "szt.", price = "1", vat = "5%", codes = extra.toList())
+
+    private val multi = listOf(
+        pk(2, "5900000000017", "SOKOŁÓW PARÓWKI", "5900000000101", "5900000000102"),
+        pk(3, "", "BANANY", "2000000000015"),
+        pk(4, "5901234123457", "MLEKO", "123456789999"),
+        pk(5, "5909990000011", "INNY")
+    )
+
+    @Test
+    fun znajduje_produkt_po_kodzie_dodatkowym() {
+        val idx = ProductIndex(multi)
+        assertEquals("SOKOŁÓW PARÓWKI", idx.findByCode("5900000000101")?.name)
+        assertEquals("SOKOŁÓW PARÓWKI", idx.findByCode("5900000000102")?.name)
+        assertEquals("SOKOŁÓW PARÓWKI", idx.findByCode("5900000000017")?.name)
+        assertEquals("BANANY", idx.findByCode("2000000000015")?.name)     // produkt tylko z kodem dodatkowym
+        assertNull(idx.findByCode("5900000000"))                          // fragment kodu to nie kod
+    }
+
+    @Test
+    fun kod_dodatkowy_ma_te_same_warianty_12_13_cyfr() {
+        val idx = ProductIndex(multi)
+        assertEquals("MLEKO", idx.findByCode("0123456789999")?.name)
+        assertEquals("MLEKO", idx.findByCode("123456789999")?.name)
+    }
+
+    @Test
+    fun kod_glowny_ma_pierwszenstwo_przed_dodatkowym_jak_w_odbiorniku() {
+        // ten sam kod jest głównym w wierszu 9 i dodatkowym w wierszu 3 (nie powinno się zdarzyć, ale odbiornik szuka najpierw w kolumnie C)
+        val idx = ProductIndex(listOf(pk(3, "5900000000001", "A", "5900000000555"), pk(9, "5900000000555", "B")))
+        assertEquals("B", idx.findByCode("5900000000555")?.name)
+        // dwa dodatkowe takie same: wygrywa wyższy wiersz (mniejszy numer)
+        val idx2 = ProductIndex(listOf(pk(8, "1", "X", "777"), pk(4, "2", "Y", "777")))
+        assertEquals("Y", idx2.findByCode("777")?.name)
+    }
+
+    @Test
+    fun produkt_tylko_z_kodem_dodatkowym_ma_kod() {
+        assertTrue(multi[1].hasCode)
+        assertFalse(pk(7, "", "BEZ KODU").hasCode)
+        val idx = ProductIndex(multi + pk(7, "", "BEZ KODU"))
+        assertEquals(listOf("BEZ KODU"), idx.search("", onlyNoCode = true).map { it.product.name })
+    }
+
+    @Test
+    fun szukanie_po_koncowce_kodu_dodatkowego() {
+        val idx = ProductIndex(multi)
+        assertEquals(listOf("SOKOŁÓW PARÓWKI"), idx.search("0102").map { it.product.name })
+        assertEquals(listOf("BANANY"), idx.search("00015").map { it.product.name })
+        assertEquals(listOf("SOKOŁÓW PARÓWKI"), idx.search("5900000000101").map { it.product.name })
+    }
+
+    @Test
+    fun zmiana_stanu_nie_gubi_kodow_dodatkowych() {
+        val idx = ProductIndex(multi)
+        idx.updateStock(2, "27")
+        val p = idx.findByCode("5900000000102")!!
+        assertEquals("27", p.stock)
+        assertEquals(listOf("5900000000101", "5900000000102"), p.codes)
     }
 }

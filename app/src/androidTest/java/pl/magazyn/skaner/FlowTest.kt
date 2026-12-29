@@ -1705,4 +1705,133 @@ class FlowTest {
         shot("25_zapis_w_tle")
         sc.close()
     }
+
+    // ------------------------------------------------------------------ wersja 4.1: kilka kodów kreskowych na produkt (protokół 8)
+
+    private val altCode1 = "5900000000101"
+    private val altCode2 = "5900000000102"
+    private val altBananas = "2000000000015"
+    private val pA8 = pA + "$altCode1;$altCode2"
+    private val pB8 = pB + ""
+    private val pC8 = listOf("4", "", "BANANY", "1.5", "kg", "5.99", "5%", "345678", "owoce", altBananas)
+
+    /** Atrapa odbiornika 3.4 (protokół 8): lista z kodami dodatkowymi (10. pole) na żądanie "2<TAB>8". */
+    private fun startPc8(extra: (String) -> String? = { null }): MockPc {
+        val mock = MockPc(5599) { line ->
+            extra(line) ?: when (line) {
+                "1234|PING|" -> "OK\tPING\tCOM\tADD\t8\t3\t1\t14:32:05\t0"
+                "1234|PING|FULL" -> "OK\tPING\tCOM\tADD\t8\t3\t1\t14:32:05\t0"
+                "1234|LISTALL|2\t8" -> plist(2, 0, pA8, pB8, pC8)
+                "1234|CANCEL|" -> "OK\tCANCELED"
+                else -> "ERR\tBłąd testu: $line"
+            }
+        }
+        pc = mock
+        return mock
+    }
+
+    private fun launchReady8(mock: MockPc): ActivityScenario<MainActivity> {
+        val sc = launchPolling()
+        waitFor("pobranie listy z kodami dodatkowymi") { mock.received.contains("1234|LISTALL|2\t8") }
+        waitFor("połączenie") { text(sc, R.id.statusChip) == "● Połączono" }
+        Thread.sleep(500)
+        return sc
+    }
+
+    @Test
+    fun zzn_kod_dodatkowy_pokazuje_karte_od_razu_z_listy_telefonu() {
+        val mock = startPc8 { line ->
+            if (line == "1234|SCAN|$altCode2") { Thread.sleep(2000); foundReply } else null
+        }
+        setPrefs()
+        val sc = launchReady8(mock)
+        assertFalse("odbiornik 3.4 dostaje prośbę o kody dodatkowe", mock.received.contains("1234|LISTALL|2"))
+        sc.onActivity { it.onCode(altCode2) }
+        // komputer odpowiada dopiero za ~2 s, a karta (z kodu dodatkowego) już jest
+        waitFor("karta z listy telefonu", 1500) { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        assertTrue(visible(sc, R.id.verifyView))
+        waitFor("potwierdzenie z Excela", 6000) { !visible(sc, R.id.verifyView) }
+        sc.close()
+    }
+
+    @Test
+    fun zzo_produkt_tylko_z_kodem_dodatkowym_jest_znajdowany_i_zapisywany() {
+        val bananasFound = "OK\tFOUND\tADD\tBANANY\t1.5\tkg\t5.99\t5%\t4\t"      // kolumna C pusta
+        val mock = startPc8 { line ->
+            when (line) {
+                "1234|SCAN|$altBananas" -> bananasFound
+                "1234|QTY|1" -> "OK\tDONE\tDodano 1 kg do: BANANY (było 1.5, jest 2.5)"
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchReady8(mock)
+        scanAndVerify(sc, altBananas, "BANANY")
+        click(sc, R.id.confirmBtn)
+        waitFor("zapis") { text(sc, R.id.recentView).contains("Dodano 1 kg") }
+        assertTrue(mock.received.indexOf("1234|SCAN|$altBananas") < mock.received.indexOf("1234|QTY|1"))
+        sc.close()
+    }
+
+    @Test
+    fun zzp_nieznany_kod_mozna_dopisac_jako_dodatkowy_do_produktu_ktory_juz_ma_kod() {
+        val newCode = "5900000000999"
+        val scans = java.util.concurrent.atomic.AtomicInteger(0)
+        val assign = "1234|ASSIGNCODE|2\tSOKOŁÓW PARÓWKI\t$newCode"
+        val mock = startPc8 { line ->
+            when (line) {
+                "1234|SCAN|$newCode" -> if (scans.getAndIncrement() == 0) "OK\tNOTFOUND\tADD" else foundReply
+                assign -> "OK\tASSIGNED\tDodano kod dodatkowy $newCode do: SOKOŁÓW PARÓWKI"
+                else -> null
+            }
+        }
+        setPrefs()
+        val sc = launchReady8(mock)
+        sc.onActivity { it.onCode(newCode) }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        click(sc, R.id.editBtn)
+        waitFor("okno przypisania") { visible(sc, R.id.searchOverlay) }
+        assertTrue(text(sc, R.id.searchHint).contains("dopisany jako dodatkowy"))
+        // odbiornik 3.4: lista nie jest zawężona do produktów bez kodu
+        setText(sc, R.id.searchInput, "sokolow")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        val row = childText(sc, R.id.searchResults, 0)
+        assertTrue(row, row.contains("kod: 5900000000017"))
+        assertTrue(row, row.contains("dodatkowe: $altCode1, $altCode2"))
+        shot("26_dopisanie_kodu_dodatkowego")
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("okienko potwierdzenia") { var d = false; sc.onActivity { d = it.openDialog != null }; d }
+        var positive = ""
+        sc.onActivity { positive = it.openDialog!!.getButton(android.content.DialogInterface.BUTTON_POSITIVE).text.toString() }
+        assertEquals("DOPISZ KOD", positive)
+        assertFalse("bez potwierdzenia nic nie idzie do komputera", mock.received.any { it.contains("|ASSIGNCODE|") })
+        sc.onActivity { it.openDialog!!.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick() }
+        waitFor("karta produktu po dopisaniu kodu") { text(sc, R.id.nameView) == "SOKOŁÓW PARÓWKI" }
+        assertTrue(mock.received.contains(assign))
+        assertEquals("kod wysłany do skanowania drugi raz (po dopisaniu)", 2, countOf(mock, "1234|SCAN|$newCode"))
+        assertFalse(visible(sc, R.id.searchOverlay))
+        sc.close()
+    }
+
+    @Test
+    fun zzq_odbiornik_sprzed_3_4_nie_dopisuje_kodu_do_produktu_z_kodem() {
+        // protokół 7 (odbiornik 3.3.3): lista bez kodów dodatkowych, a produkt z kodem nie da się wybrać do przypisania
+        val newCode = "5900000000109"
+        val mock = startPc4 { line -> if (line == "1234|SCAN|$newCode") "OK\tNOTFOUND\tADD" else null }
+        setPrefs()
+        val sc = launchReady(mock)
+        assertFalse("stary odbiornik nie dostaje prośby o kody dodatkowe", mock.received.any { it.startsWith("1234|LISTALL|2\t") })
+        sc.onActivity { it.onCode(newCode) }
+        waitFor("karta: nie ma w bazie") { text(sc, R.id.modeChip) == "NIE MA W BAZIE" }
+        click(sc, R.id.editBtn)
+        waitFor("okno przypisania") { visible(sc, R.id.searchOverlay) }
+        click(sc, R.id.noCodeChip)
+        setText(sc, R.id.searchInput, "sokolow")
+        waitFor("wynik") { childCount(sc, R.id.searchResults) == 1 }
+        clickChild(sc, R.id.searchResults, 0)
+        waitFor("komunikat") { text(sc, R.id.searchStatus).contains("ma już kod (5900000000017)") }
+        assertTrue(text(sc, R.id.searchStatus).contains("odbiornika 3.4"))
+        assertFalse(mock.received.any { it.contains("|ASSIGNCODE|") })
+        sc.close()
+    }
 }

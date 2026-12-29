@@ -14,7 +14,7 @@ import java.text.Normalizer
  *  - skróty hurtowni: "koncentrat" znajduje "KONC.", "pomidorowy" znajduje "POMID." (skrót z kropką ≥ 3 litery
  *    jest początkiem wpisanego słowa),
  *  - odmiana: "parowka" znajduje "PARÓWKI", "banan" znajduje "BANANY" (porównanie po odcięciu końcówki),
- *  - same cyfry: końcówka kodu kreskowego (np. ostatnie 4-6 cyfr), symbol dostawcy albo liczba z nazwy (np. 400),
+ *  - same cyfry: końcówka kodu kreskowego (np. ostatnie 4-6 cyfr; także kodu dodatkowego), symbol dostawcy albo liczba z nazwy (np. 400),
  *  - własne słowa z kolumny "Szukaj także jako".
  * Wyniki są ułożone według trafności (całe słowa i nazwa zaczynająca się od wpisanego słowa wyżej, krótsze nazwy wyżej).
  */
@@ -27,9 +27,12 @@ data class Product(
     val price: String,
     val vat: String,
     val symbol: String = "",
-    val alias: String = ""
+    val alias: String = "",
+    /** Kody dodatkowe z kolumny K Bazy ("Kody dodatkowe", skoroszyt v22, protokół 8): inne kody kreskowe tego samego produktu. */
+    val codes: List<String> = emptyList()
 ) {
-    val hasCode: Boolean get() = code.isNotEmpty()
+    /** Czy produkt ma jakikolwiek kod kreskowy: główny (kolumna C) albo dodatkowy (kolumna K). */
+    val hasCode: Boolean get() = code.isNotEmpty() || codes.isNotEmpty()
 }
 
 data class Hit(val product: Product, val score: Int)
@@ -68,6 +71,8 @@ private class Indexed(var p: Product) {
     val aliasFold: String = TextFold.fold(p.alias)
     val aliasWords: List<String> = TextFold.words(aliasFold)
     val code: String = TextFold.fold(p.code)
+    /** Wszystkie kody produktu (główny i dodatkowe) do szukania po cyfrach. */
+    val allCodes: List<String> = (listOf(p.code) + p.codes).map { TextFold.fold(it) }.filter { it.isNotEmpty() }
     val symbol: String = TextFold.fold(p.symbol)
     /** Słowa zakończone kropką w nazwie (skróty hurtowni), np. "konc", "pomid", "kiel". */
     val dotted: Set<String> = DOTTED.findAll(nameFold).map { it.groupValues[1] }.filter { it !in NOT_ABBR }.toSet()
@@ -93,16 +98,35 @@ class ProductIndex(products: List<Product>) {
         }
     }
 
+    /** Kody dodatkowe (kolumna K) -> pierwszy produkt z takim kodem. Odbiornik szuka najpierw w kolumnie C, potem w K - tak samo [findByCode]. */
+    private val byExtraCode: HashMap<String, Indexed> = HashMap<String, Indexed>().also { map ->
+        for (ip in items) {
+            for (raw in ip.p.codes) {
+                val c = raw.trim()
+                if (c.isEmpty()) continue
+                val prev = map[c]
+                if (prev == null || ip.p.row < prev.p.row) map[c] = ip
+            }
+        }
+    }
+
     val size: Int get() = items.size
 
     /**
      * Produkt o zeskanowanym kodzie z listy na telefonie (z tymi samymi wariantami EAN/UPC co w odbiorniku) albo null.
-     * Przy kilku trafieniach wygrywa wiersz położony wyżej w Bazie - tak samo jak po stronie komputera.
+     * Kod główny (kolumna C) ma pierwszeństwo przed kodem dodatkowym (kolumna K); przy kilku trafieniach wygrywa wiersz
+     * położony wyżej w Bazie - tak samo jak po stronie komputera.
      */
     fun findByCode(scanned: String): Product? {
+        val cands = CodeLookup.candidates(scanned)
         var best: Indexed? = null
-        for (c in CodeLookup.candidates(scanned)) {
+        for (c in cands) {
             val ip = byCode[c] ?: continue
+            if (best == null || ip.p.row < best.p.row) best = ip
+        }
+        if (best != null) return best.p
+        for (c in cands) {
+            val ip = byExtraCode[c] ?: continue
             if (best == null || ip.p.row < best.p.row) best = ip
         }
         return best?.p
@@ -202,11 +226,11 @@ class ProductIndex(products: List<Product>) {
 
         // --- kod kreskowy i symbol dostawcy (same cyfry) ---
         if (digits) {
-            if (ip.code.isNotEmpty()) {
-                if (ip.code == t) best = 100
-                else if (t.length >= 4 && ip.code.endsWith(t)) best = 95
-                else if (t.length == 3 && ip.code.endsWith(t)) best = 60
-                else if (t.length >= 5 && ip.code.contains(t)) best = 45
+            for (code in ip.allCodes) {
+                if (code == t) best = maxOf(best, 100)
+                else if (t.length >= 4 && code.endsWith(t)) best = maxOf(best, 95)
+                else if (t.length == 3 && code.endsWith(t)) best = maxOf(best, 60)
+                else if (t.length >= 5 && code.contains(t)) best = maxOf(best, 45)
             }
             if (ip.symbol.isNotEmpty()) {
                 if (ip.symbol == t) best = maxOf(best, 100)

@@ -72,7 +72,7 @@ import java.util.concurrent.Executors
  *              OK<TAB>PING<TAB>COM/NOCOM<TAB>arkusz<TAB>wersja protokołu<TAB>wersja makr[<TAB>zapisany 1/0<TAB>godzina zapisu<TAB>operacje bez zapisu]
  *              OK<TAB>MODE<TAB>ADD/REMOVE | OK<TAB>LIST<TAB>ile<TAB>(wiersz,nazwa,stan,j.m,cena,vat)*
  *              OK<TAB>ADDED<TAB>tekst | OK<TAB>UNDOINFO<TAB>opis | OK<TAB>NOUNDO | OK<TAB>UNDONE<TAB>tekst
- *              OK<TAB>PLIST<TAB>od<TAB>następny<TAB>ile<TAB>(wiersz,kod,nazwa,stan,j.m,cena,vat,symbol,alias)* | OK<TAB>STALE<TAB>tekst
+ *              OK<TAB>PLIST<TAB>od<TAB>następny<TAB>ile<TAB>(wiersz,kod,nazwa,stan,j.m,cena,vat,symbol,alias[,kody dodatkowe - od protokołu 8])* | OK<TAB>STALE<TAB>tekst
  *              OK<TAB>ASSIGNED<TAB>tekst | OK<TAB>ZEROINFO<TAB>ile<TAB>wartość | OK<TAB>ZEROED<TAB>tekst
  *              BUSY<TAB>WAITING|EXCEL|FOCUS | ERR<TAB>komunikat
  */
@@ -1474,10 +1474,11 @@ class MainActivity : AppCompatActivity() {
 
     /** Lista jest pobierana porcjami, każda to osobne żądanie - skanowanie nie czeka na całość. */
     private fun syncChunk(from: Int, acc: ArrayList<ProductSync.Chunk>, gen: Int) {
-        request("LISTALL", from.toString(), LISTALL_TIMEOUT_MS) { r ->
+        val withCodes = receiverProto >= 8        // odbiornik 3.4+: lista z kodami dodatkowymi (10. pole produktu)
+        request("LISTALL", if (withCodes) "$from\t8" else from.toString(), LISTALL_TIMEOUT_MS) { r ->
             if (gen != syncGen) return@request
             val f = r.f
-            val chunk = if (r.ok) ProductSync.parseChunk(f) else null
+            val chunk = if (r.ok) ProductSync.parseChunk(f, withCodes) else null
             if (chunk == null) {
                 syncing = false
                 syncError = when {
@@ -1583,7 +1584,8 @@ class MainActivity : AppCompatActivity() {
         assignCode = code
         searchNotice = ""
         val live = liveSearch()
-        noCodeOnly = live && mode == SearchMode.ASSIGN
+        // odbiornik 3.4+ dopisuje kod do produktu, który już ma kod - wtedy nie zawężamy listy do produktów bez kodu
+        noCodeOnly = live && mode == SearchMode.ASSIGN && receiverProto < 8
         binding.searchTitle.text = when (mode) {
             SearchMode.EDIT -> "Edytuj produkt"
             SearchMode.ASSIGN -> "Przypisz kod do produktu"
@@ -1591,7 +1593,11 @@ class MainActivity : AppCompatActivity() {
         }
         binding.searchHint.text = when (mode) {
             SearchMode.EDIT -> "Wpisz fragment nazwy i dotknij produktu, który chcesz edytować (zmienisz nazwę, kod, ilość, jednostkę, VAT i cenę)."
-            SearchMode.ASSIGN -> "Kod $code nie ma jeszcze produktu. Znajdź w bazie produkt, do którego ma należeć, i dotknij go. Nic się nie zmieni, dopóki nie potwierdzisz."
+            SearchMode.ASSIGN -> if (receiverProto >= 8) {
+                "Kod $code nie ma jeszcze produktu. Znajdź w bazie produkt, do którego ma należeć (także taki, który ma już inny kod - nowy zostanie dopisany jako dodatkowy), i dotknij go. Nic się nie zmieni, dopóki nie potwierdzisz."
+            } else {
+                "Kod $code nie ma jeszcze produktu. Znajdź w bazie produkt, do którego ma należeć, i dotknij go. Nic się nie zmieni, dopóki nie potwierdzisz."
+            }
             SearchMode.PICK -> if (live) {
                 "Wpisz nazwę (wielkość liter i polskie znaki nie mają znaczenia) albo końcówkę kodu."
             } else {
@@ -1744,7 +1750,7 @@ class MainActivity : AppCompatActivity() {
             if (price.isNotEmpty()) append("  ·  ").append(price).append(" zł")
             if (p.vat.isNotEmpty()) append("  ·  ").append(p.vat)
             if (numeric || (searchMode == SearchMode.ASSIGN && p.hasCode)) {
-                if (p.hasCode) append("\nkod: ").append(p.code)
+                if (p.hasCode) append("\n").append(codesLine(p))
                 if (p.symbol.isNotEmpty()) append(if (p.hasCode) "  ·  " else "\n").append("symbol: ").append(p.symbol)
             }
         }
@@ -1758,7 +1764,7 @@ class MainActivity : AppCompatActivity() {
         val b = Button(this)
         b.isAllCaps = false
         b.setBackgroundResource(R.drawable.bg_btn_neutral)
-        b.setTextColor(if (searchMode == SearchMode.ASSIGN && p.hasCode) COLOR_SECONDARY else COLOR_WHITE)
+        b.setTextColor(if (searchMode == SearchMode.ASSIGN && p.hasCode && receiverProto < 8) COLOR_SECONDARY else COLOR_WHITE)
         b.textSize = 16f
         b.gravity = Gravity.START or Gravity.CENTER_VERTICAL
         b.setPadding(dp(14), dp(10), dp(14), dp(10))
@@ -1768,6 +1774,15 @@ class MainActivity : AppCompatActivity() {
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         lp.topMargin = dp(6)
         binding.searchResults.addView(b, lp)
+    }
+
+    /** "kod: 5900...  ·  dodatkowe: 5901..., 5902..." - kody produktu na liście wyników i w oknie potwierdzenia. */
+    private fun codesLine(p: Product): String = buildString {
+        if (p.code.isNotEmpty()) append("kod: ").append(p.code)
+        if (p.codes.isNotEmpty()) {
+            if (isNotEmpty()) append("  ·  ")
+            append(if (p.code.isEmpty()) "kod (dodatkowy): " else "dodatkowe: ").append(p.codes.joinToString(", "))
+        }
     }
 
     private fun onProductPicked(p: Product) {
@@ -1922,8 +1937,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmAssign(p: Product) {
-        if (p.hasCode) {
-            showSearchError("Ten produkt ma już kod (${p.code}). Jeśli ma być inny, zmień go przez Edytuj produkt.")
+        val extra = p.hasCode          // produkt ma już kod: nowy zostanie dopisany jako dodatkowy (odbiornik 3.4+, skoroszyt v22)
+        if (extra && receiverProto < 8) {
+            showSearchError("Ten produkt ma już kod (${p.code}). Jeśli ma być inny, zmień go przez Edytuj produkt. Dopisywanie drugiego kodu wymaga odbiornika 3.4 i skoroszytu v22.")
             return
         }
         val stock = p.stock.replace('.', ',').ifEmpty { "0" }
@@ -1933,10 +1949,17 @@ class MainActivity : AppCompatActivity() {
             if (price.isNotEmpty()) append(", cena netto: ").append(price).append(" zł")
             if (p.vat.isNotEmpty()) append(", VAT ").append(p.vat)
         }
+        val message = if (extra) {
+            "Kod: $assignCode\n\nProdukt:\n${p.name}\n($details)\n\nMa już: ${codesLine(p)}\n\n" +
+                "Nowy kod zostanie DOPISANY jako dodatkowy - po obu kodach Excel znajdzie ten sam produkt. " +
+                "Upewnij się, że to ten sam towar (np. ta sama gramatura): błędny kod dopisze stan do niewłaściwego produktu."
+        } else {
+            "Kod: $assignCode\n\nProdukt:\n${p.name}\n($details)\n\nKod można później zmienić przez Edytuj produkt."
+        }
         openDialog = AlertDialog.Builder(this)
-            .setTitle("Przypisać kod do tego produktu?")
-            .setMessage("Kod: $assignCode\n\nProdukt:\n${p.name}\n($details)\n\nKod można później zmienić przez Edytuj produkt.")
-            .setPositiveButton("PRZYPISZ") { _, _ -> doAssign(p) }
+            .setTitle(if (extra) "Dopisać kod dodatkowy do tego produktu?" else "Przypisać kod do tego produktu?")
+            .setMessage(message)
+            .setPositiveButton(if (extra) "DOPISZ KOD" else "PRZYPISZ") { _, _ -> doAssign(p) }
             .setNegativeButton("Anuluj", null)
             .setOnDismissListener { openDialog = null }
             .show()
@@ -1945,7 +1968,7 @@ class MainActivity : AppCompatActivity() {
     private fun doAssign(p: Product) {
         val code = assignCode
         setSearchEnabled(false)
-        binding.searchStatus.text = "Przypisuję kod..."
+        binding.searchStatus.text = if (p.hasCode) "Dopisuję kod..." else "Przypisuję kod..."
         binding.searchStatus.setTextColor(COLOR_SECONDARY)
         request("ASSIGNCODE", "${p.row}\t${p.name}\t$code", ADDPROD_TIMEOUT_MS) { r ->
             setSearchEnabled(true)
@@ -1957,7 +1980,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 f.getOrNull(0) == "OK" && f.getOrNull(1) == "ASSIGNED" -> {
                     setConnection(CONN_OK)
-                    onAssigned(code, f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "Przypisano kod $code do: ${p.name}")
+                    onAssigned(code, f.getOrNull(2)?.takeIf { it.isNotBlank() } ?: (if (p.hasCode) "Dodano kod dodatkowy $code do: ${p.name}" else "Przypisano kod $code do: ${p.name}"))
                 }
                 f.getOrNull(0) == "OK" && f.getOrNull(1) == "STALE" -> {
                     setConnection(CONN_OK)
@@ -1974,7 +1997,7 @@ class MainActivity : AppCompatActivity() {
         addRecent(text, RecentLog.State.DONE)
         feedbackDone()
         markListDirty()
-        showCard("KOD PRZYPISANY", COLOR_GREEN, text, "Sprawdzam produkt po kodzie...")
+        showCard(if (text.startsWith("Dodano kod dodatkowy")) "KOD DODANY" else "KOD PRZYPISANY", COLOR_GREEN, text, "Sprawdzam produkt po kodzie...")
         // od razu to samo, co zeskanowanie kodu: karta produktu z nazwą (do sprawdzenia, czy to na pewno ten) i ilością
         lastSentAt = 0L
         sendScan(code)

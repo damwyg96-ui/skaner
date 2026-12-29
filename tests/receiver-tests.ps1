@@ -1104,7 +1104,7 @@ $global:FakeXl = New-FakeExcelK
 $st = $global:FakeXl.State
 $null = T "1234|SCAN|2000000000015"
 $st.Cells["Skanowanie!B3"] = "2000000000015"; $st.OnB3("Skanowanie", "2000000000015")
-Check "kod dodatkowy wpisany w Excela przechodzi do pola Ilosc" ($st.Row + "," + $st.Col) "3,3"
+Check "kod dodatkowy wpisany w Excela przechodzi do pola Ilosc" ("" + $st.Row + "," + $st.Col) "3,3"
 $r = T "1234|QTY|2"
 Check "QTY po kodzie dodatkowym - odpowiedz" $r.Reply ("OK" + $tab + "DONE" + $tab + "Dodano 2 szt. do: BANANY (bylo 1.5, jest 3.5)")
 
