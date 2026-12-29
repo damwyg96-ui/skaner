@@ -1,0 +1,259 @@
+12-29 15:48:02.082  5874  5894 I TestRunner: started: l_pomiar_odczytu_kolorowych_napisow_w_wariantach_obrazu(pl.magazyn.skaner.PhotoFlowTest)
+12-29 15:48:02.087  5874  5874 D StreamStateObserver: Update Preview stream state to IDLE
+12-29 15:48:02.097  1900  1948 I earchbox:searc: CollectorTransition concurrent copying GC freed 18407(857KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 10197KB/19MB, paused 51us total 883.845ms
+12-29 15:48:02.118   355  1225 E BufferQueueProducer: [SurfaceView - pl.magazyn.foto/pl.magazyn.skaner.MainActivity#0](id:1630000022c,api:4,p:421,c:355) queueBuffer: BufferQueue has been abandoned
+12-29 15:48:02.118   421   480 E Surface : queueBuffer: error queuing buffer to SurfaceTexture, -19
+12-29 15:48:02.118   421   480 E Camera3-OutputStream: returnBufferCheckedLocked: Stream 0: Error queueing buffer to native window: No such device (-19)
+12-29 15:48:02.132  1900  1900 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-29 15:48:02.133  5874  5894 I GrantPermissionCallable: Permission: android.permission.CAMERA is already granted!
+12-29 15:48:02.154  5874  5954 I DynamiteModule: Considering local module com.google.mlkit.dynamite.text.latin:10000 and remote module com.google.mlkit.dynamite.text.latin:0
+12-29 15:48:02.154  5874  5954 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.text.latin
+12-29 15:48:02.207  1900  2274 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-29 15:48:02.214   355   551 E BufferQueueProducer: [SurfaceView - pl.magazyn.foto/pl.magazyn.skaner.MainActivity#0](id:1630000022c,api:4,p:421,c:355) cancelBuffer: BufferQueue has been abandoned
+12-29 15:48:02.233  1900  2226 I TngMinusOneSync: Syncing TNG:-1
+12-29 15:48:02.253  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:02.255  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:02.300   355   376 E BufferQueueProducer: [SurfaceView - pl.magazyn.foto/pl.magazyn.skaner.MainActivity#0](id:1630000022c,api:4,p:421,c:355) cancelBuffer: BufferQueue has been abandoned
+12-29 15:48:02.300   421   586 I Camera3-Device: disconnectImpl: E
+12-29 15:48:02.300   421   586 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (51) samples:
+12-29 15:48:02.300   421   586 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-29 15:48:02.300   421   586 I CameraLatencyHistogram:      64.71   25.49   9.80   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-29 15:48:02.300   421   586 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now AVAILABLE_OFF
+12-29 15:48:02.300   421   586 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-29 15:48:02.324  1379  1392 I gle.android.gm: CollectorTransition concurrent copying GC freed 8278(506KB) AllocSpace objects, 2(104KB) LOS objects, 49% free, 8402KB/16MB, paused 3.038ms total 1.156s
+12-29 15:48:02.332   495  5990 D HostConnection: HostConnection::get() New Host Connection established 0x7bf97e174610, tid 5990
+12-29 15:48:02.342   495  5990 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:48:02.375   421   586 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (51) samples:
+12-29 15:48:02.375   421   586 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 15:48:02.375   421   586 I CameraLatencyHistogram:      47.06   1.96   11.76   5.88   5.88   5.88   0.00   3.92   1.96   15.69 (%)
+12-29 15:48:02.377   421   586 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (51) samples:
+12-29 15:48:02.377   421   586 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 15:48:02.377   421   586 I CameraLatencyHistogram:      76.47   7.84   5.88   0.00   0.00   0.00   0.00   1.96   1.96   5.88 (%)
+12-29 15:48:02.377   421   586 I Camera3-Device: disconnectImpl: X
+12-29 15:48:02.380   421   586 I CameraService: disconnect: Disconnected client for camera 1 for PID 5874
+12-29 15:48:02.380  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:48:02.381  5874  5917 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.SurfaceRequest$2@2fcdaea
+12-29 15:48:02.381  5874  5917 D DeferrableSurface: Surface no longer in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@2fcdaea}
+12-29 15:48:02.381  5874  5917 D DeferrableSurface: Surface terminated[total_surfaces=1, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@2fcdaea}
+12-29 15:48:02.381  5874  5917 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@ca690b7
+12-29 15:48:02.381  5874  5917 D DeferrableSurface: Surface no longer in use[total_surfaces=1, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@ca690b7}
+12-29 15:48:02.381  5874  5917 D DeferrableSurface: Surface terminated[total_surfaces=0, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@ca690b7}
+12-29 15:48:02.381  5874  5874 D SurfaceViewImpl: Safe to release surface.
+12-29 15:48:02.383  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} CameraDevice.onClosed()
+12-29 15:48:02.383  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-29 15:48:02.384  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:48:02.384  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:48:02.384  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:48:02.384  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         CLOSED
+12-29 15:48:02.384  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:48:02.384  5874  5917 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-29 15:48:02.384  5874  5917 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-29 15:48:02.384  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-29 15:48:02.404   495  5990 D EGL_emulation: eglCreateContext: 0x7bf96e26c020: maj 3 min 0 rcv 3
+12-29 15:48:02.447   495  5990 D EGL_emulation: eglMakeCurrent: 0x7bf96e26c020: ver 3 0 (tinfo 0x7bf90e2bfca0) (first time)
+12-29 15:48:02.453  5874  6008 I native  : I0000 00:00:1798559282.453177    6008 asset_manager_util.cc:59] Created global reference to asset manager.
+12-29 15:48:02.464  5874  8383 I native  : I0000 00:00:1798559282.464053    8383 text_detector_thread_pool_context.cc:38] Compute manager max in flight region detector overwrite: 1
+12-29 15:48:02.464  5874  8383 I native  : I0000 00:00:1798559282.464223    8383 common_util.h:38] Resizing Thread Pool: ocr_det_0 to 3
+12-29 15:48:02.466  5874  8384 I native  : I0000 00:00:1798559282.466420    8384 text_classifier.cc:32] Creating classifier TfliteTextClassifier
+12-29 15:48:02.466  5874  8384 I native  : I0000 00:00:1798559282.466546    8384 common_util.h:38] Resizing Thread Pool: ocr_segm to 3
+12-29 15:48:02.468  5874  8384 I native  : I0000 00:00:1798559282.468281    8384 tflite_lstm_client_base.cc:372] Resizing interpreter pool to 4
+12-29 15:48:02.482  5874  8383 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:02.483  5874  8383 I native  : I0000 00:00:1798559282.483346    8383 tflite_detector_client_with_shape_cache.cc:102] Caching size: 10
+12-29 15:48:02.488  5874  8384 I native  : I0000 00:00:1798559282.488585    8384 multi_pass_line_recognition_mutator.cc:312] Preloading recognizers.
+12-29 15:48:02.488  5874  8384 I native  : I0000 00:00:1798559282.488631    8384 multi_pass_line_recognition_mutator.cc:319] Preloading a recognizer for "Latn"
+12-29 15:48:02.488  5874  8276 I native  : I0000 00:00:1798559282.488689    8276 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/conv_model.fb
+12-29 15:48:02.488  5874  8276 I native  : I0000 00:00:1798559282.488964    8276 tflite_model_pooled_runner.cc:541] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/lstm_model.fb
+12-29 15:48:02.491  5874  8276 I native  : I0000 00:00:1798559282.491079    8276 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 4
+12-29 15:48:02.492  5874  8276 I native  : I0000 00:00:1798559282.492405    8276 mobile_langid_v2.cc:58] MobileLangID V2 initialized.
+12-29 15:48:02.492  5874  8276 I native  : I0000 00:00:1798559282.492441    8276 multi_pass_line_recognition_mutator.cc:332] Finished preloading a recognizer for "Latn"
+12-29 15:48:02.493  5874  8384 I native  : I0000 00:00:1798559282.493043    8384 multi_pass_line_recognition_mutator.cc:336] Finished preloading recognizers.
+12-29 15:48:02.493  5874  8384 I native  : I0000 00:00:1798559282.493151    8384 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+12-29 15:48:02.493  5874  8384 I native  : I0000 00:00:1798559282.493283    8384 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:02.493  5874  8384 I native  : I0000 00:00:1798559282.493480    8384 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+12-29 15:48:02.493  5874  8384 I native  : I0000 00:00:1798559282.493578    8384 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:02.507   711   731 I ndroid.systemu: NativeAlloc concurrent copying GC freed 3834(322KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7784KB/15MB, paused 25us total 622.352ms
+12-29 15:48:02.511  5874  8384 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:02.613  5874  5886 I pl.magazyn.fot: Background concurrent copying GC freed 83617(5666KB) AllocSpace objects, 10(21MB) LOS objects, 49% free, 10MB/21MB, paused 26us total 458.203ms
+12-29 15:48:02.613   421   586 I Camera3-Device: disconnectImpl: E
+12-29 15:48:02.613   421   586 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:48:02.613   421   586 I Camera3-Device: disconnectImpl: E
+12-29 15:48:02.614   421   586 I Camera3-Device: disconnectImpl: E
+12-29 15:48:02.614   421   586 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:48:02.614   421   586 I Camera3-Device: disconnectImpl: E
+12-29 15:48:02.614   421   586 I Camera3-Device: disconnectImpl: E
+12-29 15:48:02.614   421   586 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:48:02.614   421   586 I Camera3-Device: disconnectImpl: E
+12-29 15:48:02.615   355   376 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 15:48:02.618  5874  5888 W System  : A resource failed to call dispose.
+12-29 15:48:02.618  5874  5888 W System  : A resource failed to call release.
+12-29 15:48:03.074  5874  8384 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:03.207   495  1727 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:48:03.543  5874  8384 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:03.550   495   999 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:48:04.091  5874  8384 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:04.607  5874  8384 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:05.150   495   999 D WifiNl80211Manager: Scan result ready event
+12-29 15:48:05.150   495   999 D WifiNative: Scan result ready event
+12-29 15:48:05.949   418   418 I perfetto: probes_producer.cc:329  Producer stop (id=57)
+12-29 15:48:05.950   418   418 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-29 15:48:05.951   420   420 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-29 15:48:05.951   420   420 I perfetto: ng_service_impl.cc:1948 Tracing session 57 ended, total sessions:0
+12-29 15:48:09.596  1452  1502 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():95 shutdownVoiceInternal()
+12-29 15:48:09.997  5874  5894 I System.out: WARIANTY czarne_na_bialym: oryginal=KAMIS|CURRY|20 g kontrast=KAMIS|CURRY|20 g kanal=KAMIS|CURRY|20 g -> trafione słowa oryginal=2 razem=2 najlepszy=KAMIS CURRY 20G
+12-29 15:48:10.004  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:10.006  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:10.020  5874  5954 I DynamiteModule: Considering local module com.google.mlkit.dynamite.text.latin:10000 and remote module com.google.mlkit.dynamite.text.latin:0
+12-29 15:48:10.020  5874  5954 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.text.latin
+12-29 15:48:10.021  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:10.023  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:10.041  5874  6008 I native  : I0000 00:00:1798559290.041182    6008 asset_manager_util.cc:59] Created global reference to asset manager.
+12-29 15:48:10.044  5874  8409 I native  : I0000 00:00:1798559290.044822    8409 text_detector_thread_pool_context.cc:38] Compute manager max in flight region detector overwrite: 1
+12-29 15:48:10.044  5874  8409 I native  : I0000 00:00:1798559290.044935    8409 common_util.h:38] Resizing Thread Pool: ocr_det_0 to 3
+12-29 15:48:10.046  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:10.048  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:10.051  5874  8410 I native  : I0000 00:00:1798559290.051931    8410 text_classifier.cc:32] Creating classifier TfliteTextClassifier
+12-29 15:48:10.052  5874  8410 I native  : I0000 00:00:1798559290.052024    8410 common_util.h:38] Resizing Thread Pool: ocr_segm to 3
+12-29 15:48:10.053  5874  8410 I native  : I0000 00:00:1798559290.053441    8410 tflite_lstm_client_base.cc:372] Resizing interpreter pool to 4
+12-29 15:48:10.054  5874  8410 I native  : I0000 00:00:1798559290.054037    8410 multi_pass_line_recognition_mutator.cc:312] Preloading recognizers.
+12-29 15:48:10.054  5874  8410 I native  : I0000 00:00:1798559290.054061    8410 multi_pass_line_recognition_mutator.cc:319] Preloading a recognizer for "Latn"
+12-29 15:48:10.054  5874  8276 I native  : I0000 00:00:1798559290.054121    8276 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/conv_model.fb
+12-29 15:48:10.054  5874  8276 I native  : I0000 00:00:1798559290.054408    8276 tflite_model_pooled_runner.cc:541] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/lstm_model.fb
+12-29 15:48:10.054  5874  8409 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:10.055  5874  8409 I native  : I0000 00:00:1798559290.055128    8409 tflite_detector_client_with_shape_cache.cc:102] Caching size: 10
+12-29 15:48:10.056  5874  8276 I native  : I0000 00:00:1798559290.056223    8276 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 4
+12-29 15:48:10.056  5874  8276 I native  : I0000 00:00:1798559290.056988    8276 mobile_langid_v2.cc:58] MobileLangID V2 initialized.
+12-29 15:48:10.057  5874  8276 I native  : I0000 00:00:1798559290.057012    8276 multi_pass_line_recognition_mutator.cc:332] Finished preloading a recognizer for "Latn"
+12-29 15:48:10.057  5874  8410 I native  : I0000 00:00:1798559290.057050    8410 multi_pass_line_recognition_mutator.cc:336] Finished preloading recognizers.
+12-29 15:48:10.057  5874  8410 I native  : I0000 00:00:1798559290.057603    8410 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+12-29 15:48:10.057  5874  8410 I native  : I0000 00:00:1798559290.057670    8410 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:10.057  5874  8410 I native  : I0000 00:00:1798559290.057808    8410 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+12-29 15:48:10.057  5874  8410 I native  : I0000 00:00:1798559290.057853    8410 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:10.083  5874  8410 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:11.755  5874  8410 I chatty  : uid=10167(pl.magazyn.foto) identical 3 lines
+12-29 15:48:12.315  5874  8410 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:17.887  5874  5894 I System.out: WARIANTY czerwone_na_zielonym_ta_sama_jasnosc: oryginal= kontrast= kanal=KAMIS|CURRY|20 9 -> trafione słowa oryginal=0 razem=2 najlepszy=KAMIS CURRY 20G
+12-29 15:48:17.888  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:17.889  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:17.902  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:17.903  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:17.904  5874  5954 I DynamiteModule: Considering local module com.google.mlkit.dynamite.text.latin:10000 and remote module com.google.mlkit.dynamite.text.latin:0
+12-29 15:48:17.904  5874  5954 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.text.latin
+12-29 15:48:17.906  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:17.908  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:17.915  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:17.916  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:17.928  5874  6008 I native  : I0000 00:00:1798559297.927995    6008 asset_manager_util.cc:59] Created global reference to asset manager.
+12-29 15:48:17.931  5874  8437 I native  : I0000 00:00:1798559297.931147    8437 text_detector_thread_pool_context.cc:38] Compute manager max in flight region detector overwrite: 1
+12-29 15:48:17.931  5874  8436 I native  : I0000 00:00:1798559297.931554    8436 text_classifier.cc:32] Creating classifier TfliteTextClassifier
+12-29 15:48:17.931  5874  8436 I native  : I0000 00:00:1798559297.931697    8436 common_util.h:38] Resizing Thread Pool: ocr_segm to 3
+12-29 15:48:17.932  5874  8437 I native  : I0000 00:00:1798559297.932057    8437 common_util.h:38] Resizing Thread Pool: ocr_det_0 to 3
+12-29 15:48:17.936  5874  8436 I native  : I0000 00:00:1798559297.936948    8436 tflite_lstm_client_base.cc:372] Resizing interpreter pool to 4
+12-29 15:48:17.937  5874  8436 I native  : I0000 00:00:1798559297.937635    8436 multi_pass_line_recognition_mutator.cc:312] Preloading recognizers.
+12-29 15:48:17.937  5874  8436 I native  : I0000 00:00:1798559297.937662    8436 multi_pass_line_recognition_mutator.cc:319] Preloading a recognizer for "Latn"
+12-29 15:48:17.937  5874  8276 I native  : I0000 00:00:1798559297.937718    8276 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/conv_model.fb
+12-29 15:48:17.937  5874  8276 I native  : I0000 00:00:1798559297.937965    8276 tflite_model_pooled_runner.cc:541] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/lstm_model.fb
+12-29 15:48:17.939  5874  8276 I native  : I0000 00:00:1798559297.939617    8276 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 4
+12-29 15:48:17.940  5874  8276 I native  : I0000 00:00:1798559297.940845    8276 mobile_langid_v2.cc:58] MobileLangID V2 initialized.
+12-29 15:48:17.940  5874  8276 I native  : I0000 00:00:1798559297.940869    8276 multi_pass_line_recognition_mutator.cc:332] Finished preloading a recognizer for "Latn"
+12-29 15:48:17.940  5874  8436 I native  : I0000 00:00:1798559297.940890    8436 multi_pass_line_recognition_mutator.cc:336] Finished preloading recognizers.
+12-29 15:48:17.940  5874  8436 I native  : I0000 00:00:1798559297.940976    8436 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+12-29 15:48:17.941  5874  8436 I native  : I0000 00:00:1798559297.941068    8436 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:17.941  5874  8436 I native  : I0000 00:00:1798559297.941192    8436 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+12-29 15:48:17.941  5874  8436 I native  : I0000 00:00:1798559297.941283    8436 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:17.948  5874  8437 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:17.948  5874  8437 I native  : I0000 00:00:1798559297.948733    8437 tflite_detector_client_with_shape_cache.cc:102] Caching size: 10
+12-29 15:48:17.962  5874  8437 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:19.423  5874  8437 I chatty  : uid=10167(pl.magazyn.foto) Thread-85 identical 3 lines
+12-29 15:48:19.983  5874  8437 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:25.338  5874  5894 I System.out: WARIANTY zolte_na_bialym: oryginal=KAMIS|CURRY|20 g kontrast=KAMIS|CURRY|20 g kanal=KAMIS|CURRY|20 9 -> trafione słowa oryginal=2 razem=2 najlepszy=KAMIS CURRY 20G
+12-29 15:48:25.344  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:25.348  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:25.361  5874  6008 I DynamiteModule: Considering local module com.google.mlkit.dynamite.text.latin:10000 and remote module com.google.mlkit.dynamite.text.latin:0
+12-29 15:48:25.361  5874  6008 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.text.latin
+12-29 15:48:25.396  5874  5954 I native  : I0000 00:00:1798559305.396552    5954 asset_manager_util.cc:59] Created global reference to asset manager.
+12-29 15:48:25.400  5874  8463 I native  : I0000 00:00:1798559305.400966    8463 text_detector_thread_pool_context.cc:38] Compute manager max in flight region detector overwrite: 1
+12-29 15:48:25.401  5874  8463 I native  : I0000 00:00:1798559305.401066    8463 common_util.h:38] Resizing Thread Pool: ocr_det_0 to 3
+12-29 15:48:25.401  5874  8462 I native  : I0000 00:00:1798559305.401607    8462 text_classifier.cc:32] Creating classifier TfliteTextClassifier
+12-29 15:48:25.402  5874  8462 I native  : I0000 00:00:1798559305.402557    8462 common_util.h:38] Resizing Thread Pool: ocr_segm to 3
+12-29 15:48:25.404  5874  8462 I native  : I0000 00:00:1798559305.404215    8462 tflite_lstm_client_base.cc:372] Resizing interpreter pool to 4
+12-29 15:48:25.405  5874  8462 I native  : I0000 00:00:1798559305.405175    8462 multi_pass_line_recognition_mutator.cc:312] Preloading recognizers.
+12-29 15:48:25.405  5874  8462 I native  : I0000 00:00:1798559305.405204    8462 multi_pass_line_recognition_mutator.cc:319] Preloading a recognizer for "Latn"
+12-29 15:48:25.405  5874  8276 I native  : I0000 00:00:1798559305.405253    8276 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/conv_model.fb
+12-29 15:48:25.405  5874  8276 I native  : I0000 00:00:1798559305.405599    8276 tflite_model_pooled_runner.cc:541] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/lstm_model.fb
+12-29 15:48:25.407  5874  8276 I native  : I0000 00:00:1798559305.407745    8276 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 4
+12-29 15:48:25.409  5874  8276 I native  : I0000 00:00:1798559305.409364    8276 mobile_langid_v2.cc:58] MobileLangID V2 initialized.
+12-29 15:48:25.409  5874  8276 I native  : I0000 00:00:1798559305.409430    8276 multi_pass_line_recognition_mutator.cc:332] Finished preloading a recognizer for "Latn"
+12-29 15:48:25.409  5874  8462 I native  : I0000 00:00:1798559305.409518    8462 multi_pass_line_recognition_mutator.cc:336] Finished preloading recognizers.
+12-29 15:48:25.409  5874  8462 I native  : I0000 00:00:1798559305.409618    8462 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+12-29 15:48:25.409  5874  8462 I native  : I0000 00:00:1798559305.409733    8462 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:25.409  5874  8462 I native  : I0000 00:00:1798559305.409949    8462 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+12-29 15:48:25.410  5874  8462 I native  : I0000 00:00:1798559305.410125    8462 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:25.416  5874  8463 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:25.416  5874  8463 I native  : I0000 00:00:1798559305.416739    8463 tflite_detector_client_with_shape_cache.cc:102] Caching size: 10
+12-29 15:48:25.435  5874  8462 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:26.943  5874  8462 I chatty  : uid=10167(pl.magazyn.foto) Thread-88 identical 3 lines
+12-29 15:48:27.435  5874  8462 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:31.952  1900  6024 W GmsLocationProvider: Error removing location updates: 16
+12-29 15:48:32.928  5874  5894 I System.out: WARIANTY niebieskie_na_fioletowym: oryginal=KAMIS|CURRY|209 kontrast=KAMIS|CURRY|20 kanal=KAMIS|CURRY|20 9 -> trafione słowa oryginal=2 razem=2 najlepszy=KAMIS CURRY 20G
+12-29 15:48:32.936  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:32.940  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:32.945  5874  6008 I DynamiteModule: Considering local module com.google.mlkit.dynamite.text.latin:10000 and remote module com.google.mlkit.dynamite.text.latin:0
+12-29 15:48:32.946  5874  6008 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.text.latin
+12-29 15:48:32.968  5874  5954 I native  : I0000 00:00:1798559312.968944    5954 asset_manager_util.cc:59] Created global reference to asset manager.
+12-29 15:48:32.972  5874  8488 I native  : I0000 00:00:1798559312.972665    8488 text_classifier.cc:32] Creating classifier TfliteTextClassifier
+12-29 15:48:32.972  5874  8489 I native  : I0000 00:00:1798559312.972694    8489 text_detector_thread_pool_context.cc:38] Compute manager max in flight region detector overwrite: 1
+12-29 15:48:32.972  5874  8488 I native  : I0000 00:00:1798559312.972806    8488 common_util.h:38] Resizing Thread Pool: ocr_segm to 3
+12-29 15:48:32.972  5874  8489 I native  : I0000 00:00:1798559312.972815    8489 common_util.h:38] Resizing Thread Pool: ocr_det_0 to 3
+12-29 15:48:32.974  5874  8488 I native  : I0000 00:00:1798559312.974119    8488 tflite_lstm_client_base.cc:372] Resizing interpreter pool to 4
+12-29 15:48:32.974  5874  8488 I native  : I0000 00:00:1798559312.974777    8488 multi_pass_line_recognition_mutator.cc:312] Preloading recognizers.
+12-29 15:48:32.974  5874  8488 I native  : I0000 00:00:1798559312.974804    8488 multi_pass_line_recognition_mutator.cc:319] Preloading a recognizer for "Latn"
+12-29 15:48:32.974  5874  8276 I native  : I0000 00:00:1798559312.974846    8276 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/conv_model.fb
+12-29 15:48:32.975  5874  8276 I native  : I0000 00:00:1798559312.975088    8276 tflite_model_pooled_runner.cc:541] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/lstm_model.fb
+12-29 15:48:32.976  5874  8276 I native  : I0000 00:00:1798559312.976795    8276 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 4
+12-29 15:48:32.977  5874  8276 I native  : I0000 00:00:1798559312.977667    8276 mobile_langid_v2.cc:58] MobileLangID V2 initialized.
+12-29 15:48:32.977  5874  8276 I native  : I0000 00:00:1798559312.977690    8276 multi_pass_line_recognition_mutator.cc:332] Finished preloading a recognizer for "Latn"
+12-29 15:48:32.977  5874  8488 I native  : I0000 00:00:1798559312.977717    8488 multi_pass_line_recognition_mutator.cc:336] Finished preloading recognizers.
+12-29 15:48:32.977  5874  8488 I native  : I0000 00:00:1798559312.977804    8488 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+12-29 15:48:32.977  5874  8488 I native  : I0000 00:00:1798559312.977897    8488 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:32.978  5874  8488 I native  : I0000 00:00:1798559312.978034    8488 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+12-29 15:48:32.978  5874  8488 I native  : I0000 00:00:1798559312.978126    8488 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:32.979  5874  8489 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:32.980  5874  8489 I native  : I0000 00:00:1798559312.980766    8489 tflite_detector_client_with_shape_cache.cc:102] Caching size: 10
+12-29 15:48:33.019  5874  8488 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:34.479  5874  8488 I chatty  : uid=10167(pl.magazyn.foto) Thread-91 identical 3 lines
+12-29 15:48:34.951  5874  8488 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:40.271  5874  5894 I System.out: WARIANTY biale_z_czarnym_obrysem_na_gradiencie: oryginal=KAMIS|CURRY|20 9 kontrast=KAMIS|CURRY|20 9 kanal=KAMIS|CURRY|20g -> trafione słowa oryginal=2 razem=2 najlepszy=KAMIS CURRY 20G
+12-29 15:48:40.283  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:40.293  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:40.303  5874  6008 I DynamiteModule: Considering local module com.google.mlkit.dynamite.text.latin:10000 and remote module com.google.mlkit.dynamite.text.latin:0
+12-29 15:48:40.303  5874  6008 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.text.latin
+12-29 15:48:40.304  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:40.306  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:40.320  5874  5954 I native  : I0000 00:00:1798559320.320788    5954 asset_manager_util.cc:59] Created global reference to asset manager.
+12-29 15:48:40.324  5874  8514 I native  : I0000 00:00:1798559320.324605    8514 text_detector_thread_pool_context.cc:38] Compute manager max in flight region detector overwrite: 1
+12-29 15:48:40.324  5874  8514 I native  : I0000 00:00:1798559320.324700    8514 common_util.h:38] Resizing Thread Pool: ocr_det_0 to 3
+12-29 15:48:40.324  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:48:40.326  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:48:40.327  5874  8515 I native  : I0000 00:00:1798559320.327579    8515 text_classifier.cc:32] Creating classifier TfliteTextClassifier
+12-29 15:48:40.327  5874  8515 I native  : I0000 00:00:1798559320.327699    8515 common_util.h:38] Resizing Thread Pool: ocr_segm to 3
+12-29 15:48:40.329  5874  8515 I native  : I0000 00:00:1798559320.329504    8515 tflite_lstm_client_base.cc:372] Resizing interpreter pool to 4
+12-29 15:48:40.330  5874  8515 I native  : I0000 00:00:1798559320.330256    8515 multi_pass_line_recognition_mutator.cc:312] Preloading recognizers.
+12-29 15:48:40.330  5874  8515 I native  : I0000 00:00:1798559320.330282    8515 multi_pass_line_recognition_mutator.cc:319] Preloading a recognizer for "Latn"
+12-29 15:48:40.330  5874  8276 I native  : I0000 00:00:1798559320.330342    8276 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/conv_model.fb
+12-29 15:48:40.330  5874  8276 I native  : I0000 00:00:1798559320.330643    8276 tflite_model_pooled_runner.cc:541] Loading mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/Latn_ctc/optical/lstm_model.fb
+12-29 15:48:40.332  5874  8276 I native  : I0000 00:00:1798559320.332347    8276 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 4
+12-29 15:48:40.333  5874  8276 I native  : I0000 00:00:1798559320.333323    8276 mobile_langid_v2.cc:58] MobileLangID V2 initialized.
+12-29 15:48:40.333  5874  8276 I native  : I0000 00:00:1798559320.333347    8276 multi_pass_line_recognition_mutator.cc:332] Finished preloading a recognizer for "Latn"
+12-29 15:48:40.335  5874  8515 I native  : I0000 00:00:1798559320.335821    8515 multi_pass_line_recognition_mutator.cc:336] Finished preloading recognizers.
+12-29 15:48:40.335  5874  8515 I native  : I0000 00:00:1798559320.335902    8515 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+12-29 15:48:40.335  5874  8515 I native  : I0000 00:00:1798559320.335989    8515 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:40.336  5874  8515 I native  : I0000 00:00:1798559320.336311    8515 tflite_model_pooled_runner.cc:535] Loading mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+12-29 15:48:40.336  5874  8515 I native  : I0000 00:00:1798559320.336448    8515 tflite_model_pooled_runner.cc:649] Resizing interpreter pool to 1
+12-29 15:48:40.336  5874  8514 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:40.337  5874  8514 I native  : I0000 00:00:1798559320.337618    8514 tflite_detector_client_with_shape_cache.cc:102] Caching size: 10
+12-29 15:48:40.359  5874  8514 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:42.031  5874  8514 I chatty  : uid=10167(pl.magazyn.foto) identical 3 lines
+12-29 15:48:42.631  5874  8514 I tflite  : Replacing 44 out of 46 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 3 partitions for the whole graph.
+12-29 15:48:48.599  5874  5894 I System.out: WARIANTY teczowy_gradient_kursywa_szeryfowa: oryginal=KAMIS|CURRY|20 8 kontrast=KAMIS|CURRY|20 g kanal=KẠM S|CURRY|208 -> trafione słowa oryginal=2 razem=2 najlepszy=KAMIS CURRY 20G
+12-29 15:48:48.599  5874  5894 I System.out: WARIANTY PODSUMOWANIE: słowa tylko oryginał 10/12, z wariantami 12/12, produkt trafiony po połączeniu 6/6
+12-29 15:48:48.599  5874  5894 I TestRunner: finished: l_pomiar_odczytu_kolorowych_napisow_w_wariantach_obrazu(pl.magazyn.skaner.PhotoFlowTest)

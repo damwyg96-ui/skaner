@@ -1,0 +1,1138 @@
+12-29 15:41:13.349  5874  5894 I TestRunner: started: z_edycja_nietypowy_vat_i_blad_z_komputera(pl.magazyn.skaner.FlowTest)
+12-29 15:41:13.369  6220  6352 D MDD WorkManagerTaskScheduler: Scheduling periodic tasks for MDD lib MDD.CHARGING.PERIODIC.TASK 21600
+12-29 15:41:13.395  5874  5894 I GrantPermissionCallable: Permission: android.permission.CAMERA is already granted!
+12-29 15:41:13.408  2749  6349 I CarrierServices: [102] dtf.c: Bugle is default SMS app: true
+12-29 15:41:13.409   355  1086 E BufferQueueProducer: [SurfaceView - pl.magazyn.foto/pl.magazyn.skaner.MainActivity#0](id:1630000003d,api:4,p:421,c:355) cancelBuffer: BufferQueue has been abandoned
+12-29 15:41:13.410  1900  1900 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-29 15:41:13.416  1900  2226 I TngMinusOneSync: Syncing TNG:-1
+12-29 15:41:13.418  1900  2274 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-29 15:41:13.422  5874  5894 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 15:41:13.424   495   530 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-29 15:41:13.433   355  1086 E BufferQueueProducer: [SurfaceView - pl.magazyn.foto/pl.magazyn.skaner.MainActivity#0](id:1630000003d,api:4,p:421,c:355) cancelBuffer: BufferQueue has been abandoned
+12-29 15:41:13.443   495  5990 D EGL_emulation: eglCreateContext: 0x7bf96e1bc9c0: maj 3 min 0 rcv 3
+12-29 15:41:13.454  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@690ef7e in: PRE_ON_CREATE
+12-29 15:41:13.455  5874  5874 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-29 15:41:13.490  6220  6352 D MDD WorkManagerTaskScheduler: Scheduling periodic tasks for MDD lib MDD.MAINTENANCE.PERIODIC.GCM.TASK 86400
+12-29 15:41:13.496   495  5990 D EGL_emulation: eglMakeCurrent: 0x7bf96e1bc9c0: ver 3 0 (tinfo 0x7bf90e2bfca0) (first time)
+12-29 15:41:13.554   355  1086 E BufferQueueProducer: [SurfaceView - pl.magazyn.foto/pl.magazyn.skaner.MainActivity#0](id:1630000003d,api:4,p:421,c:355) cancelBuffer: BufferQueue has been abandoned
+12-29 15:41:13.563   421  5465 I Camera3-Device: disconnectImpl: E
+12-29 15:41:13.564   421  5465 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (34) samples:
+12-29 15:41:13.564   421  5465 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-29 15:41:13.564   421  5465 I CameraLatencyHistogram:      67.65   20.59   8.82   2.94   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-29 15:41:13.564   421  5465 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now AVAILABLE_OFF
+12-29 15:41:13.568   421  5465 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-29 15:41:13.624  2749  6349 W CarrierServices: [102] dvk.a: No config URL. RCS will be disabled!
+12-29 15:41:13.624  2749  6349 I CarrierServices: [102] ekb.b: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: false
+12-29 15:41:13.624  2749  6349 I CarrierServices: [102] chn.h: BindingManager: binding and reset P/H Flag stay same
+12-29 15:41:13.624  2749  6349 I CarrierServices: [102] dsd.a: RcsAvailabilityManager: Rcs Availability still DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)
+12-29 15:41:13.627  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@690ef7e in: CREATED
+12-29 15:41:13.627  5874  5874 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=pl.magazyn.skaner.MainActivity@690ef7e
+12-29 15:41:13.633  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@690ef7e in: STARTED
+12-29 15:41:13.633  5874  5874 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=pl.magazyn.skaner.MainActivity@690ef7e
+12-29 15:41:13.633  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@690ef7e in: RESUMED
+12-29 15:41:13.633  5874  5874 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=pl.magazyn.skaner.MainActivity@690ef7e
+12-29 15:41:13.653   421  5465 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (34) samples:
+12-29 15:41:13.653   421  5465 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 15:41:13.653   421  5465 I CameraLatencyHistogram:      29.41   11.76   2.94   5.88   5.88   2.94   5.88   5.88   0.00   29.41 (%)
+12-29 15:41:13.655   421  5465 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (34) samples:
+12-29 15:41:13.655   421  5465 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 15:41:13.655   421  5465 I CameraLatencyHistogram:      67.65   17.65   2.94   0.00   2.94   0.00   0.00   0.00   0.00   8.82 (%)
+12-29 15:41:13.655   421  5465 I Camera3-Device: disconnectImpl: X
+12-29 15:41:13.656   421  5465 I CameraService: disconnect: Disconnected client for camera 1 for PID 5874
+12-29 15:41:13.656  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:41:13.657  5874  5917 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.SurfaceRequest$2@d5d1caa
+12-29 15:41:13.657  5874  5917 D DeferrableSurface: Surface no longer in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@d5d1caa}
+12-29 15:41:13.657  5874  5917 D DeferrableSurface: Surface terminated[total_surfaces=1, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@d5d1caa}
+12-29 15:41:13.657  5874  5917 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@1d43b77
+12-29 15:41:13.657  5874  5917 D DeferrableSurface: Surface no longer in use[total_surfaces=1, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@1d43b77}
+12-29 15:41:13.657  5874  5917 D DeferrableSurface: Surface terminated[total_surfaces=0, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@1d43b77}
+12-29 15:41:13.657  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} CameraDevice.onClosed()
+12-29 15:41:13.657  5874  5892 W pl.magazyn.fot: Long monitor contention with owner CameraX-core_camera_0 (5917) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1326) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 519ms
+12-29 15:41:13.658  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-29 15:41:13.658  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:41:13.658  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:41:13.658  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:41:13.658  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         CLOSED
+12-29 15:41:13.658  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:41:13.658  5874  5917 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-29 15:41:13.658  5874  5917 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-29 15:41:13.658  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-29 15:41:13.662  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:41:13.664  5874  5874 I chatty  : uid=10167(pl.magazyn.foto) identical 2 lines
+12-29 15:41:13.665  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:41:13.665  6220  6352 D MDD WorkManagerTaskScheduler: Scheduling periodic tasks for MDD lib MDD.CELLULAR.CHARGING.PERIODIC.TASK 21600
+12-29 15:41:13.737  5874  5874 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f to no compatible HDR dynamic ranges.
+12-29 15:41:13.737  5874  5874 D DynamicRangeResolver: DynamicRange@d60548c{encoding=UNSPECIFIED, bitDepth=0}
+12-29 15:41:13.737  5874  5874 D DynamicRangeResolver: ->
+12-29 15:41:13.737  5874  5874 D DynamicRangeResolver: DynamicRange@24185bf{encoding=SDR, bitDepth=8}
+12-29 15:41:13.743  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:41:13.743  5874  5874 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@577802c}
+12-29 15:41:13.750  5874  5874 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@4f27318}
+12-29 15:41:13.751  5874  5874 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@4f27318}
+12-29 15:41:13.751  5874  5874 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@4f27318
+12-29 15:41:13.751  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:41:13.754  5874  5874 I chatty  : uid=10167(pl.magazyn.foto) identical 1 line
+12-29 15:41:13.754  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:41:13.754  5874  5874 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@5e6c3ad}
+12-29 15:41:13.755  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944 ACTIVE
+12-29 15:41:13.755  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:41:13.756  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321 ACTIVE
+12-29 15:41:13.756  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:41:13.757  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use cases [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] now ATTACHED
+12-29 15:41:13.757  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] for camera: 1
+12-29 15:41:13.758  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] for camera: 1
+12-29 15:41:13.763  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:41:13.766  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state INITIALIZED
+12-29 15:41:13.766  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Attempting to force open the camera.
+12-29 15:41:13.766  5874  5917 D CameraStateRegistry: tryOpenCamera(Camera@d131171[id=1]) [Available Cameras: 1, Already Open: false (Previous state: CLOSED)] --> SUCCESS
+12-29 15:41:13.766  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:41:13.766  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:41:13.766  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:41:13.766  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         OPENING
+12-29 15:41:13.766  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:41:13.766  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:41:13.767  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Opening camera.
+12-29 15:41:13.767  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-29 15:41:13.767  5874  5917 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-29 15:41:13.767  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-29 15:41:13.767  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] for camera: 1
+12-29 15:41:13.783   421  5465 I CameraService: CameraService::connect call (PID -1 "pl.magazyn.foto", camera ID 1) for HAL version default and Camera API version 2
+12-29 15:41:13.783   421  5465 I Camera2ClientBase: Camera 1: Opened. Client: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:41:13.783   421  5465 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-29 15:41:13.783   421  5465 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 15:41:13.784   297  5984 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-29 15:41:13.785   495  1003 E JavaBinder: *** Uncaught remote exception!  (Exceptions are not yet supported across processes.)
+12-29 15:41:13.785   495  1003 E JavaBinder: java.lang.RuntimeException: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-29 15:41:13.785   495  1003 E JavaBinder: 	at android.os.Parcel.writeException(Parcel.java:2158)
+12-29 15:41:13.785   495  1003 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1178)
+12-29 15:41:13.785   495  1003 E JavaBinder: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-29 15:41:13.785   495  1003 E JavaBinder: Caused by: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-29 15:41:13.785   495  1003 E JavaBinder: 	at com.android.server.pm.PackageManagerService$PackageManagerNative.getTargetSdkVersionForPackage(PackageManagerService.java:23980)
+12-29 15:41:13.785   495  1003 E JavaBinder: 	at android.content.pm.IPackageManagerNative$Stub.onTransact(IPackageManagerNative.java:255)
+12-29 15:41:13.785   495  1003 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1159)
+12-29 15:41:13.785   495  1003 E JavaBinder: 	... 1 more
+12-29 15:41:13.791   711   731 I ndroid.systemu: NativeAlloc concurrent copying GC freed 3004(272KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7964KB/15MB, paused 28us total 774.492ms
+12-29 15:41:13.792   297  5984 W EmulatedRequestState: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-29 15:41:13.792   421  5465 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now NOT_AVAILABLE
+12-29 15:41:13.792   421  5465 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 15:41:13.792   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:41:13.792   297  5984 D HostConnection: createUnique: call
+12-29 15:41:13.794   297  5984 D HostConnection: HostConnection::get() New Host Connection established 0x7f7602026350, tid 5984
+12-29 15:41:13.799   297  5984 D GCH_CameraDeviceSession: FindLibraryPaths: Unable to open directory /vendor/lib64/camera/capture_sessions/ (No such file or directory)
+12-29 15:41:13.800   297  5984 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 0 physical cameras
+12-29 15:41:13.800   297  5984 E FMQ     : grantorIdx must be less than 3
+12-29 15:41:13.800   297  5984 E FMQ     : grantorIdx must be less than 3
+12-29 15:41:13.801   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:41:13.801   297  5984 D HostConnection: createUnique: call
+12-29 15:41:13.802   297  5984 D HostConnection: HostConnection::get() New Host Connection established 0x7f76020252d0, tid 5984
+12-29 15:41:13.806   162   162 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=297 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-29 15:41:13.809   297  5984 E GCH_HidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-29 15:41:13.809   297  5984 E GCH_HidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-29 15:41:13.809   297  5984 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-29 15:41:13.812   421  5465 E FMQ     : grantorIdx must be less than 3
+12-29 15:41:13.812   421  5465 E FMQ     : grantorIdx must be less than 3
+12-29 15:41:13.816  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944 ACTIVE
+12-29 15:41:13.817  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] for camera: 1
+12-29 15:41:13.818  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321 ACTIVE
+12-29 15:41:13.818  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] for camera: 1
+12-29 15:41:13.819  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} CameraDevice.onOpened()
+12-29 15:41:13.820  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: OPENING --> OPENED
+12-29 15:41:13.820  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:41:13.820  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:41:13.820  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:41:13.820  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         OPEN
+12-29 15:41:13.820  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:41:13.820  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:41:13.820  5874  5917 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-29 15:41:13.820  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-29 15:41:13.820  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] for camera: 1
+12-29 15:41:13.821  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] for camera: 1
+12-29 15:41:13.824  6220  6265 I FA      : App measurement initialized, version: 25018
+12-29 15:41:13.824  6220  6265 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-29 15:41:13.824  6220  6265 I FA      : To enable faster debug mode event logging run:
+12-29 15:41:13.824  6220  6265 I FA      :   adb shell setprop debug.firebase.analytics.app com.google.android.apps.messaging
+12-29 15:41:13.108   297   297 W HwBinder:297_1: type=1400 audit(0.0:117): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:41:13.853  1452  1452 I ShortcutsDataManager: ShortcutsDataManager.onContentChanged():89 onContentChanged()
+12-29 15:41:13.862  1452  1502 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-29 15:41:13.862  1452  1502 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-29 15:41:13.880  6220  6352 D MDD WorkManagerTaskScheduler: Scheduling periodic tasks for MDD lib MDD.WIFI.CHARGING.PERIODIC.TASK 21600
+12-29 15:41:13.880  6220  6352 I BugleMDD: MddBackgroundStartupTask: Scheduled MDD periodic tasks.
+12-29 15:41:13.895  6220  6277 W .apps.messagin: Verification of int bb.a(android.content.Context, ed, int, ed, cp) took 464.968ms (4200.29 bytecodes/s) (30960B approximate peak alloc)
+12-29 15:41:13.919  5874  5874 D SurfaceViewImpl: Safe to release surface.
+12-29 15:41:13.920  5874  5874 D PreviewView: Surface requested by Preview.
+12-29 15:41:13.921   495   535 D ArtManagerInternalImpl: /data/misc/iorapd/pl.magazyn.foto/4/pl.magazyn.skaner.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-29 15:41:13.921   495   530 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-29 15:41:13.925   495   535 I ActivityTaskManager: Displayed pl.magazyn.foto/pl.magazyn.skaner.MainActivity: +496ms
+12-29 15:41:13.940  5874  5874 D SurfaceViewImpl: Surface created.
+12-29 15:41:13.940  5874  5874 D SurfaceViewImpl: Surface changed. Size: 640x480
+12-29 15:41:13.949  5874  5874 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false}
+12-29 15:41:13.949  5874  5874 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false} 640x480 false
+12-29 15:41:13.949  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:41:13.949  5874  5874 D SurfaceViewImpl: Surface set on Preview.
+12-29 15:41:13.976  5874  5917 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@71d52aa] getSurface...done
+12-29 15:41:13.976  5874  5917 D CaptureSession: Opening capture session.
+12-29 15:41:14.037  1452  1452 I ShortcutsDataManager: AbstractContentDataManager.startImportContentTask():208 startImportContentTask()
+12-29 15:41:14.042  1900  2226 W SearchServiceCore: Abort, client detached.
+12-29 15:41:14.043  1452  1728 I ShortcutsDataManager: AbstractContentDataManager$ImportContentTask.doInBackground():222 doInBackground()
+12-29 15:41:14.043  1452  1728 I PersonalDictionaryDataHandler: PersonalDictionaryDataHandler.beginProcess():111 LanguageTags = [en-US]
+12-29 15:41:14.045  1900  3100 I PBSessionCacheImpl: Deleted sessionId[8358086929728710] from persistence.
+12-29 15:41:14.053  5874  5917 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@4f27318
+12-29 15:41:14.053  5874  5917 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@5e6c3ad}
+12-29 15:41:14.053  5874  5917 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@5e6c3ad
+12-29 15:41:14.054   421   421 W CameraDeviceClient: createSurfaceFromGbp: Camera 1 with consumer usage flag: 2304: Forcing asynchronous mode for stream
+12-29 15:41:14.054   421   421 W CameraDeviceClient: createSurfaceFromGbp: Camera 1: Overriding format 0x4 to IMPLEMENTATION_DEFINED
+12-29 15:41:14.054   297  5984 I GCH_HalUtils: ======== App stream configuration ========
+12-29 15:41:14.054   297  5984 I GCH_HalUtils: == stream num: 2, operation_mode:0
+12-29 15:41:14.054   297  5984 I GCH_HalUtils: ==== [0]stream_id 0, format 34, res 640x480, usage 2304, is_phy 0, phy_cam_id 0
+12-29 15:41:14.054   297  5984 I GCH_HalUtils: ==== [1]stream_id 1, format 35, res 1280x720, usage 3, is_phy 0, phy_cam_id 0
+12-29 15:41:14.054   297  5984 I GCH_HalUtils: ======== App stream configuration ========
+12-29 15:41:14.054   297  5984 E libc    : Access denied finding property "persist.camera.hdrplus.disable"
+12-29 15:41:14.054   297  5984 W GCH_HalUtils: IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+12-29 15:41:14.054   297  5984 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-29 15:41:14.054   297  5984 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-29 15:41:14.054   297  5984 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 15:41:14.054   297  5984 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 15:41:14.055   421   421 D Camera3-Device: Set real time priority for request queue thread (tid 6376)
+12-29 15:41:14.056  5874  5917 D CaptureSession: Attempting to send capture request onConfigured
+12-29 15:41:14.056  5874  5917 D CaptureSession: Issuing request for session.
+12-29 15:41:14.056  5874  5917 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-29 15:41:14.058  6220  6277 W .apps.messagin: Verification of aq bb.a(java.lang.String) took 163.107ms (797.02 bytecodes/s) (3368B approximate peak alloc)
+12-29 15:41:14.062  5874  5917 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-29 15:41:14.062  5874  5917 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-29 15:41:14.086   297  5984 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:41:14.086   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:41:14.087   297  5984 D HostConnection: createUnique: call
+12-29 15:41:14.088   297  5984 D HostConnection: HostConnection::get() New Host Connection established 0x7f7602025f90, tid 5984
+12-29 15:41:14.116  1452  1728 I ShortcutsDataManager: AbstractContentDataManager.importRecords():312 importRecords() : Success : Count = 0
+12-29 15:41:14.118  1452  1728 I ShortcutsDataManager: AbstractContentDataManager.importContentData():262 importContentData() : Ending import process
+12-29 15:41:14.124   297  5984 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:41:14.162  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:41:14.175   355   376 E SurfaceFlinger: setDesiredDisplayConfigSpecs: failed to call setDesiredDisplayConfigSpecs: -22
+12-29 15:41:14.176   495   530 E SurfaceFlinger: setDesiredDisplayConfigSpecs failed to transact: -22
+12-29 15:41:14.184  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:41:13.780   297   297 W HwBinder:297_4: type=1400 audit(0.0:118): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:41:14.359  5874  5954 I DynamiteModule: Considering local module com.google.mlkit.dynamite.barcode:10000 and remote module com.google.mlkit.dynamite.barcode:0
+12-29 15:41:14.359  5874  5954 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.barcode
+12-29 15:41:14.366  5874  6008 I tflite  : Replacing 43 out of 43 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for the whole graph.
+12-29 15:41:14.367  5874  6008 I tflite  : Replacing 42 out of 47 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 11 partitions for the whole graph.
+12-29 15:41:14.368  1452  1728 I PersonalLanguageModelUpdater: PersonalLanguageModelUpdater$UpdateOperation.performInternal():160 run() : Added 0 words and 0 shortcuts
+12-29 15:41:14.368  1452  1728 I DynamicLanguageModelOperation: DynamicLanguageModelOperation.perform():37 perform() : 4 : coc : Completed
+12-29 15:41:14.369  6220  6277 W .apps.messagin: Verification of void ap.<init>(android.content.Context, java.lang.String) took 213.599ms (28.09 bytecodes/s) (816B approximate peak alloc)
+12-29 15:41:14.374  1452  2108 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():578 loadLanguageModel() : 4, version [n/a]
+12-29 15:41:14.374  1452  2108 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():616 Loaded dynamic LM 4.en
+12-29 15:41:14.374  1452  1452 I ShortcutsDataManager: AbstractContentDataManager$ImportContentTask.onPostExecute():233 onPostExecute() : Result = [2,0]
+12-29 15:41:14.374  1452  1452 I ShortcutsDataManager: ShortcutsDataManager.onImportFinished():99 onImportFinished() : Result = 2 : Count = 0
+12-29 15:41:14.395  5874  6008 I native  : I0000 00:00:1798558874.395199    6008 oned_decoder_client.cc:695] barhopper::deep_learning::OnedDecoderClient is created successfully.
+12-29 15:41:14.396  5874  5917 D StreamStateObserver: Update Preview stream state to STREAMING
+12-29 15:41:14.400  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:41:14.405  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:41:14.571  6220  6277 W .apps.messagin: Verification of void t.<init>(int) took 179.624ms (150.31 bytecodes/s) (1176B approximate peak alloc)
+12-29 15:41:14.571  6220  6277 I DynamiteLoaderV2: [70] Cronetdynamite
+12-29 15:41:14.633  5874  5886 I pl.magazyn.fot: Background young concurrent copying GC freed 86781(7598KB) AllocSpace objects, 12(2056KB) LOS objects, 42% free, 10MB/18MB, paused 28us total 270.867ms
+12-29 15:41:14.672   421   421 I Camera3-Device: disconnectImpl: E
+12-29 15:41:14.672   421   421 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:41:14.672   421   421 I Camera3-Device: disconnectImpl: E
+12-29 15:41:14.672   355   377 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 15:41:14.689   495   523 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:14.781  6220  6277 W .apps.messagin: Verification of java.lang.ClassLoader an.a(java.lang.ClassLoader) took 209.972ms (1581.16 bytecodes/s) (4152B approximate peak alloc)
+12-29 15:41:14.783  6220  6277 W .apps.messagin: Unsupported class loader
+12-29 15:41:14.786  6220  6276 I Bugle   : VerifiedSmsStartupTask: Checking if Verified SMS tasks should be enqueued. feature enabled: false, eligible: false, C11N: false
+12-29 15:41:14.786  6220  6276 I Bugle   : VerifiedSmsStartupTask: Not enqueuing Verified SMS periodic task, Verified SMS is disabled.
+12-29 15:41:14.786  6220  6289 I Bugle   : VerifiedSmsStartupTask: Not calling C11N to get phone numbers.
+12-29 15:41:14.788  6220  6278 I BugleNetwork: RegistrationProvider: Refresh Tachyon Registration Now
+12-29 15:41:14.048   297   297 W HwBinder:297_4: type=1400 audit(0.0:119): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:41:14.825  6220  6274 I BugleRcsEngine: [106] aeec.connect: Connecting SignupService
+12-29 15:41:14.834  6220  6278 D MDD WorkManagerTaskScheduler: Successfully updated periodic tasks for MDD lib MDD.CHARGING.PERIODIC.TASK 21600
+12-29 15:41:14.834  6220  6274 I BugleRcsEngine: [106] aeec.connect: shouldUseCarrierServicesJibeService: true, CarrierServices rcs service found: true
+12-29 15:41:14.835  6220  6274 I BugleRcsEngine: [106] aeec.connect: Binding to JibeService in CarrierServices.
+12-29 15:41:14.840  6220  6220 I RcsClientLib: Service com.google.android.rcs.client.signup.SignupService connected. Will notify listeners: true
+12-29 15:41:14.858  2749  6349 I CarrierServices: [102] eav.a: Received Provisioning Event: [Bugle information (100)]
+12-29 15:41:14.858  2749  6349 I CarrierServices: [102] eav.a: JibeService is running, passing event to provisioning engine.
+12-29 15:41:14.858  2749  6349 I CarrierServices: [102] dqc.a: Handling Provisioning Event: [Bugle information (100)]
+12-29 15:41:14.858  2749  6349 I CarrierServices: [102] dsd.a: RcsAvailabilityManager: Calculating Rcs Availability
+12-29 15:41:14.861  2749  6349 I CarrierServices: [102] dtf.b: Bugle has minimum required RCS permissions: true
+12-29 15:41:14.871  6220  6278 D MDD WorkManagerTaskScheduler: Successfully updated periodic tasks for MDD lib MDD.MAINTENANCE.PERIODIC.GCM.TASK 86400
+12-29 15:41:14.879  6220  6276 I BugleNetwork: RegistrationProvider: Tachyon registration token is null, ignore immediate refresh
+12-29 15:41:14.879  6220  6276 I BugleNetwork: DittoFcmTickleHandler: Successfully handled firebase new token.
+12-29 15:41:14.882  2749  6349 I CarrierServices: [102] dtf.a: Rcs is enabled from user settings: true
+12-29 15:41:14.889  2749  6388 I CarrierServices: [104] eav.a: Received Provisioning Event: [Bugle information (100)]
+12-29 15:41:14.889  2749  6388 I CarrierServices: [104] eav.a: JibeService is running, passing event to provisioning engine.
+12-29 15:41:14.889  2749  6388 I CarrierServices: [104] dqc.a: Handling Provisioning Event: [Bugle information (100)]
+12-29 15:41:14.889  2749  6388 I CarrierServices: [104] dsd.a: RcsAvailabilityManager: Calculating Rcs Availability
+12-29 15:41:14.894  6220  6278 D MDD WorkManagerTaskScheduler: Successfully updated periodic tasks for MDD lib MDD.CELLULAR.CHARGING.PERIODIC.TASK 21600
+12-29 15:41:14.897  6220  6277 W .apps.messagin: Unsupported class loader
+12-29 15:41:14.897   495  2264 E system_server: Invalid class loader spec: =UnsupportedClassLoaderContext=
+12-29 15:41:14.913  2749  6349 I CarrierServices: [102] dtf.c: Bugle is default SMS app: true
+12-29 15:41:14.914  6220  6277 I .apps.messagin: Waiting for a blocking GC ClassLinker
+12-29 15:41:14.920  2749  6349 W CarrierServices: [102] dvk.a: No config URL. RCS will be disabled!
+12-29 15:41:14.920  2749  6349 I CarrierServices: [102] ekb.b: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: false
+12-29 15:41:14.921  2749  6349 I CarrierServices: [102] chn.h: BindingManager: binding and reset P/H Flag stay same
+12-29 15:41:14.921  2749  6349 I CarrierServices: [102] dsd.a: RcsAvailabilityManager: Rcs Availability still DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)
+12-29 15:41:14.971  6220  6352 E MDD     : MDDManager Failed to init shared file metadata.
+12-29 15:41:14.975  6220  6278 D MDD WorkManagerTaskScheduler: Successfully updated periodic tasks for MDD lib MDD.WIFI.CHARGING.PERIODIC.TASK 21600
+12-29 15:41:14.989  2749  6388 I CarrierServices: [104] dtf.b: Bugle has minimum required RCS permissions: true
+12-29 15:41:14.992  2749  3188 I CarrierServices: [95] dsd.a: RcsAvailabilityManager: Calculating Rcs Availability
+12-29 15:41:14.996  2749  3188 I CarrierServices: [95] dtf.b: Bugle has minimum required RCS permissions: true
+12-29 15:41:15.016  2749  3188 I CarrierServices: [95] dtf.a: Rcs is enabled from user settings: true
+12-29 15:41:15.018  2749  6388 I CarrierServices: [104] dtf.a: Rcs is enabled from user settings: true
+12-29 15:41:15.059  6220  6277 I .apps.messagin: WaitForGcToComplete blocked ClassLinker on HeapTrim for 144.810ms
+12-29 15:41:15.062  2749  6388 I CarrierServices: [104] dtf.c: Bugle is default SMS app: true
+12-29 15:41:15.062  2749  3188 I CarrierServices: [95] dtf.c: Bugle is default SMS app: true
+12-29 15:41:15.080  2749  3188 W CarrierServices: [95] dvk.a: No config URL. RCS will be disabled!
+12-29 15:41:15.081  2749  3188 I CarrierServices: [95] ekb.b: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: false
+12-29 15:41:15.081  2749  3188 I CarrierServices: [95] chn.h: BindingManager: binding and reset P/H Flag stay same
+12-29 15:41:15.081  2749  3188 I CarrierServices: [95] dsd.a: RcsAvailabilityManager: Rcs Availability still DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)
+12-29 15:41:15.081  6220  6278 I BugleRcs: RcsAvailabilityUtilForProvisioningEngineV2: Get Updated RcsAvailability, RcsAvailability: DISABLED_VIA_GSERVICES, SimId: Redacted-20
+12-29 15:41:15.081  6220  6278 I BugleRcsEngine: [110] aeec.disconnect: Disconnecting SignupService
+12-29 15:41:15.082  6220  6278 I BugleRcs: RcsAvailabilityUtilForProvisioningEngineV2: success updating RCS availability async
+12-29 15:41:15.092  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting ChatSessionService
+12-29 15:41:15.092  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.chatsession.IChatSession: Service not registered: aeed@b1706a9
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@b1706a9
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:36)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting EventService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.events.IEvent: Service not registered: aeed@7b4f95c
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@7b4f95c
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.google.android.rcs.client.events.EventService.disconnect(PG:7)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:37)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting ContactsService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.contacts.IContactsManagement: Service not registered: aeed@f4fb53a
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@f4fb53a
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting FileTransferService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.filetransfer.IFileTransfer: Service not registered: aeed@1464f48
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@1464f48
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:39)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting LocationSharingService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.locationsharing.ILocationSharing: Service not registered: aeed@f3eb06
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@f3eb06
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:40)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting ImsConnectionTrackerService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.ims.IImsConnectionTracker: Service not registered: aeed@91517f4
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@91517f4
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting RcsProfileService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.profile.IRcsProfile: Service not registered: aeed@e53b192
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@e53b192
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:42)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting BusinessInfoService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.businessinfo.IBusinessInfo: Service not registered: aeed@f65bf60
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@f65bf60
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting RcsMessagingService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.rcs.client.messaging.IMessaging: Service not registered: aeed@47754de
+12-29 15:41:15.093  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@47754de
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at koc.b(PG:44)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.093  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.093  6220  6220 I BugleRcsEngine: [2] aeec.disconnect: Disconnecting TransportControlService
+12-29 15:41:15.093  6220  6220 W RcsClientLib: Unexpected error when trying to unbind com.google.android.ims.rcsservice.transportcontrol.ITransportControl: Service not registered: aeed@257718c
+12-29 15:41:15.094  6220  6220 W RcsClientLib: java.lang.IllegalArgumentException: Service not registered: aeed@257718c
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1757)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at android.app.ContextImpl.unbindService(ContextImpl.java:1874)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:792)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at aeec.b(PG:43)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at aeec.disconnect(PG:41)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at koc.b(PG:45)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at kof.a(PG:38)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at riw.a(PG:43)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at rif.run(Unknown Source:1)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at afou.run(PG:3)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:41:15.094  6220  6220 W RcsClientLib: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:41:15.094  6220  6220 W BugleRcs: disconnecting from all Rcs Services
+12-29 15:41:15.099  2749  6388 W CarrierServices: [104] dvk.a: No config URL. RCS will be disabled!
+12-29 15:41:15.099  2749  6388 I CarrierServices: [104] ekb.b: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: false
+12-29 15:41:15.099  2749  6388 I CarrierServices: [104] chn.h: BindingManager: binding and reset P/H Flag stay same
+12-29 15:41:15.100  2749  6388 I CarrierServices: [104] dsd.a: RcsAvailabilityManager: Rcs Availability still DISABLED_VIA_GSERVICES (RCS is disabled for this carrier by Google)
+12-29 15:41:15.148  1452  1502 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-29 15:41:15.149  1452  1502 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-29 15:41:15.164   495   642 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146 AdministratorUids: [] RequestorUid: 10146 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 15:41:15.164   495   642 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146 AdministratorUids: [] RequestorUid: 10146 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 15:41:15.225  1031  1031 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=37, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146 AdministratorUids: [] RequestorUid: 10146 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 15:41:15.229   711   711 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-29 15:41:15.239  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-29 15:41:15.239  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-29 15:41:15.244   711   711 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@773b0de mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-29 15:41:15.335  3071  3898 E libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-29 15:41:15.335  3071  3898 E libc    : Access denied finding property "service.adb.tls.port"
+12-29 15:41:15.316  3071  3071 W Binder:3071_7: type=1400 audit(0.0:120): avc: denied { read } for name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=622 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-29 15:41:15.368  6220  6274 W .apps.messagin: Long monitor contention with owner Blocking Thread #4 (6357) at boolean android.app.ActivityThread.releaseProvider(android.content.IContentProvider, boolean)(ActivityThread.java:7029) waiters=0 in android.content.IContentProvider android.app.ActivityThread.acquireExistingProvider(android.content.Context, java.lang.String, int, boolean) for 110ms
+12-29 15:41:15.328  3071  3071 W Binder:3071_7: type=1400 audit(0.0:121): avc: denied { read } for name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=482 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-29 15:41:15.416  6220  6277 I cr_CronetLibraryLoader: Cronet version: 81.0.4044.96, arch: i686
+12-29 15:41:15.462   495   642 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146 AdministratorUids: [] RequestorUid: 10146 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 15:41:15.462   495   642 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146 AdministratorUids: [] RequestorUid: 10146 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 15:41:15.462  1031  1031 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146 AdministratorUids: [] RequestorUid: 10146 RequestorPackageName: com.google.android.apps.messaging] ] with score 60 and providerId 3
+12-29 15:41:15.472   711   711 V KeyguardUpdateMonitor: onSubscriptionInfoChanged()
+12-29 15:41:15.472   711   711 V KeyguardUpdateMonitor: SubInfo:{id=1 iccId=89014103211118510720 simSlotIndex=0 carrierId=1 displayName=T-Mobile carrierName=T-Mobile nameSource=3 iconTint=-16746133 number=+15555215554 dataRoaming=0 iconBitmap=android.graphics.Bitmap@5da22bf mcc=310 mnc=260 countryIso=us isEmbedded=false nativeAccessRules=null cardString=89014103211118510720 cardId=-1 isOpportunistic=false groupUUID=null isGroupDisabled=false profileClass=-1 ehplmns=null hplmns=null subscriptionType=0 groupOwner=null carrierConfigAccessRules=null areUiccApplicationsEnabled=true}
+12-29 15:41:15.473  1031  1031 D Telephony: isEmergencyPreferredAccount: subId=1, activeData=1
+12-29 15:41:15.473  1031  1031 D Telephony: isEmergencyPreferredAccount: Device does not require preference.
+12-29 15:41:15.539   379   455 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-29 15:41:15.539   379   455 D AudioFlinger: Client defaulted notificationFrames to 882 for frameCount 1956
+12-29 15:41:15.540   379   455 D AF::TrackHandle: OpPlayAudio: track:64 usage:1 not muted
+12-29 15:41:15.541  5874  5874 D AudioTrack: createTrack_l(22): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 882 -> 1956
+12-29 15:41:15.541   379   455 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:41:15.541   379   455 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:41:15.542   495  2277 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:15.542   495  2277 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:15.554   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:41:15.554   336   336 I android.hardware.vibrator-service.example: Vibrator on for timeoutMs: 60
+12-29 15:41:15.555   336   336 I android.hardware.vibrator-service.example: Vibrator set amplitude: 1
+12-29 15:41:15.617   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:41:15.626  5874  6401 D AudioTrack: stop(24): called with 2048 frames delivered
+12-29 15:41:15.634  6220  6276 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-29 15:41:15.635  6220  6220 D MddPeriodicWorker: PeriodicWorker: startWork
+12-29 15:41:15.685  6220  6276 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-29 15:41:15.685  6220  6276 D MddListenableWorkerFactory: createWorker for class: com.google.android.libraries.mdi.download.workmanager.workers.PeriodicWorker
+12-29 15:41:15.686  6220  6220 D MddPeriodicWorker: PeriodicWorker: startWork
+12-29 15:41:15.706   495  1140 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:15.712  6220  6220 D MddPeriodicWorker: PeriodicWorker: startWork
+12-29 15:41:15.730   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(11)
+12-29 15:41:15.831   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:41:15.831   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:41:15.856   495  2277 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:16.023   495   523 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:16.049  6220  6352 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 0, <2: 0, <4: 0, <8: 2, <16: 3, <32: 1, <64: 0, <128: 1, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-29 15:41:16.152   495  2264 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:16.469   495  2264 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:16.619   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(33)
+12-29 15:41:16.619   495  2264 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:16.648   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(11)
+12-29 15:41:16.802  6220  6351 W .apps.messagin: Long monitor contention with owner Blocking Thread #4 (6357) at java.util.Map abyv.a()(PG:17) waiters=0 in java.util.Map abyv.a() for 799ms
+12-29 15:41:16.809  6220  6351 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.819  6220  6357 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.828  6220  6351 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.830  6220  6351 I chatty  : uid=10146(com.google.android.apps.messaging) Blocking Thread identical 13 lines
+12-29 15:41:16.830  6220  6351 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.834  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@50f4be0} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.834  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.834  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.835  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@e86f55e} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.835  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.835  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@a4d460c} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.835  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.835  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@549096a} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.835  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.835  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@78eb6f8} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.835  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.835  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@665236} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.835  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.835  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.836  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@d744aa4} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.836  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.836  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@13d5bc2} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.836  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.836  6220  6351 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.836  6220  6351 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.836  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@3fd6d10} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.836  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.836  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.836  6220  6351 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.837  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@e89720e} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.837  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.837  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@1b44a3c} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.837  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.837  6220  6351 E ailw    : RuntimeException while executing runnable aioi{aauk@d6ea11a} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.837  6220  6351 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aajw.b(PG:92)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.837  6220  6351 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.837  6220  6351 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.837  6220  6357 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.840  6220  6357 I chatty  : uid=10146(com.google.android.apps.messaging) Blocking Thread identical 13 lines
+12-29 15:41:16.841  6220  6357 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.841  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@999ce28} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.841  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.841  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@f45b4e6} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.841  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.841  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@bd1a4d4} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.841  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.841  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.842  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@283972} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.842  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.842  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@50e3a40} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.842  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.842  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@23c7abe} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.842  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.842  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@8bcba6c} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.842  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.842  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.843  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@1c184ca} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.843  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.843  6220  6357 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.843  6220  6357 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.843  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@1f11158} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.843  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.843  6220  6357 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.843  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@ddb2396} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.843  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.843  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@711eb04} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.843  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.843  6220  6357 E ailw    : RuntimeException while executing runnable aioi{aauk@21de322} with executor MoreExecutors.directExecutor()
+12-29 15:41:16.843  6220  6357 E ailw    : java.lang.NullPointerException: Attempt to read from field 'java.lang.String aagb.b' on a null object reference
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aauk.a(PG:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aioi.run(PG:8)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aino.execute(PG:3)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.b(PG:77)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at ailw.a(PG:29)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiol.a(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aaum.a(PG:18)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.c(PG:129)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.a(PG:121)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aajw.b(PG:93)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aavc.a(Unknown Source:1)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipw.b(PG:7)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aiox.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aipy.run(PG:12)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aeua.run(PG:2)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at aesr.run(Unknown Source:4)
+12-29 15:41:16.843  6220  6357 E ailw    : 	at java.lang.Thread.run(Thread.java:923)
+12-29 15:41:16.843  6220  6357 D PhFileGroupPop: Failed to add file group
+12-29 15:41:16.848   379   455 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:41:16.848   379   455 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:41:16.854   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:41:16.854   336   336 I android.hardware.vibrator-service.example: Vibrator on for timeoutMs: 280
+12-29 15:41:16.854   336   336 I android.hardware.vibrator-service.example: Vibrator set amplitude: 1
+12-29 15:41:16.858   495   523 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:16.889   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(20)
+12-29 15:41:16.958   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(18)
+12-29 15:41:16.994   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(21)
+12-29 15:41:17.062   495   530 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-29 15:41:17.092  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@690ef7e in: PAUSED
+12-29 15:41:17.092  5874  5874 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=pl.magazyn.skaner.MainActivity@690ef7e
+12-29 15:41:17.099   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 8, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-29 15:41:17.099   418   418 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=8)
+12-29 15:41:17.105   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(33)
+12-29 15:41:17.144   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:41:17.151   495  1619 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:17.255  5874  6401 D AudioTrack: stop(24): called with 17572 frames delivered
+12-29 15:41:17.377   495   530 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-29 15:41:17.480   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:41:17.480   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:41:17.480   495  2264 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:41:17.577   418   418 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-29 15:41:18.173  1452  1502 I PeriodicStatsRunner: PeriodicStatsRunner.call():180 call()
+12-29 15:41:18.278  1452  1502 I PeriodicStatsRunner: PeriodicStatsRunner.call():184 No submit PeriodicStats since input started.
+12-29 15:41:18.352  5874  5874 D SurfaceViewImpl: Surface destroyed.
+12-29 15:41:18.352  5874  5874 D SurfaceViewImpl: Surface closed androidx.camera.core.SurfaceRequest@c1e16fb
+12-29 15:41:18.395   355   355 E Layer   : [Surface(name=Task=25)/@0xe05697d - animation-leash#0] No local sync point found
+12-29 15:41:18.395   355   355 E Layer   : [Surface(name=Task=25)/@0xe05697d - animation-leash#0] No local sync point found
+12-29 15:41:18.395   355   355 E Layer   : [Surface(name=Task=1)/@0xff31e78 - animation-leash#0] No local sync point found
+12-29 15:41:18.395   355   355 E Layer   : [Surface(name=Task=1)/@0xff31e78 - animation-leash#0] No local sync point found
+12-29 15:41:18.396  5874  5874 D DeferrableSurface: surface closed,  useCount=2 closed=true androidx.camera.core.SurfaceRequest$2@4f27318
+12-29 15:41:18.426   495  5990 D HostConnection: HostConnection::get() New Host Connection established 0x7bf97e172e10, tid 5990
+12-29 15:41:18.531  1900  2226 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 15:41:18.548   495  5990 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:41:18.573   919   934 I s.nexuslaunche: NativeAlloc concurrent copying GC freed 7185(446KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 3963KB/7926KB, paused 21us total 210.443ms
+12-29 15:41:18.573   919   936 W System  : A resource failed to call release.
+12-29 15:41:18.573   919   936 I chatty  : uid=10153(com.google.android.apps.nexuslauncher) FinalizerDaemon identical 4 lines
+12-29 15:41:18.573   919   936 W System  : A resource failed to call release.
+12-29 15:41:18.614  5874  5874 D DeferrableSurface: surface closed,  useCount=0 closed=true androidx.camera.core.processing.SurfaceEdge$SettableSurface@577802c
+12-29 15:41:18.614  5874  5874 D DeferrableSurface: Surface terminated[total_surfaces=2, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@577802c}
+12-29 15:41:18.615  5874  5874 D DeferrableSurface: use count-1,  useCount=1 closed=true androidx.camera.core.SurfaceRequest$2@4f27318
+12-29 15:41:18.615  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use cases [androidx.camera.core.Preview-0113ed93-99d6-4e4f-ba69-1ca13353a75f166994944, androidx.camera.core.ImageAnalysis-8bc32c87-2a1d-4a01-a988-3938ea72c00e132875321] now DETACHED for camera
+12-29 15:41:18.615  5874  5917 D UseCaseAttachState: All use case: [] for camera: 1
+12-29 15:41:18.615  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:41:18.616  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@690ef7e in: STOPPED
+12-29 15:41:18.616  5874  5874 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=pl.magazyn.skaner.MainActivity@690ef7e
+12-29 15:41:18.617  5874  5874 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@5e6c3ad
+12-29 15:41:18.647  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state OPENED
+12-29 15:41:18.647  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:41:18.648  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:41:18.648  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Closing camera.
+12-29 15:41:18.648  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: OPENED --> CLOSING
+12-29 15:41:18.648  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:41:18.648  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:41:18.648  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:41:18.648  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         CLOSING
+12-29 15:41:18.648  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:41:18.648  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:41:18.648  5874  5917 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-29 15:41:18.648  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-29 15:41:18.648  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:41:18.649  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state CLOSING
+12-29 15:41:18.649  5874  5917 D CaptureSession: onSessionFinished()
+12-29 15:41:18.651   297  5937 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-29 15:41:18.654   495  5990 D EGL_emulation: eglCreateContext: 0x7bf96e21f0d0: maj 3 min 0 rcv 3
+12-29 15:41:18.656   495  5990 D EGL_emulation: eglMakeCurrent: 0x7bf96e21f0d0: ver 3 0 (tinfo 0x7bf90e2bfca0) (first time)
+12-29 15:41:18.644   297   297 W HwBinder:297_2: type=1400 audit(0.0:122): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:41:18.689  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@690ef7e in: DESTROYED
+12-29 15:41:18.690  5874  5874 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-29 15:41:18.690  5874  5894 I TestRunner: finished: z_edycja_nietypowy_vat_i_blad_z_komputera(pl.magazyn.skaner.FlowTest)

@@ -1,0 +1,612 @@
+12-29 15:43:48.341  5874  5894 I TestRunner: started: ze_w_trybie_nowy_produkt_znany_kod_pokazuje_ze_jest_w_bazie_i_pozwala_edytowac(pl.magazyn.skaner.FlowTest)
+12-29 15:43:48.341  5874  5874 D StreamStateObserver: Update Preview stream state to IDLE
+12-29 15:43:48.343   421   884 I Camera3-Device: disconnectImpl: E
+12-29 15:43:48.344   421   884 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (94) samples:
+12-29 15:43:48.344   421   884 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-29 15:43:48.344   421   884 I CameraLatencyHistogram:      70.21   27.66   1.06   0.00   1.06   0.00   0.00   0.00   0.00   0.00 (%)
+12-29 15:43:48.375   421   884 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now AVAILABLE_OFF
+12-29 15:43:48.375   421   884 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-29 15:43:48.387  5874  5894 I GrantPermissionCallable: Permission: android.permission.CAMERA is already granted!
+12-29 15:43:48.425  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:43:48.428  5874  5894 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 15:43:48.431  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:43:48.455   495   530 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-29 15:43:48.458   421   884 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (94) samples:
+12-29 15:43:48.458   421   884 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 15:43:48.458   421   884 I CameraLatencyHistogram:      40.43   5.32   2.13   3.19   7.45   10.64   9.57   2.13   0.00   19.15 (%)
+12-29 15:43:48.461  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@1d33e7e in: PRE_ON_CREATE
+12-29 15:43:48.461  5874  5874 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-29 15:43:48.489   421   884 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (94) samples:
+12-29 15:43:48.490   421   884 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 15:43:48.490   421   884 I CameraLatencyHistogram:      71.28   14.89   1.06   3.19   0.00   2.13   1.06   1.06   1.06   4.26 (%)
+12-29 15:43:48.490   421   884 I Camera3-Device: disconnectImpl: X
+12-29 15:43:48.495   421   884 I CameraService: disconnect: Disconnected client for camera 1 for PID 5874
+12-29 15:43:48.496  5874  6022 W pl.magazyn.fot: Long monitor contention with owner CameraX-core_camera_0 (5917) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1326) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl.onDeviceError(int, android.hardware.camera2.impl.CaptureResultExtras) for 208ms
+12-29 15:43:48.498  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:48.504   495  1640 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:48.511  5874  5917 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.SurfaceRequest$2@c6a7f06
+12-29 15:43:48.511  5874  5917 D DeferrableSurface: Surface no longer in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@c6a7f06}
+12-29 15:43:48.511  5874  5917 D DeferrableSurface: Surface terminated[total_surfaces=1, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@c6a7f06}
+12-29 15:43:48.511  5874  5917 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@b8a8b63
+12-29 15:43:48.511  5874  5917 D DeferrableSurface: Surface no longer in use[total_surfaces=1, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@b8a8b63}
+12-29 15:43:48.511  5874  5917 D DeferrableSurface: Surface terminated[total_surfaces=0, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@b8a8b63}
+12-29 15:43:48.512  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} CameraDevice.onClosed()
+12-29 15:43:48.512  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-29 15:43:48.512  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:43:48.512  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:43:48.512  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:48.512  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         CLOSED
+12-29 15:43:48.512  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:48.512  5874  5917 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-29 15:43:48.512  5874  5917 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-29 15:43:48.512  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-29 15:43:48.518   919   934 I s.nexuslaunche: NativeAlloc concurrent copying GC freed 5983(385KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 4102KB/8205KB, paused 40us total 457.247ms
+12-29 15:43:48.520   919   936 W System  : A resource failed to call release.
+12-29 15:43:48.520   919   936 I chatty  : uid=10153(com.google.android.apps.nexuslauncher) FinalizerDaemon identical 3 lines
+12-29 15:43:48.520   919   936 W System  : A resource failed to call release.
+12-29 15:43:48.545  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875126
+12-29 15:43:48.573  1900  2274 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 15:43:48.586  1900  2232 W LocationOracle: No location history returned by ContextManager
+12-29 15:43:48.614   495  1793 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:48.646  6220  6843 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_10_percent_1554768285.pb
+12-29 15:43:48.646  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_10_percent_1554768285.pb)
+12-29 15:43:48.653  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875127
+12-29 15:43:48.654  6220  6872 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_15_percent_1554768285.pb
+12-29 15:43:48.654  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_15_percent_1554768285.pb)
+12-29 15:43:48.660   711   731 I ndroid.systemu: NativeAlloc concurrent copying GC freed 4584(304KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 7844KB/15MB, paused 23us total 384.486ms
+12-29 15:43:48.220   297   297 W HwBinder:297_2: type=1400 audit(0.0:257): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:43:48.732  6220  6843 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_20_percent_1554768285.pb
+12-29 15:43:48.732  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_20_percent_1554768285.pb)
+12-29 15:43:48.749  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@1d33e7e in: CREATED
+12-29 15:43:48.751  5874  5874 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=pl.magazyn.skaner.MainActivity@1d33e7e
+12-29 15:43:48.753  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@1d33e7e in: STARTED
+12-29 15:43:48.753  5874  5874 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=pl.magazyn.skaner.MainActivity@1d33e7e
+12-29 15:43:48.765  1900  2252 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-29 15:43:48.765  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@1d33e7e in: RESUMED
+12-29 15:43:48.766  5874  5874 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=pl.magazyn.skaner.MainActivity@1d33e7e
+12-29 15:43:48.769  1144  2872 W GCoreFlp: No location to return for getLastLocation()
+12-29 15:43:48.774  1900  1900 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-29 15:43:48.776  5874  5874 D SurfaceViewImpl: Safe to release surface.
+12-29 15:43:48.778  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:48.781  5874  5874 I chatty  : uid=10167(pl.magazyn.foto) identical 2 lines
+12-29 15:43:48.781  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:48.796  5874  5874 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e to no compatible HDR dynamic ranges.
+12-29 15:43:48.796  5874  5874 D DynamicRangeResolver: DynamicRange@d60548c{encoding=UNSPECIFIED, bitDepth=0}
+12-29 15:43:48.796  5874  5874 D DynamicRangeResolver: ->
+12-29 15:43:48.796  5874  5874 D DynamicRangeResolver: DynamicRange@24185bf{encoding=SDR, bitDepth=8}
+12-29 15:43:48.798  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:48.798  5874  5874 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@8c65f8a}
+12-29 15:43:48.805  5874  5874 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@e32ea56}
+12-29 15:43:48.806  5874  5874 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@e32ea56}
+12-29 15:43:48.806  5874  5874 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@e32ea56
+12-29 15:43:48.806  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:48.807  5874  5874 I chatty  : uid=10167(pl.magazyn.foto) identical 1 line
+12-29 15:43:48.807  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:48.807  5874  5874 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@3ca9d73}
+12-29 15:43:48.808  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718 ACTIVE
+12-29 15:43:48.808  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:48.809  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847 ACTIVE
+12-29 15:43:48.809  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:48.809  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use cases [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] now ATTACHED
+12-29 15:43:48.809  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] for camera: 1
+12-29 15:43:48.809  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] for camera: 1
+12-29 15:43:48.810  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:43:48.810  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state INITIALIZED
+12-29 15:43:48.810  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Attempting to force open the camera.
+12-29 15:43:48.810  5874  5917 D CameraStateRegistry: tryOpenCamera(Camera@d131171[id=1]) [Available Cameras: 1, Already Open: false (Previous state: CLOSED)] --> SUCCESS
+12-29 15:43:48.810  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:43:48.810  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:43:48.810  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:48.810  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         OPENING
+12-29 15:43:48.810  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:48.810  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:43:48.811  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Opening camera.
+12-29 15:43:48.811  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-29 15:43:48.811  5874  5917 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-29 15:43:48.811  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-29 15:43:48.811  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] for camera: 1
+12-29 15:43:48.812   421   884 I CameraService: CameraService::connect call (PID -1 "pl.magazyn.foto", camera ID 1) for HAL version default and Camera API version 2
+12-29 15:43:48.812   421   884 I Camera2ClientBase: Camera 1: Opened. Client: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:43:48.812   421   884 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-29 15:43:48.813   421   884 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 15:43:48.813   297   297 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-29 15:43:48.825   495   543 E JavaBinder: *** Uncaught remote exception!  (Exceptions are not yet supported across processes.)
+12-29 15:43:48.825   495   543 E JavaBinder: java.lang.RuntimeException: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-29 15:43:48.825   495   543 E JavaBinder: 	at android.os.Parcel.writeException(Parcel.java:2158)
+12-29 15:43:48.825   495   543 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1178)
+12-29 15:43:48.825   495   543 E JavaBinder: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-29 15:43:48.825   495   543 E JavaBinder: Caused by: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-29 15:43:48.825   495   543 E JavaBinder: 	at com.android.server.pm.PackageManagerService$PackageManagerNative.getTargetSdkVersionForPackage(PackageManagerService.java:23980)
+12-29 15:43:48.825   495   543 E JavaBinder: 	at android.content.pm.IPackageManagerNative$Stub.onTransact(IPackageManagerNative.java:255)
+12-29 15:43:48.825   495   543 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1159)
+12-29 15:43:48.825   495   543 E JavaBinder: 	... 1 more
+12-29 15:43:48.825   297   297 W EmulatedRequestState: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-29 15:43:48.825   421   884 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now NOT_AVAILABLE
+12-29 15:43:48.825   421   884 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 15:43:48.825   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:43:48.827   297   297 D HostConnection: createUnique: call
+12-29 15:43:48.881   297   297 D HostConnection: HostConnection::get() New Host Connection established 0x7f76020267d0, tid 297
+12-29 15:43:48.892  1900  2226 I TngMinusOneSync: Syncing TNG:-1
+12-29 15:43:48.941   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:48.941   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:48.941  5874  5874 D PreviewView: Surface requested by Preview.
+12-29 15:43:48.945   495   535 D ArtManagerInternalImpl: /data/misc/iorapd/pl.magazyn.foto/4/pl.magazyn.skaner.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-29 15:43:48.945   495   523 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:48.949   297   297 D GCH_CameraDeviceSession: FindLibraryPaths: Unable to open directory /vendor/lib64/camera/capture_sessions/ (No such file or directory)
+12-29 15:43:48.949   297   297 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 0 physical cameras
+12-29 15:43:48.951   297   297 E FMQ     : grantorIdx must be less than 3
+12-29 15:43:48.951   297   297 E FMQ     : grantorIdx must be less than 3
+12-29 15:43:48.951   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:43:48.952   297   297 D HostConnection: createUnique: call
+12-29 15:43:48.952   297   297 D HostConnection: HostConnection::get() New Host Connection established 0x7f7602025a50, tid 297
+12-29 15:43:48.970   162   162 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=297 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-29 15:43:48.973   297   297 E GCH_HidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-29 15:43:48.973   297   297 E GCH_HidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-29 15:43:48.973   297   297 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-29 15:43:48.974   421   884 E FMQ     : grantorIdx must be less than 3
+12-29 15:43:48.974   421   884 E FMQ     : grantorIdx must be less than 3
+12-29 15:43:48.976  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718 ACTIVE
+12-29 15:43:48.976  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] for camera: 1
+12-29 15:43:48.976  5874  5874 D SurfaceViewImpl: Surface created.
+12-29 15:43:48.976  5874  5874 D SurfaceViewImpl: Surface changed. Size: 640x480
+12-29 15:43:48.976  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875129
+12-29 15:43:48.977  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847 ACTIVE
+12-29 15:43:48.977   495   530 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-29 15:43:48.977  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] for camera: 1
+12-29 15:43:48.978  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} CameraDevice.onOpened()
+12-29 15:43:48.978  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: OPENING --> OPENED
+12-29 15:43:48.978  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:43:48.978  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:43:48.978  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:48.978  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         OPEN
+12-29 15:43:48.978  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:48.978  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:43:48.978  5874  5917 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-29 15:43:48.978  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-29 15:43:48.808   297   297 W provider@2.6-se: type=1400 audit(0.0:258): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:43:48.980  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875128
+12-29 15:43:48.981   495   535 I ActivityTaskManager: Displayed pl.magazyn.foto/pl.magazyn.skaner.MainActivity: +503ms
+12-29 15:43:48.989  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] for camera: 1
+12-29 15:43:48.990  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] for camera: 1
+12-29 15:43:48.993  5874  5874 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false}
+12-29 15:43:48.993  5874  5874 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false} 640x480 false
+12-29 15:43:49.016  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:49.017  5874  5874 D SurfaceViewImpl: Surface set on Preview.
+12-29 15:43:49.018  5874  5917 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@b49819b] getSurface...done
+12-29 15:43:49.018  5874  5917 D CaptureSession: Opening capture session.
+12-29 15:43:49.025  6220  7035 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_35_percent_1554768285.pb
+12-29 15:43:49.025  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_35_percent_1554768285.pb)
+12-29 15:43:49.028  6220  6872 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_50_percent_1554768285.pb
+12-29 15:43:49.028  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_50_percent_1554768285.pb)
+12-29 15:43:49.043  5874  5917 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@e32ea56
+12-29 15:43:49.043  5874  5917 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@3ca9d73}
+12-29 15:43:49.043  5874  5917 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@3ca9d73
+12-29 15:43:49.049  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875131
+12-29 15:43:49.050   421   884 W CameraDeviceClient: createSurfaceFromGbp: Camera 1 with consumer usage flag: 2304: Forcing asynchronous mode for stream
+12-29 15:43:49.050   421   884 W CameraDeviceClient: createSurfaceFromGbp: Camera 1: Overriding format 0x4 to IMPLEMENTATION_DEFINED
+12-29 15:43:49.053   297   297 I GCH_HalUtils: ======== App stream configuration ========
+12-29 15:43:49.053   297   297 I GCH_HalUtils: == stream num: 2, operation_mode:0
+12-29 15:43:49.054   297   297 I GCH_HalUtils: ==== [0]stream_id 0, format 34, res 640x480, usage 2304, is_phy 0, phy_cam_id 0
+12-29 15:43:49.054   297   297 I GCH_HalUtils: ==== [1]stream_id 1, format 35, res 1280x720, usage 3, is_phy 0, phy_cam_id 0
+12-29 15:43:49.054   297   297 I GCH_HalUtils: ======== App stream configuration ========
+12-29 15:43:49.054   297   297 E libc    : Access denied finding property "persist.camera.hdrplus.disable"
+12-29 15:43:49.054   297   297 W GCH_HalUtils: IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+12-29 15:43:49.054   297   297 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-29 15:43:49.054   297   297 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-29 15:43:49.054   297   297 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 15:43:49.054   297   297 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 15:43:49.070  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875130
+12-29 15:43:49.074  6220  6843 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_65_percent_1554768285.pb
+12-29 15:43:49.074  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_65_percent_1554768285.pb)
+12-29 15:43:49.048   297   297 W provider@2.6-se: type=1400 audit(0.0:259): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:43:49.116  6220  7035 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_80_percent_1554768285.pb
+12-29 15:43:49.116  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_80_percent_1554768285.pb)
+12-29 15:43:49.147  1900  2226 W SearchServiceCore: Abort, client detached.
+12-29 15:43:49.159  1900  2486 I PBSessionCacheImpl: Deleted sessionId[8358086929728804] from persistence.
+12-29 15:43:49.160   421   884 D Camera3-Device: Set real time priority for request queue thread (tid 7132)
+12-29 15:43:49.169  5874  5917 D CaptureSession: Attempting to send capture request onConfigured
+12-29 15:43:49.169  5874  5917 D CaptureSession: Issuing request for session.
+12-29 15:43:49.169  5874  5917 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-29 15:43:49.174  5874  5917 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-29 15:43:49.174  5874  5917 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-29 15:43:49.202   495  5990 D HostConnection: HostConnection::get() New Host Connection established 0x7bf97e178f90, tid 5990
+12-29 15:43:49.203   297   297 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:43:49.204   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:43:49.205   297   297 D HostConnection: createUnique: call
+12-29 15:43:49.205   297   297 D HostConnection: HostConnection::get() New Host Connection established 0x7f76020255d0, tid 297
+12-29 15:43:49.205   495  5990 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:43:49.213   495  5990 D EGL_emulation: eglCreateContext: 0x7bf96e238460: maj 3 min 0 rcv 3
+12-29 15:43:49.217   495  5990 D EGL_emulation: eglMakeCurrent: 0x7bf96e238460: ver 3 0 (tinfo 0x7bf90e2bfca0) (first time)
+12-29 15:43:49.219   297   297 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:43:49.279  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875132
+12-29 15:43:49.279  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875133
+12-29 15:43:49.284  6220  6872 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_100_percent_1554768285.pb
+12-29 15:43:49.284  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/rewrite_config_100_percent_1554768285.pb)
+12-29 15:43:49.300  6220  7035 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_0_percent_1556155539.pb
+12-29 15:43:49.300  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_0_percent_1556155539.pb)
+12-29 15:43:49.483   355   377 E SurfaceFlinger: setDesiredDisplayConfigSpecs: failed to call setDesiredDisplayConfigSpecs: -22
+12-29 15:43:49.483   495   530 E SurfaceFlinger: setDesiredDisplayConfigSpecs failed to transact: -22
+12-29 15:43:49.497  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875135
+12-29 15:43:49.499  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875134
+12-29 15:43:49.499  6220  6843 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_10_percent_1556155539.pb
+12-29 15:43:49.499  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_10_percent_1556155539.pb)
+12-29 15:43:49.544  6220  6872 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_15_percent_1556155539.pb
+12-29 15:43:49.544  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_15_percent_1556155539.pb)
+12-29 15:43:49.574  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875136
+12-29 15:43:49.575  6220  7035 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_20_percent_1556155539.pb
+12-29 15:43:49.575  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_20_percent_1556155539.pb)
+12-29 15:43:49.583  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875137
+12-29 15:43:49.589  5874  5917 D StreamStateObserver: Update Preview stream state to STREAMING
+12-29 15:43:49.611  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875138
+12-29 15:43:49.649  5874  6008 I DynamiteModule: Considering local module com.google.mlkit.dynamite.barcode:10000 and remote module com.google.mlkit.dynamite.barcode:0
+12-29 15:43:49.649  5874  6008 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.barcode
+12-29 15:43:49.716  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:43:49.722  6220  6843 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_35_percent_1556155539.pb
+12-29 15:43:49.722  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_35_percent_1556155539.pb)
+12-29 15:43:49.790  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:43:49.796  6220  6872 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_50_percent_1556155539.pb
+12-29 15:43:49.796  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_50_percent_1556155539.pb)
+12-29 15:43:49.799  5874  5954 I tflite  : Replacing 43 out of 43 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for the whole graph.
+12-29 15:43:49.800  5874  5954 I tflite  : Replacing 42 out of 47 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 11 partitions for the whole graph.
+12-29 15:43:49.801  5874  5954 I native  : I0000 00:00:1798559029.801547    5954 oned_decoder_client.cc:695] barhopper::deep_learning::OnedDecoderClient is created successfully.
+12-29 15:43:49.810  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875139
+12-29 15:43:49.815  6220  7035 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_65_percent_1556155539.pb
+12-29 15:43:49.815  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_65_percent_1556155539.pb)
+12-29 15:43:49.829  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875140
+12-29 15:43:49.832  6220  6843 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_80_percent_1556155539.pb
+12-29 15:43:49.832  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_80_percent_1556155539.pb)
+12-29 15:43:49.851   287   287 D Zygote  : Forked child process 7135
+12-29 15:43:49.895  7135  7135 W gearhead:share: Unexpected CPU variant for X86 using defaults: x86_64
+12-29 15:43:49.917  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875141
+12-29 15:43:49.914   401   410 I adbd    : jdwp connection from 7135
+12-29 15:43:49.922  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875142
+12-29 15:43:49.925  7135  7135 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-29 15:43:49.938  6220  6872 D abkp    : Starting download: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_100_percent_1556155539.pb
+12-29 15:43:49.938  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/icing/idd/rewriter_rules/gif_rewrite_config_100_percent_1556155539.pb)
+12-29 15:43:49.940  7135  7135 I gearhead:share: The ClassLoaderContext is a special shared library.
+12-29 15:43:49.955  7135  7135 I gearhead:share: The ClassLoaderContext is a special shared library.
+12-29 15:43:49.955  7135  7135 D nativeloader: classloader namespace configured for unbundled product apk. library_path=/product/priv-app/AndroidAutoFullPrebuilt/lib/x86_64:/product/priv-app/AndroidAutoFullPrebuilt/AndroidAutoFullPrebuilt.apk!/lib/x86_64:/product/lib64:/system/product/lib64
+12-29 15:43:50.024  7135  7135 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-29 15:43:50.024  7135  7135 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-29 15:43:50.025  6220  6843 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_065.pb_1568226528414
+12-29 15:43:50.025  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_065.pb_1568226528414)
+12-29 15:43:50.031  7135  7135 I MultiDex: VM with version 2.1.0 has multidex support
+12-29 15:43:50.031  7135  7135 I MultiDex: install
+12-29 15:43:50.031  7135  7135 I MultiDex: VM has multidex support, MultiDex support library is disabled.
+12-29 15:43:50.042  7135  7135 W Primes  : Primes not initialized, returning default (no-op) Primes instance which will ignore all calls. Please call Primes.initialize(...) before using any Primes API.
+12-29 15:43:50.043  7135  7135 I CAR.GH  : onCreate
+12-29 15:43:50.054  7135  7135 I CAR.GH  : Process: SHARED_SERVICE
+12-29 15:43:50.063  7135  7155 W gearhead:share: Accessing hidden field Ljava/util/Collections$SynchronizedCollection;->mutex:Ljava/lang/Object; (greylist-max-o, reflection, denied)
+12-29 15:43:50.063  7135  7155 W gearhead:share: Accessing hidden method Ljava/util/Collections$SynchronizedSet;-><init>(Ljava/util/Set;Ljava/lang/Object;)V (greylist-max-o, reflection, denied)
+12-29 15:43:50.063  7135  7155 W gearhead:share: Accessing hidden method Ljava/util/Collections$SynchronizedCollection;-><init>(Ljava/util/Collection;Ljava/lang/Object;)V (greylist-max-o, reflection, denied)
+12-29 15:43:50.064  7135  7135 V PrimesApiImpl: Primes instant initialization
+12-29 15:43:50.080  7135  7156 I PrimesApiImpl: background initialization
+12-29 15:43:50.123  7135  7135 I CAR.TOKEN: useTransitionalToken: true
+12-29 15:43:50.217  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875143
+12-29 15:43:50.218  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875174_37cd062bf1aa62b44f60207f053c6e6599dcdbe3
+12-29 15:43:50.226  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_and_assistant_04162019.pb_1568226528414
+12-29 15:43:50.226  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_and_assistant_04162019.pb_1568226528414)
+12-29 15:43:50.232  5874  5886 I pl.magazyn.fot: Background concurrent copying GC freed 181488(13MB) AllocSpace objects, 12(2056KB) LOS objects, 49% free, 10MB/21MB, paused 27us total 444.479ms
+12-29 15:43:50.232   421  1576 I Camera3-Device: disconnectImpl: E
+12-29 15:43:50.232   421  1576 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:43:50.232   421  1576 I Camera3-Device: disconnectImpl: E
+12-29 15:43:50.233   355   377 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 15:43:50.234   421  1576 I Camera3-Device: disconnectImpl: E
+12-29 15:43:50.234   421  1576 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:43:50.234   421  1576 I Camera3-Device: disconnectImpl: E
+12-29 15:43:50.234   355   377 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 15:43:50.236  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875175_4f39c3014cba6e6046af596744453aeb5700c2e5
+12-29 15:43:50.237  5874  5888 W System  : A resource failed to call release.
+12-29 15:43:50.237  7135  7135 I GAv4    : Google Analytics 201.7.02 is starting up. To enable debug logging on a device run:
+12-29 15:43:50.237  7135  7135 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-29 15:43:50.237  7135  7135 I GAv4    :   adb logcat -s GAv4
+12-29 15:43:50.237  5874  5888 W System  : A resource failed to call dispose.
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: getToken() called while client was disconnected!
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: java.lang.RuntimeException: Current stack
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at btj.e(SourceFile:25)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at dpo.<init>(SourceFile:17)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at epd.a(Unknown Source:2)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at hrz.a(Unknown Source:11)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at hsw.a(SourceFile:23)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at hry.apply(Unknown Source:2)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at j$.util.Map$$CC.computeIfAbsent$$dflt$$(Unknown Source:957)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at mg.computeIfAbsent(Unknown Source:0)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at j$.util.Map$$Dispatch.computeIfAbsent(Unknown Source:6)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at hsa.a(SourceFile:9)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at hsa.c(SourceFile:11)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at cxf.a(SourceFile:43)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at eqg.a(SourceFile:32)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at com.google.android.projection.gearhead.GhApplication.onCreate(SourceFile:78)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1192)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6712)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at android.app.ActivityThread.access$1300(ActivityThread.java:237)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1913)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at android.os.Looper.loop(Looper.java:223)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at java.lang.reflect.Method.invoke(Native Method)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-29 15:43:50.241  7135  7135 W GH.CarClientManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-29 15:43:50.245  7135  7162 W GAv4    : AnalyticsReceiver is not registered or is disabled. Register the receiver for reliable dispatching on non-Google Play devices. See http://goo.gl/8Rd3yj for instructions.
+12-29 15:43:50.246   421   884 I Camera3-Device: disconnectImpl: E
+12-29 15:43:50.246   421   884 I Camera2ClientBase: Closed Camera 1. Client was: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:43:50.246   421   884 I Camera3-Device: disconnectImpl: E
+12-29 15:43:50.246   355  1086 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 15:43:50.246  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_055.pb_1568226528414
+12-29 15:43:50.247  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_055.pb_1568226528414)
+12-29 15:43:50.251  7135  7162 W GAv4    : CampaignTrackingReceiver is not registered, not exported or is disabled. Installation campaign tracking is not possible. See http://goo.gl/8Rd3yj for instructions.
+12-29 15:43:50.252  7135  7162 W GAv4    : AnalyticsService not registered in the app manifest. Hits might not be delivered reliably. See http://goo.gl/8Rd3yj for instructions.
+12-29 15:43:50.253  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/multi_task_model_based_providers_config.pb_1568226528414
+12-29 15:43:50.253  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/multi_task_model_based_providers_config.pb_1568226528414)
+12-29 15:43:50.270  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875176_8506a26cc08fb71a3c15905e2b85e8d80d140fca
+12-29 15:43:50.273  6220  6843 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_085.pb_1568226528414
+12-29 15:43:50.273  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_085.pb_1568226528414)
+12-29 15:43:50.274  7135  7135 I GH.CONFIG: groups:
+12-29 15:43:50.279  7135  7135 I GH.CONFIG: everyone
+12-29 15:43:50.281  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875178_e53374c841b45c1f086170c4ed65a50733530d2c
+12-29 15:43:50.282  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_075.pb_1568226528414
+12-29 15:43:50.282  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_075.pb_1568226528414)
+12-29 15:43:50.287  7135  7135 I GH.IconVerifyService: triggerSource = BOOT_COMPLETE, componentState = 2
+12-29 15:43:50.298  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875179_2bc5fa3d3ff184fc294e4c5b64d3ab7e031d37a3
+12-29 15:43:50.299  6220  6843 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_030.pb_1568226528414
+12-29 15:43:50.299  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_030.pb_1568226528414)
+12-29 15:43:50.306  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875180_424adaefc76e4d31f3dd8baf45e30d8d39141bd1
+12-29 15:43:50.307  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_020.pb_1568226528414
+12-29 15:43:50.307  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_020.pb_1568226528414)
+12-29 15:43:50.315  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875177_3fbcea1a6838dc9dc8c3d72dee0761133c6047a0
+12-29 15:43:50.322  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875181_21f9a300c2499b5ce56c9de73b2b8a6f55f5323b
+12-29 15:43:50.323  6220  6843 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_035.pb_1568226528414
+12-29 15:43:50.323  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_035.pb_1568226528414)
+12-29 15:43:50.430  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_040.pb_1568226528414
+12-29 15:43:50.430  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_040.pb_1568226528414)
+12-29 15:43:50.545   495   635 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:50.563   495   635 I chatty  : uid=1000(system) Binder:495_5 identical 1 line
+12-29 15:43:50.563   495   635 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:50.573  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875182_7ca0e6ec6260790858496a6f6fcb76e1fb5f40c7
+12-29 15:43:50.581  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875183_502de87de8c49c3f9770ad8672e068836a89734a
+12-29 15:43:50.588  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_050.pb_1568226528414
+12-29 15:43:50.588  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_050.pb_1568226528414)
+12-29 15:43:50.609  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_095.pb_1568226528414
+12-29 15:43:50.609  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_095.pb_1568226528414)
+12-29 15:43:50.681   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(33)
+12-29 15:43:50.699  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875184_a11c4b87038997e3d8e1ed51ecaa7fd29f2a720b
+12-29 15:43:50.700  6220  6843 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/sr_loc_spam_and_no_assistant_04162019.pb_1568226528414
+12-29 15:43:50.700  6220  6843 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/sr_loc_spam_and_no_assistant_04162019.pb_1568226528414)
+12-29 15:43:50.714  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875185_83b734fff8de8314e9cb42aaafc0e86cbd9311fb
+12-29 15:43:50.718  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875186_32270e7178ebdcd23a26a8e6bd0002c4bb49fb9e
+12-29 15:43:50.719  7135  7135 I CAR.ANALYTICS: Flushing event queue to clearcut
+12-29 15:43:50.722  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/FindRestaurants_android.far_1565913559556
+12-29 15:43:50.722  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/FindRestaurants_android.far_1565913559556)
+12-29 15:43:50.724  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_025.pb_1568226528414
+12-29 15:43:50.724  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_ml_models/loc_spam_no_assistant_04162019_lt_025.pb_1568226528414)
+12-29 15:43:50.797   379  5464 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-29 15:43:50.799   379  5464 D AudioFlinger: Client defaulted notificationFrames to 882 for frameCount 1956
+12-29 15:43:50.827   379  5464 D AF::TrackHandle: OpPlayAudio: track:89 usage:1 not muted
+12-29 15:43:50.841  5874  5874 D AudioTrack: createTrack_l(16): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 882 -> 1956
+12-29 15:43:50.859   379   455 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:50.859   379   455 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:50.861   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:43:50.861   336   336 I android.hardware.vibrator-service.example: Vibrator on for timeoutMs: 60
+12-29 15:43:50.861   495   635 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:50.863   336   336 I android.hardware.vibrator-service.example: Vibrator set amplitude: 1
+12-29 15:43:50.890  5874  7168 D AudioTrack: stop(49): called with 2048 frames delivered
+12-29 15:43:50.897  1452  1452 I ShortcutsDataManager: ShortcutsDataManager.onContentChanged():89 onContentChanged()
+12-29 15:43:50.916   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(6)
+12-29 15:43:50.952   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:43:50.976  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875187_764202f4da92607d1c787a26ff73f85183e91de5
+12-29 15:43:50.977  1452  1452 I ShortcutsDataManager: AbstractContentDataManager.startImportContentTask():208 startImportContentTask()
+12-29 15:43:51.005   495  1640 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:51.006  1452  1728 I ShortcutsDataManager: AbstractContentDataManager$ImportContentTask.doInBackground():222 doInBackground()
+12-29 15:43:51.006  1452  1728 I PersonalDictionaryDataHandler: PersonalDictionaryDataHandler.beginProcess():111 LanguageTags = [en-US]
+12-29 15:43:51.016  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_no_about_movie_grammar_2019060600.pb_1565913559556
+12-29 15:43:51.016  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_no_about_movie_grammar_2019060600.pb_1565913559556)
+12-29 15:43:51.081  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875144
+12-29 15:43:51.121  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875145
+12-29 15:43:51.149   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:43:51.149   336   336 I android.hardware.vibrator-service.example: Vibrator on for timeoutMs: 280
+12-29 15:43:51.149   336   336 I android.hardware.vibrator-service.example: Vibrator set amplitude: 1
+12-29 15:43:51.205   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(1)
+12-29 15:43:51.219  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin_model_config_no_about_movie_or_location_share_grammar_2019060600.pb_1565913559556
+12-29 15:43:51.219  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin_model_config_no_about_movie_or_location_share_grammar_2019060600.pb_1565913559556)
+12-29 15:43:51.229  1452  1728 I ShortcutsDataManager: AbstractContentDataManager.importRecords():312 importRecords() : Success : Count = 0
+12-29 15:43:51.229  1452  1728 I ShortcutsDataManager: AbstractContentDataManager.importContentData():262 importContentData() : Ending import process
+12-29 15:43:51.243  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875146
+12-29 15:43:51.244  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/AboutEntity_android.far_1565913559556
+12-29 15:43:51.244  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/AboutEntity_android.far_1565913559556)
+12-29 15:43:51.254  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Weather_android.far_1565913559556
+12-29 15:43:51.254  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Weather_android.far_1565913559556)
+12-29 15:43:51.262  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875147
+12-29 15:43:51.264  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin_model_config_with_scripted_reply_2019071500.pb_1565913559556
+12-29 15:43:51.264  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin_model_config_with_scripted_reply_2019071500.pb_1565913559556)
+12-29 15:43:51.271  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875148
+12-29 15:43:51.311  1452  1452 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():128 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-29 15:43:51.312  1452  1452 I AndroidIME: AbstractIme.onActivate():84 LatinIme.onActivate() : EditorInfo = Package = pl.magazyn.foto : Type = Text : Learning = Disable : Suggestion = Show : AutoCorrection = Enable : Microphone = Show : NoPersonalizedLearning = Disable : AutoStartVoiceInput = Disable, IncognitoMode = false
+12-29 15:43:51.312  1452  1452 I Delight5Facilitator: Delight5Facilitator.initializeForIme():561 initializeForIme() : Locale = [en_US], layout = qwerty
+12-29 15:43:51.312  1452  1452 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.cancelShutdown():55 cancelShutdown()
+12-29 15:43:51.312  1452  1452 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.syncLanguagePacks():67 syncLanguagePacks()
+12-29 15:43:51.313  1452  1452 I KeyboardWrapper: KeyboardWrapper.consumeEvent():264 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-29 15:43:51.314  1452  6107 I SpeechFactory: SpeechRecognitionFactory.maybeScheduleAutoPackDownloadForFallback():160 maybeScheduleAutoPackDownloadForFallback()
+12-29 15:43:51.314  1452  6107 I FallbackOnDeviceRecognitionProvider: FallbackOnDeviceRecognitionProvider.maybeScheduleAutoPackDownload():197 maybeScheduleAutoPackDownload() for language tag en-US
+12-29 15:43:51.332  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875149
+12-29 15:43:51.411  1452  1452 W KeyboardModeManager: KeyboardModeManager.setInputView():302 setInputView() : inputView = com.google.android.apps.inputmethod.libs.framework.core.InputView{f0ce468 V.E...... ......ID 0,0-1080,2063}
+12-29 15:43:51.411  1452  1452 I ConversationToQueryExtension: ConversationToQueryExtension.isEnabledForHostApp():252 Conv2Query not enabled due to current app [pl.magazyn.foto] not in whitelist
+12-29 15:43:51.411  1452  1452 I ConversationToQueryExtension: ConversationToQueryExtension.onActivate():162 onActivate() : Disabled by unsupported host app
+12-29 15:43:51.412  1452  1452 I VoiceImeExtension: VoiceImeExtension.shouldStartVoiceInputAutomatically():336 No private IME option set to start voice input.
+12-29 15:43:51.435   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:43:51.488  1452  1728 I PersonalLanguageModelUpdater: PersonalLanguageModelUpdater$UpdateOperation.performInternal():160 run() : Added 0 words and 0 shortcuts
+12-29 15:43:51.488  1452  1728 I DynamicLanguageModelOperation: DynamicLanguageModelOperation.perform():37 perform() : 4 : coc : Completed
+12-29 15:43:51.499  5874  7168 D AudioTrack: stop(49): called with 17572 frames delivered
+12-29 15:43:51.513   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(2)
+12-29 15:43:51.524  1452  2108 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():578 loadLanguageModel() : 4, version [n/a]
+12-29 15:43:51.525  1452  2108 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():616 Loaded dynamic LM 4.en
+12-29 15:43:51.568  1452  1452 W InputContextProxy: InputContextProxy.applyClientDiffInternal():832 Ignore [FetchSuggestions] diff due to stale request: 48<49, inputStateId=38, lastInputStateId=37
+12-29 15:43:51.569  1452  1452 I ShortcutsDataManager: AbstractContentDataManager$ImportContentTask.onPostExecute():233 onPostExecute() : Result = [2,0]
+12-29 15:43:51.569  1452  1452 I ShortcutsDataManager: ShortcutsDataManager.onImportFinished():99 onImportFinished() : Result = 2 : Count = 0
+12-29 15:43:51.644  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/SpamClassification_android.far_1565913559556
+12-29 15:43:51.644  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/SpamClassification_android.far_1565913559556)
+12-29 15:43:51.645  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/MovieName_android.far_1565913559556
+12-29 15:43:51.645  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/MovieName_android.far_1565913559556)
+12-29 15:43:51.685  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:51.704  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875150
+12-29 15:43:51.705  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_no_about_movie_or_location_share_grammar_2019060600.pb_1565913559556
+12-29 15:43:51.705  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_no_about_movie_or_location_share_grammar_2019060600.pb_1565913559556)
+12-29 15:43:51.732   495  1635 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:51.736  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875152
+12-29 15:43:51.826  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875151
+12-29 15:43:51.873  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_with_scripted_reply_2019071500.pb_1565913559556
+12-29 15:43:51.873  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_with_scripted_reply_2019071500.pb_1565913559556)
+12-29 15:43:51.940  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/SharePhoneNumber_android.far_1565913559556
+12-29 15:43:51.940  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/SharePhoneNumber_android.far_1565913559556)
+12-29 15:43:52.025   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:43:52.025  7171  7171 I Gralloc4: mapper 4.x is not supported
+12-29 15:43:52.035  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875153
+12-29 15:43:52.050  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/SendPaymentRequest_android.far_1565913559556
+12-29 15:43:52.050  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/SendPaymentRequest_android.far_1565913559556)
+12-29 15:43:52.068  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875155
+12-29 15:43:52.086  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875154
+12-29 15:43:52.101  7171  7171 D HostConnection: createUnique: call
+12-29 15:43:52.101  7171  7171 D HostConnection: HostConnection::get() New Host Connection established 0x70085098cd90, tid 7171
+12-29 15:43:52.169  7171  7171 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:43:52.179  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/DuoCall_android.far_1565913559556
+12-29 15:43:52.179  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/DuoCall_android.far_1565913559556)
+12-29 15:43:52.209  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875156
+12-29 15:43:52.209  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin.pb_1565913559556
+12-29 15:43:52.209  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin.pb_1565913559556)
+12-29 15:43:52.210  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ReminderClassification_android.far_1565913559556
+12-29 15:43:52.210  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ReminderClassification_android.far_1565913559556)
+12-29 15:43:52.225  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875158
+12-29 15:43:52.227  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875157
+12-29 15:43:52.237  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/FindMovies_android.far_1565913559556
+12-29 15:43:52.237  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/FindMovies_android.far_1565913559556)
+12-29 15:43:52.249  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ScriptedReply_android.far_1565913559556
+12-29 15:43:52.249  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ScriptedReply_android.far_1565913559556)
+12-29 15:43:52.287  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875160
+12-29 15:43:52.288  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/assistant_templates.pb_1565913559556
+12-29 15:43:52.288  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/assistant_templates.pb_1565913559556)
+12-29 15:43:52.304   495  1635 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:52.417  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875161
+12-29 15:43:52.435  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/AboutRestaurant_android.far_1565913559556
+12-29 15:43:52.435  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/AboutRestaurant_android.far_1565913559556)
+12-29 15:43:52.463  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875159
+12-29 15:43:52.471  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin_model_config_no_about_movie_grammar_2019060600.pb_1565913559556
+12-29 15:43:52.471  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/model_based_provider_configs_pumpkin_model_config_no_about_movie_grammar_2019060600.pb_1565913559556)
+12-29 15:43:52.552  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875162
+12-29 15:43:52.568  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Gif_android.far_1660064605222
+12-29 15:43:52.628  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/Gif_android.far_1660064605222)
+12-29 15:43:52.645  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875163
+12-29 15:43:52.657  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875164
+12-29 15:43:52.882  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/AboutMovie_android.far_1565913559556
+12-29 15:43:52.892  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/AboutMovie_android.far_1565913559556)
+12-29 15:43:52.896  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/UpdateContact_android.far_1565913559556
+12-29 15:43:52.896  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/UpdateContact_android.far_1565913559556)
+12-29 15:43:52.908  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875165
+12-29 15:43:52.909  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875166
+12-29 15:43:52.910  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/suggestion_templates_delivery_dining_no_movies_20200317.pb_1584744512700
+12-29 15:43:52.910  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/suggestion_templates_delivery_dining_no_movies_20200317.pb_1584744512700)
+12-29 15:43:52.941  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875167
+12-29 15:43:52.942  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/suggestion_templates_wolfgang_20220601.pb_1654197847332
+12-29 15:43:52.942  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/suggestion_templates_wolfgang_20220601.pb_1654197847332)
+12-29 15:43:52.948  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/suggestion_templates.pb_1629397752516
+12-29 15:43:52.948  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/suggestion_templates.pb_1629397752516)
+12-29 15:43:52.955  6220  6352 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 65, <2: 183, <4: 94, <8: 146, <16: 221, <32: 279, <64: 225, <128: 211, <256: 83, <512: 25, <1024: 2, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-29 15:43:53.005   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:53.005   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:53.008   495  1635 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:53.064  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875168
+12-29 15:43:53.064  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875169
+12-29 15:43:53.196  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/suggestion_templates_no_dining_movies_20200317.pb_1629482891038
+12-29 15:43:53.196  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/suggestion_templates_no_dining_movies_20200317.pb_1629482891038)
+12-29 15:43:53.206  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875170
+12-29 15:43:53.297  6220  6844 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ShareLocationContinuation_android.far_1635555498975
+12-29 15:43:53.297  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ShareLocationContinuation_android.far_1635555498975)
+12-29 15:43:53.360  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_location_sharing_20210810_experiment.pb_1629397752516
+12-29 15:43:53.360  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/pumpkin_model_config_location_sharing_20210810_experiment.pb_1629397752516)
+12-29 15:43:53.365  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875171
+12-29 15:43:53.367  7176  7178 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:53.370  6220  7035 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ShareLocationReply_android.far_1635555498975
+12-29 15:43:53.370  6220  7035 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/smart_actions_grammars/ShareLocationReply_android.far_1635555498975)
+12-29 15:43:53.374  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875172
+12-29 15:43:53.377  6220  6844 D abkp    : Starting download: https://www.gstatic.com/android/text_classifier/s/v903/en.fb
+12-29 15:43:53.377  6220  6844 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/android/text_classifier/s/v903/en.fb)
+12-29 15:43:53.379  1577  2859 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/Download/16_juz_jest_w_bazie.png flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 15:43:53.407  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875173
+12-29 15:43:53.425  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875189
+12-29 15:43:53.488   495  1640 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:53.495  1452  1452 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltip():130 dismissTooltip(): tooltip with id inline_suggestion_tooltip not found in tooltipManager.
+12-29 15:43:53.495  1452  1452 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltip():130 dismissTooltip(): tooltip with id inline_suggestion_tooltip not found in tooltipManager.
+12-29 15:43:53.497  1452  1452 I KeyboardWrapper: KeyboardWrapper.consumeEvent():264 Skip consuming an event as current keyboard is deactivated (state=0, keyboard existence=true)
+12-29 15:43:53.497  1452  1452 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdown():77 shutdown()
+12-29 15:43:53.498  1452  1452 I AndroidIME: AbstractIme.onDeactivate():161 LatinIme.onDeactivate()
+12-29 15:43:53.501  1452  1452 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-29 15:43:53.527   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(11)
+12-29 15:43:53.578  6220  6872 D abkp    : Starting download: https://www.gstatic.com/messages/smarts/calendar_appointment_grammar/combined_pumpkin_config_appointment.pb_1599605151296
+12-29 15:43:53.578  6220  6872 V abkp    : Is http uri, downloading (uri: https://www.gstatic.com/messages/smarts/calendar_appointment_grammar/combined_pumpkin_config_appointment.pb_1599605151296)
+12-29 15:43:53.703  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:53.742  1577  2859 W ModernMediaScanner: Failed to visit /sdcard/Download/16_juz_jest_w_bazie.png: java.nio.file.AccessDeniedException: /sdcard/Download/16_juz_jest_w_bazie.png
+12-29 15:43:53.743  1577  2859 I MediaProvider: Scanned internal due to REASON_DEMAND, found 0 items in 357ms, 0 inserts 0 updates 0 deletes
+12-29 15:43:53.754  1452  1468 W putmethod.lati: Suspending all threads took: 93.841ms
+12-29 15:43:53.372  1577  1577 W com.google.android.providers.media.module: type=1400 audit(0.0:260): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=22387 scontext=u:r:mediaprovider_app:s0:c162,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.google.android.providers.media.module
+12-29 15:43:54.047  6220  6263 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_network_usage_monitor.xml: [<1: 6, <2: 16, <4: 22, <8: 17, <16: 23, <32: 41, <64: 33, <128: 18, <256: 7, <512: 3, <1024: 1, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-29 15:43:54.064  1577  2859 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/Download/16_juz_jest_w_bazie.png flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService }
+12-29 15:43:54.071   495   530 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-29 15:43:54.091  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@1d33e7e in: PAUSED
+12-29 15:43:54.091  5874  5874 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=pl.magazyn.skaner.MainActivity@1d33e7e
+12-29 15:43:54.098   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 29, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-29 15:43:54.098   418   418 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=29)
+12-29 15:43:54.238   418   418 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-29 15:43:54.298  6220  6234 I .apps.messagin: ThreadFlipBegin blocked for 71.703ms
+12-29 15:43:54.421   495   530 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-29 15:43:54.619   495  1734 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:54.675  1144  1144 W .gms.persisten: Long monitor contention with owner GoogleLocationService (2812) at void bggj.run()(:11) waiters=0 in void com.google.android.location.internal.server.GoogleLocationChimeraService.a(android.content.Intent, boolean) for 377ms
+12-29 15:43:54.827   307   357 W hw-IPCThreadState: All binder threads in pool (4 threads) busy for 158 ms
+12-29 15:43:54.858  6220  6352 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.google.android.apps.messaging/shared_prefs/gms_icing_mdd_shared_files.xml: [<1: 65, <2: 183, <4: 94, <8: 146, <16: 221, <32: 281, <64: 227, <128: 213, <256: 83, <512: 25, <1024: 3, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-29 15:43:55.007  7135  7154 I gearhead:share: Waiting for a blocking GC ProfileSaver
+12-29 15:43:55.049  1144  1144 W .gms.persisten: Long monitor contention with owner GoogleLocationService (2812) at void bggi.run()(:27) waiters=0 in void com.google.android.location.internal.server.GoogleLocationChimeraService.a(android.content.Intent, boolean) for 370ms
+12-29 15:43:55.127  5874  5874 D SurfaceViewImpl: Surface destroyed.
+12-29 15:43:55.146  5874  5874 D SurfaceViewImpl: Surface closed androidx.camera.core.SurfaceRequest@fd10c71
+12-29 15:43:55.146  5874  5874 D DeferrableSurface: surface closed,  useCount=2 closed=true androidx.camera.core.SurfaceRequest$2@e32ea56
+12-29 15:43:55.162   355   355 E Layer   : [Surface(name=Task=73)/@0x7a64c77 - animation-leash#0] No local sync point found
+12-29 15:43:55.162   355   355 E Layer   : [Surface(name=Task=73)/@0x7a64c77 - animation-leash#0] No local sync point found
+12-29 15:43:55.162   355   355 E Layer   : [Surface(name=Task=1)/@0xff31e78 - animation-leash#0] No local sync point found
+12-29 15:43:55.162   355   355 E Layer   : [Surface(name=Task=1)/@0xff31e78 - animation-leash#0] No local sync point found
+12-29 15:43:55.196  7135  7154 I gearhead:share: WaitForGcToComplete blocked ProfileSaver on ClassLinker for 188.963ms
+12-29 15:43:55.223  1900  2226 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 15:43:55.239   495  5990 D HostConnection: HostConnection::get() New Host Connection established 0x7bf97e178f90, tid 5990
+12-29 15:43:55.421   495  5990 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:43:55.457  1900  2275 W LocationOracle: No location history returned by ContextManager
+12-29 15:43:55.505  1144  2872 W GCoreFlp: No location to return for getLastLocation()
+12-29 15:43:55.558   495  5990 D EGL_emulation: eglCreateContext: 0x7bf96e21ee10: maj 3 min 0 rcv 3
+12-29 15:43:55.566   495  5990 D EGL_emulation: eglMakeCurrent: 0x7bf96e21ee10: ver 3 0 (tinfo 0x7bf90e2bfca0) (first time)
+12-29 15:43:55.574  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use cases [androidx.camera.core.Preview-e2dcf8a0-4746-4ee6-8c64-773ebe914a9e226830718, androidx.camera.core.ImageAnalysis-ee1442b2-301f-4779-a9cf-4200a5493b4f164314847] now DETACHED for camera
+12-29 15:43:55.574  5874  5917 D UseCaseAttachState: All use case: [] for camera: 1
+12-29 15:43:55.574  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:43:55.578  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state OPENED
+12-29 15:43:55.578  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:55.578  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:55.579  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Closing camera.
+12-29 15:43:55.579  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: OPENED --> CLOSING
+12-29 15:43:55.579  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:43:55.579  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:43:55.579  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:55.579  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         CLOSING
+12-29 15:43:55.579  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:55.579  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:43:55.579  5874  5917 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-29 15:43:55.579  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-29 15:43:55.579  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:43:55.580  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state CLOSING
+12-29 15:43:55.580  5874  5917 D CaptureSession: onSessionFinished()
+12-29 15:43:55.586   297  5957 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-29 15:43:55.623  1900  1948 I earchbox:searc: CollectorTransition concurrent copying GC freed 23065(1120KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 10210KB/19MB, paused 20us total 1.487s
+12-29 15:43:55.632  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@1d33e7e in: STOPPED
+12-29 15:43:55.639  1900  1900 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-29 15:43:55.643  5874  5874 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=pl.magazyn.skaner.MainActivity@1d33e7e
+12-29 15:43:55.644  5874  5874 D DeferrableSurface: surface closed,  useCount=0 closed=true androidx.camera.core.processing.SurfaceEdge$SettableSurface@8c65f8a
+12-29 15:43:55.644  5874  5874 D DeferrableSurface: Surface terminated[total_surfaces=2, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@8c65f8a}
+12-29 15:43:55.644  5874  5874 D DeferrableSurface: use count-1,  useCount=1 closed=true androidx.camera.core.SurfaceRequest$2@e32ea56
+12-29 15:43:55.645  5874  5874 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@3ca9d73
+12-29 15:43:55.651  1900  2226 I TngMinusOneSync: Syncing TNG:-1
+12-29 15:43:55.659  1900  2274 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-29 15:43:55.686  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@1d33e7e in: DESTROYED
+12-29 15:43:55.686  5874  5874 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-29 15:43:55.689  5874  5894 I TestRunner: finished: ze_w_trybie_nowy_produkt_znany_kod_pokazuje_ze_jest_w_bazie_i_pozwala_edytowac(pl.magazyn.skaner.FlowTest)

@@ -1,0 +1,4 @@
+--------- beginning of kernel
+--------- beginning of system
+--------- beginning of main
+12-29 15:49:03.064  5874  5894 I System.out: KOD: 5900084266345@Rect(99, 77 - 688, 562)

@@ -1,0 +1,470 @@
+12-29 15:43:28.697  5874  5894 I TestRunner: started: za_edycja_bez_zmian_i_blad_pobrania_danych(pl.magazyn.skaner.FlowTest)
+12-29 15:43:28.702   421  5465 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (64) samples:
+12-29 15:43:28.702   421  5465 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 15:43:28.702   421  5465 I CameraLatencyHistogram:      31.25   1.56   7.81   4.69   1.56   10.94   3.12   1.56   3.12   34.38 (%)
+12-29 15:43:28.721  5874  5894 I GrantPermissionCallable: Permission: android.permission.CAMERA is already granted!
+12-29 15:43:28.731  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875460
+12-29 15:43:28.732  5874  5894 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 15:43:28.733  1452  1728 I PersonalLanguageModelUpdater: PersonalLanguageModelUpdater$UpdateOperation.performInternal():160 run() : Added 0 words and 0 shortcuts
+12-29 15:43:28.733  1452  1728 I DynamicLanguageModelOperation: DynamicLanguageModelOperation.perform():37 perform() : 4 : coc : Completed
+12-29 15:43:28.733  1452  1452 I ShortcutsDataManager: AbstractContentDataManager$ImportContentTask.onPostExecute():233 onPostExecute() : Result = [2,0]
+12-29 15:43:28.733  1452  1452 I ShortcutsDataManager: ShortcutsDataManager.onImportFinished():99 onImportFinished() : Result = 2 : Count = 0
+12-29 15:43:28.734  1452  2108 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():578 loadLanguageModel() : 4, version [n/a]
+12-29 15:43:28.734  1452  2108 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():616 Loaded dynamic LM 4.en
+12-29 15:43:28.735   421  5465 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (64) samples:
+12-29 15:43:28.735   421  5465 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-29 15:43:28.735   421  5465 I CameraLatencyHistogram:      84.38   4.69   1.56   0.00   0.00   0.00   0.00   1.56   0.00   7.81 (%)
+12-29 15:43:28.735   421  5465 I Camera3-Device: disconnectImpl: X
+12-29 15:43:28.735   421  5465 I CameraService: disconnect: Disconnected client for camera 1 for PID 5874
+12-29 15:43:28.736  5874  5891 W pl.magazyn.fot: Long monitor contention with owner CameraX-core_camera_0 (5917) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1326) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 269ms
+12-29 15:43:28.753  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:28.754  5874  5917 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.SurfaceRequest$2@af6fb62
+12-29 15:43:28.754  5874  5917 D DeferrableSurface: Surface no longer in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@af6fb62}
+12-29 15:43:28.754  5874  5917 D DeferrableSurface: Surface terminated[total_surfaces=1, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@af6fb62}
+12-29 15:43:28.754  5874  5874 D SurfaceViewImpl: Safe to release surface.
+12-29 15:43:28.754  5874  5917 D DeferrableSurface: use count-1,  useCount=0 closed=true androidx.camera.core.impl.ImmediateSurface@fda0d4f
+12-29 15:43:28.754  5874  5917 D DeferrableSurface: Surface no longer in use[total_surfaces=1, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@fda0d4f}
+12-29 15:43:28.754  5874  5917 D DeferrableSurface: Surface terminated[total_surfaces=0, used_surfaces=0](androidx.camera.core.impl.ImmediateSurface@fda0d4f}
+12-29 15:43:28.754  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} CameraDevice.onClosed()
+12-29 15:43:28.754  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: CLOSING --> INITIALIZED
+12-29 15:43:28.755  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:43:28.755  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:43:28.755  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:28.755  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         CLOSED
+12-29 15:43:28.755  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:28.755  5874  5917 D CameraStateRegistry: Open count: 0 (Max allowed: 1)
+12-29 15:43:28.755  5874  5917 D CameraStateMachine: New public camera state CameraState{type=CLOSED, error=null} from CLOSED and null
+12-29 15:43:28.755  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSED, error=null}
+12-29 15:43:28.775   495   530 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-29 15:43:28.777  6220  6844 D abkp    : Starting download: https://c.tenor.com/aV6WH87Q80AAAAAk/grim-sad.gif
+12-29 15:43:28.777  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/aV6WH87Q80AAAAAk/grim-sad.gif)
+12-29 15:43:28.830  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875461
+12-29 15:43:28.853  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@c301405 in: PRE_ON_CREATE
+12-29 15:43:28.853  5874  5874 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-29 15:43:28.880  6220  6872 D abkp    : Starting download: https://c.tenor.com/9bXcn-vZ28UAAAAk/happy-party.gif
+12-29 15:43:28.880  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/9bXcn-vZ28UAAAAk/happy-party.gif)
+12-29 15:43:28.977  6220  6843 D abkp    : Starting download: https://c.tenor.com/NMeS27y8gQIAAAAk/lauilustra-cuchi.gif
+12-29 15:43:28.977  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/NMeS27y8gQIAAAAk/lauilustra-cuchi.gif)
+12-29 15:43:28.982  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 15:43:28.989  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:43:28.992  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875462
+12-29 15:43:28.994  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875463
+12-29 15:43:28.995  6220  6844 D abkp    : Starting download: https://c.tenor.com/gwSzzjV-lkYAAAAk/%E0%A4%B8%E0%A5%8B%E0%A4%AF%E0%A4%BE%E0%A4%B9%E0%A5%81%E0%A4%86-%E0%A4%B8%E0%A5%8B%E0%A4%A8%E0%A5%87%E0%A4%95%E0%A4%BE%E0%A4%B8%E0%A4%AE%E0%A4%AF.gif
+12-29 15:43:28.995  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/gwSzzjV-lkYAAAAk/%E0%A4%B8%E0%A5%8B%E0%A4%AF%E0%A4%BE%E0%A4%B9%E0%A5%81%E0%A4%86-%E0%A4%B8%E0%A5%8B%E0%A4%A8%E0%A5%87%E0%A4%95%E0%A4%BE%E0%A4%B8%E0%A4%AE%E0%A4%AF.gif)
+12-29 15:43:29.017  6220  6872 D abkp    : Starting download: https://c.tenor.com/zS4jcQ90picAAAAk/roses-heart-heart.gif
+12-29 15:43:29.017  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/zS4jcQ90picAAAAk/roses-heart-heart.gif)
+12-29 15:43:29.026  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@c301405 in: CREATED
+12-29 15:43:29.026  5874  5874 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=pl.magazyn.skaner.MainActivity@c301405
+12-29 15:43:29.028  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@c301405 in: STARTED
+12-29 15:43:29.029  5874  5874 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=pl.magazyn.skaner.MainActivity@c301405
+12-29 15:43:29.029  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@c301405 in: RESUMED
+12-29 15:43:29.029  5874  5874 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=pl.magazyn.skaner.MainActivity@c301405
+12-29 15:43:29.031  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875464
+12-29 15:43:29.040  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:29.041  5874  5874 I chatty  : uid=10167(pl.magazyn.foto) identical 2 lines
+12-29 15:43:29.041  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:29.043  5874  5874 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd to no compatible HDR dynamic ranges.
+12-29 15:43:29.043  5874  5874 D DynamicRangeResolver: DynamicRange@d60548c{encoding=UNSPECIFIED, bitDepth=0}
+12-29 15:43:29.043  5874  5874 D DynamicRangeResolver: ->
+12-29 15:43:29.043  5874  5874 D DynamicRangeResolver: DynamicRange@24185bf{encoding=SDR, bitDepth=8}
+12-29 15:43:29.044  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:29.044  5874  5874 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@403c67c}
+12-29 15:43:29.045  5874  5874 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@904ce68}
+12-29 15:43:29.045  5874  5874 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@904ce68}
+12-29 15:43:29.045  5874  5874 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@904ce68
+12-29 15:43:29.045  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:29.052  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:29.079  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875465
+12-29 15:43:29.085  6220  6843 D abkp    : Starting download: https://c.tenor.com/j1bSL89nmtQAAAAk/heart-outline-heart.gif
+12-29 15:43:29.085  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/j1bSL89nmtQAAAAk/heart-outline-heart.gif)
+12-29 15:43:29.087  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:29.088  5874  5874 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@54505bd}
+12-29 15:43:29.089  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048 ACTIVE
+12-29 15:43:29.089  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:29.089  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769 ACTIVE
+12-29 15:43:29.089  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:29.090  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use cases [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] now ATTACHED
+12-29 15:43:29.090  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] for camera: 1
+12-29 15:43:29.091  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] for camera: 1
+12-29 15:43:29.092  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875466
+12-29 15:43:29.095  6220  6872 D abkp    : Starting download: https://c.tenor.com/6PGRP_LBimEAAAAk/heart-made-of-hearts-heart.gif
+12-29 15:43:29.095  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/6PGRP_LBimEAAAAk/heart-made-of-hearts-heart.gif)
+12-29 15:43:29.110  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875467
+12-29 15:43:29.111  6220  6843 D abkp    : Starting download: https://c.tenor.com/40JrkApuxQcAAAAk/sad-moneky-monkey.gif
+12-29 15:43:29.111  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/40JrkApuxQcAAAAk/sad-moneky-monkey.gif)
+12-29 15:43:29.112  6220  6844 D abkp    : Starting download: https://c.tenor.com/WZJgc1yrDv0AAAAk/zzzz-smiley-guy.gif
+12-29 15:43:29.112  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/WZJgc1yrDv0AAAAk/zzzz-smiley-guy.gif)
+12-29 15:43:29.112  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:43:29.116  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state INITIALIZED
+12-29 15:43:29.117  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Attempting to force open the camera.
+12-29 15:43:29.117  5874  5917 D CameraStateRegistry: tryOpenCamera(Camera@d131171[id=1]) [Available Cameras: 1, Already Open: false (Previous state: CLOSED)] --> SUCCESS
+12-29 15:43:29.117  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:43:29.117  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:43:29.117  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:29.117  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         OPENING
+12-29 15:43:29.117  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:29.117  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:43:29.117  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Opening camera.
+12-29 15:43:29.117  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-29 15:43:29.117  5874  5917 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-29 15:43:29.117  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-29 15:43:29.118  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] for camera: 1
+12-29 15:43:29.118   421  5465 I CameraService: CameraService::connect call (PID -1 "pl.magazyn.foto", camera ID 1) for HAL version default and Camera API version 2
+12-29 15:43:29.122   421  5465 I Camera2ClientBase: Camera 1: Opened. Client: pl.magazyn.foto (PID 5874, UID 10167)
+12-29 15:43:29.122   421  5465 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-29 15:43:29.126   421  5465 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 15:43:29.128   297   359 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-29 15:43:29.131  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875468
+12-29 15:43:29.140   495   543 E JavaBinder: *** Uncaught remote exception!  (Exceptions are not yet supported across processes.)
+12-29 15:43:29.140   495   543 E JavaBinder: java.lang.RuntimeException: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-29 15:43:29.140   495   543 E JavaBinder: 	at android.os.Parcel.writeException(Parcel.java:2158)
+12-29 15:43:29.140   495   543 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1178)
+12-29 15:43:29.140   495   543 E JavaBinder: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-29 15:43:29.140   495   543 E JavaBinder: Caused by: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-29 15:43:29.140   495   543 E JavaBinder: 	at com.android.server.pm.PackageManagerService$PackageManagerNative.getTargetSdkVersionForPackage(PackageManagerService.java:23980)
+12-29 15:43:29.140   495   543 E JavaBinder: 	at android.content.pm.IPackageManagerNative$Stub.onTransact(IPackageManagerNative.java:255)
+12-29 15:43:29.140   495   543 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1159)
+12-29 15:43:29.140   495   543 E JavaBinder: 	... 1 more
+12-29 15:43:29.140   297   359 W EmulatedRequestState: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-29 15:43:29.140   421  5465 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now NOT_AVAILABLE
+12-29 15:43:29.140   421  5465 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 15:43:29.141   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:43:29.141   297   359 D HostConnection: createUnique: call
+12-29 15:43:29.159   297   359 D HostConnection: HostConnection::get() New Host Connection established 0x7f7602025ed0, tid 359
+12-29 15:43:29.162  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875469
+12-29 15:43:29.120   297   297 W HwBinder:297_1: type=1400 audit(0.0:241): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:43:29.187  6220  6872 D abkp    : Starting download: https://c.tenor.com/kL--4XNSQboAAAAk/good-morning-smiley-guy.gif
+12-29 15:43:29.187  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/kL--4XNSQboAAAAk/good-morning-smiley-guy.gif)
+12-29 15:43:29.191  6220  6844 D abkp    : Starting download: https://c.tenor.com/We-LJKpRRuQAAAAk/sweet-dream-sweet-n-sassy.gif
+12-29 15:43:29.191  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/We-LJKpRRuQAAAAk/sweet-dream-sweet-n-sassy.gif)
+12-29 15:43:29.248  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875470
+12-29 15:43:29.249  6220  6843 D abkp    : Starting download: https://c.tenor.com/zF0I0F08nL0AAAAk/miss-you-unicorn-life.gif
+12-29 15:43:29.249  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/zF0I0F08nL0AAAAk/miss-you-unicorn-life.gif)
+12-29 15:43:29.253   297   359 D GCH_CameraDeviceSession: FindLibraryPaths: Unable to open directory /vendor/lib64/camera/capture_sessions/ (No such file or directory)
+12-29 15:43:29.253   297   359 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 0 physical cameras
+12-29 15:43:29.253   297   359 E FMQ     : grantorIdx must be less than 3
+12-29 15:43:29.253   297   359 E FMQ     : grantorIdx must be less than 3
+12-29 15:43:29.256   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:43:29.256  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875471
+12-29 15:43:29.259  6220  6872 D abkp    : Starting download: https://c.tenor.com/S5d_GAEzYf4AAAAk/need-coffee-unicorn-life.gif
+12-29 15:43:29.259  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/S5d_GAEzYf4AAAAk/need-coffee-unicorn-life.gif)
+12-29 15:43:29.259  5874  5874 D PreviewView: Surface requested by Preview.
+12-29 15:43:29.260  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875472
+12-29 15:43:29.261   297   359 D HostConnection: createUnique: call
+12-29 15:43:29.262   297   359 D HostConnection: HostConnection::get() New Host Connection established 0x7f76020267d0, tid 359
+12-29 15:43:29.265  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875473
+12-29 15:43:29.265  6220  6844 D abkp    : Starting download: https://c.tenor.com/6ur0xxTwWhQAAAAk/winter-joy-joypixels.gif
+12-29 15:43:29.265  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/6ur0xxTwWhQAAAAk/winter-joy-joypixels.gif)
+12-29 15:43:29.267   495   535 D ArtManagerInternalImpl: /data/misc/iorapd/pl.magazyn.foto/4/pl.magazyn.skaner.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-29 15:43:29.267   495   535 I ActivityTaskManager: Displayed pl.magazyn.foto/pl.magazyn.skaner.MainActivity: +491ms
+12-29 15:43:29.268   495   530 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-29 15:43:29.270  6220  6843 D abkp    : Starting download: https://c.tenor.com/W4NDYUEF33YAAAAk/so-cold-winter-joy.gif
+12-29 15:43:29.270  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/W4NDYUEF33YAAAAk/so-cold-winter-joy.gif)
+12-29 15:43:29.277   162   162 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=297 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-29 15:43:29.277   297   359 E GCH_HidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-29 15:43:29.277   297   359 E GCH_HidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-29 15:43:29.277   297   359 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-29 15:43:29.278   421  5465 E FMQ     : grantorIdx must be less than 3
+12-29 15:43:29.278   421  5465 E FMQ     : grantorIdx must be less than 3
+12-29 15:43:29.284  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048 ACTIVE
+12-29 15:43:29.285  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] for camera: 1
+12-29 15:43:29.286  5874  5874 D SurfaceViewImpl: Surface created.
+12-29 15:43:29.286  5874  5874 D SurfaceViewImpl: Surface changed. Size: 640x480
+12-29 15:43:29.286  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use case androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769 ACTIVE
+12-29 15:43:29.286  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] for camera: 1
+12-29 15:43:29.287  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} CameraDevice.onOpened()
+12-29 15:43:29.287  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: OPENING --> OPENED
+12-29 15:43:29.287  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:43:29.287  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:43:29.287  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:29.287  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         OPEN
+12-29 15:43:29.287  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:29.287  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:43:29.288  5874  5917 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-29 15:43:29.288  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-29 15:43:29.288  5874  5917 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] for camera: 1
+12-29 15:43:29.288  5874  5917 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] for camera: 1
+12-29 15:43:29.305  5874  5874 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false}
+12-29 15:43:29.305  5874  5874 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false} 640x480 false
+12-29 15:43:29.305  5874  5874 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 15:43:29.305  5874  5874 D SurfaceViewImpl: Surface set on Preview.
+12-29 15:43:29.344  5874  5917 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@27cbf0f] getSurface...done
+12-29 15:43:29.344  5874  5917 D CaptureSession: Opening capture session.
+12-29 15:43:29.357  5874  5917 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@904ce68
+12-29 15:43:29.357  5874  5917 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@54505bd}
+12-29 15:43:29.357  5874  5917 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@54505bd
+12-29 15:43:29.360   421  5465 W CameraDeviceClient: createSurfaceFromGbp: Camera 1 with consumer usage flag: 2304: Forcing asynchronous mode for stream
+12-29 15:43:29.360   421  5465 W CameraDeviceClient: createSurfaceFromGbp: Camera 1: Overriding format 0x4 to IMPLEMENTATION_DEFINED
+12-29 15:43:29.360   297   359 I GCH_HalUtils: ======== App stream configuration ========
+12-29 15:43:29.360   297   359 I GCH_HalUtils: == stream num: 2, operation_mode:0
+12-29 15:43:29.360   297   359 I GCH_HalUtils: ==== [0]stream_id 0, format 34, res 640x480, usage 2304, is_phy 0, phy_cam_id 0
+12-29 15:43:29.360   297   359 I GCH_HalUtils: ==== [1]stream_id 1, format 35, res 1280x720, usage 3, is_phy 0, phy_cam_id 0
+12-29 15:43:29.360   297   359 I GCH_HalUtils: ======== App stream configuration ========
+12-29 15:43:29.361   297   359 E libc    : Access denied finding property "persist.camera.hdrplus.disable"
+12-29 15:43:29.361   297   359 W GCH_HalUtils: IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+12-29 15:43:29.361   297   359 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-29 15:43:29.361   297   359 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-29 15:43:29.361   297   359 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 15:43:29.361   297   359 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 15:43:29.392  1900  3100 I PBSessionCacheImpl: Deleted sessionId[8358086929728795] from persistence.
+12-29 15:43:29.411  1900  2226 W SearchServiceCore: Abort, client detached.
+12-29 15:43:29.356   297   297 W HwBinder:297_1: type=1400 audit(0.0:242): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=523 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 15:43:29.417   421  5465 D Camera3-Device: Set real time priority for request queue thread (tid 7047)
+12-29 15:43:29.417  5874  5917 D CaptureSession: Attempting to send capture request onConfigured
+12-29 15:43:29.417  5874  5917 D CaptureSession: Issuing request for session.
+12-29 15:43:29.418  5874  5917 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-29 15:43:29.424  5874  5917 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-29 15:43:29.424  5874  5917 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-29 15:43:29.452   297   297 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:43:29.454   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 15:43:29.455   297   297 D HostConnection: createUnique: call
+12-29 15:43:29.457   297   297 D HostConnection: HostConnection::get() New Host Connection established 0x7f7602024010, tid 297
+12-29 15:43:29.470   297   297 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:43:29.497  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875474
+12-29 15:43:29.499  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875475
+12-29 15:43:29.503  6220  6872 D abkp    : Starting download: https://c.tenor.com/BU6Id0dkth0AAAAk/plate-of-cookies-winter-joy.gif
+12-29 15:43:29.503  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/BU6Id0dkth0AAAAk/plate-of-cookies-winter-joy.gif)
+12-29 15:43:29.507  6220  6843 D abkp    : Starting download: https://c.tenor.com/swimboPmdCwAAAAk/pine-tree-winter-joy.gif
+12-29 15:43:29.507  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/swimboPmdCwAAAAk/pine-tree-winter-joy.gif)
+12-29 15:43:29.512  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875476
+12-29 15:43:29.514  6220  6844 D abkp    : Starting download: https://c.tenor.com/yDVW5CG7J4wAAAAk/snowflakes-winter-joy.gif
+12-29 15:43:29.514  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/yDVW5CG7J4wAAAAk/snowflakes-winter-joy.gif)
+12-29 15:43:29.531  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875477
+12-29 15:43:29.534  6220  6872 D abkp    : Starting download: https://c.tenor.com/WQE-dtf0wYMAAAAk/snowman-winter-joy.gif
+12-29 15:43:29.534  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/WQE-dtf0wYMAAAAk/snowman-winter-joy.gif)
+12-29 15:43:29.540  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875478
+12-29 15:43:29.542   355   377 E SurfaceFlinger: setDesiredDisplayConfigSpecs: failed to call setDesiredDisplayConfigSpecs: -22
+12-29 15:43:29.542   495   530 E SurfaceFlinger: setDesiredDisplayConfigSpecs failed to transact: -22
+12-29 15:43:29.543  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875479
+12-29 15:43:29.548  6220  6843 D abkp    : Starting download: https://c.tenor.com/z31du6dLEKAAAAAk/happy-holidays-winter-joy.gif
+12-29 15:43:29.548  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/z31du6dLEKAAAAAk/happy-holidays-winter-joy.gif)
+12-29 15:43:29.559  6220  6844 D abkp    : Starting download: https://c.tenor.com/ejNjGg6pPOUAAAAk/hit-the-slopes-winter-joy.gif
+12-29 15:43:29.559  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/ejNjGg6pPOUAAAAk/hit-the-slopes-winter-joy.gif)
+12-29 15:43:29.703  5874  5917 D StreamStateObserver: Update Preview stream state to STREAMING
+12-29 15:43:29.704  5874  6008 I DynamiteModule: Considering local module com.google.mlkit.dynamite.barcode:10000 and remote module com.google.mlkit.dynamite.barcode:0
+12-29 15:43:29.704  5874  6008 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.barcode
+12-29 15:43:29.717  5874  5949 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 15:43:29.719  5874  5949 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 15:43:29.729  5874  5954 I tflite  : Replacing 43 out of 43 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for the whole graph.
+12-29 15:43:29.732  5874  5954 I tflite  : Replacing 42 out of 47 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 11 partitions for the whole graph.
+12-29 15:43:29.733  5874  5954 I native  : I0000 00:00:1798559009.733470    5954 oned_decoder_client.cc:695] barhopper::deep_learning::OnedDecoderClient is created successfully.
+12-29 15:43:29.764  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875480
+12-29 15:43:29.764  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875481
+12-29 15:43:29.768  6220  6872 D abkp    : Starting download: https://c.tenor.com/w4uWwZ9iX2wAAAAk/gift-winter-joy.gif
+12-29 15:43:29.768  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/w4uWwZ9iX2wAAAAk/gift-winter-joy.gif)
+12-29 15:43:29.773  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875482
+12-29 15:43:29.776  6220  6844 D abkp    : Starting download: https://c.tenor.com/m22-T3y9dfAAAAAk/happy-new-year-winter-joy.gif
+12-29 15:43:29.776  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/m22-T3y9dfAAAAAk/happy-new-year-winter-joy.gif)
+12-29 15:43:29.781  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875483
+12-29 15:43:29.783  6220  6872 D abkp    : Starting download: https://c.tenor.com/OS4Huujkfe4AAAAk/skiing-activity.gif
+12-29 15:43:29.783  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/OS4Huujkfe4AAAAk/skiing-activity.gif)
+12-29 15:43:29.789  6220  6843 D abkp    : Starting download: https://c.tenor.com/nxVJkH5xu50AAAAk/snowman-mattjoyceillustrator.gif
+12-29 15:43:29.789  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/nxVJkH5xu50AAAAk/snowman-mattjoyceillustrator.gif)
+12-29 15:43:30.011  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875484
+12-29 15:43:30.016  6220  6844 D abkp    : Starting download: https://c.tenor.com/DVE1UIx6yCsAAAAk/snowboarder-joypixels.gif
+12-29 15:43:30.016  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/DVE1UIx6yCsAAAAk/snowboarder-joypixels.gif)
+12-29 15:43:30.021  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875485
+12-29 15:43:30.040  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875486
+12-29 15:43:30.041  6220  6872 D abkp    : Starting download: https://c.tenor.com/W79Cr0btM78AAAAk/poultry-leg-food.gif
+12-29 15:43:30.041  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/W79Cr0btM78AAAAk/poultry-leg-food.gif)
+12-29 15:43:30.045  6220  6843 D abkp    : Starting download: https://c.tenor.com/yOLHzyXqVJEAAAAk/pie-food.gif
+12-29 15:43:30.045  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/yOLHzyXqVJEAAAAk/pie-food.gif)
+12-29 15:43:30.344  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875488
+12-29 15:43:30.347  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875487
+12-29 15:43:30.351  6220  6844 D abkp    : Starting download: https://c.tenor.com/DxCC30FfRJsAAAAk/turkey-nature.gif
+12-29 15:43:30.351  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/DxCC30FfRJsAAAAk/turkey-nature.gif)
+12-29 15:43:30.361  6220  6872 D abkp    : Starting download: https://c.tenor.com/EY4ovS3SJ44AAAAk/crying-face-people.gif
+12-29 15:43:30.361  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/EY4ovS3SJ44AAAAk/crying-face-people.gif)
+12-29 15:43:30.370  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875489
+12-29 15:43:30.374  6220  6843 D abkp    : Starting download: https://c.tenor.com/R5zMKrraD7sAAAAk/sleeping-face-people.gif
+12-29 15:43:30.374  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/R5zMKrraD7sAAAAk/sleeping-face-people.gif)
+12-29 15:43:30.378  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875490
+12-29 15:43:30.380  6220  6844 D abkp    : Starting download: https://c.tenor.com/GX5FqVE4-YQAAAAk/miss-you-i-miss-you-so-much.gif
+12-29 15:43:30.380  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/GX5FqVE4-YQAAAAk/miss-you-i-miss-you-so-much.gif)
+12-29 15:43:30.400  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875491
+12-29 15:43:30.401  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875492
+12-29 15:43:30.401  6220  6872 D abkp    : Starting download: https://c.tenor.com/3ZzzUmZFXxkAAAAk/cold-face-joypixels.gif
+12-29 15:43:30.401  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/3ZzzUmZFXxkAAAAk/cold-face-joypixels.gif)
+12-29 15:43:30.406  6220  6843 D abkp    : Starting download: https://c.tenor.com/K4Z_wFK-R9cAAAAk/christmas-tree-joypixels.gif
+12-29 15:43:30.406  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/K4Z_wFK-R9cAAAAk/christmas-tree-joypixels.gif)
+12-29 15:43:30.412  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875493
+12-29 15:43:30.421  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875494
+12-29 15:43:30.426  6220  6844 D abkp    : Starting download: https://c.tenor.com/VgCDirag6VcAAAAk/party-popper-joypixels.gif
+12-29 15:43:30.426  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/VgCDirag6VcAAAAk/party-popper-joypixels.gif)
+12-29 15:43:30.428  6220  6843 D abkp    : Starting download: https://c.tenor.com/E5IKLPPHqG8AAAAk/partying-face-joypixels.gif
+12-29 15:43:30.428  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/E5IKLPPHqG8AAAAk/partying-face-joypixels.gif)
+12-29 15:43:30.459  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875496
+12-29 15:43:30.474  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875495
+12-29 15:43:30.557  6220  6872 D abkp    : Starting download: https://c.tenor.com/KUV-lrktMvcAAAAk/snowman-joypixels.gif
+12-29 15:43:30.557  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/KUV-lrktMvcAAAAk/snowman-joypixels.gif)
+12-29 15:43:30.585  6220  6844 D abkp    : Starting download: https://c.tenor.com/Xi3spI3b5JYAAAAk/good-night.gif
+12-29 15:43:30.585  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/Xi3spI3b5JYAAAAk/good-night.gif)
+12-29 15:43:30.603  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875497
+12-29 15:43:30.623  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875498
+12-29 15:43:30.630  6220  6843 D abkp    : Starting download: https://c.tenor.com/sZqx1Zp7zr0AAAAk/good-night.gif
+12-29 15:43:30.630  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/sZqx1Zp7zr0AAAAk/good-night.gif)
+12-29 15:43:30.633  6220  6844 D abkp    : Starting download: https://c.tenor.com/NTOANzmVRsMAAAAk/hello-hi.gif
+12-29 15:43:30.633  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/NTOANzmVRsMAAAAk/hello-hi.gif)
+12-29 15:43:30.649  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875500
+12-29 15:43:30.654  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875499
+12-29 15:43:30.655  6220  6872 D abkp    : Starting download: https://c.tenor.com/MJRm596V0iYAAAAk/hello-hi.gif
+12-29 15:43:30.655  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/MJRm596V0iYAAAAk/hello-hi.gif)
+12-29 15:43:30.657  6220  6843 D abkp    : Starting download: https://c.tenor.com/6lqu7MQzVsUAAAAk/hello-hi.gif
+12-29 15:43:30.657  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/6lqu7MQzVsUAAAAk/hello-hi.gif)
+12-29 15:43:30.666  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875501
+12-29 15:43:30.667  6220  6844 D abkp    : Starting download: https://c.tenor.com/t_zIg_K72JgAAAAk/happy-smile.gif
+12-29 15:43:30.667  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/t_zIg_K72JgAAAAk/happy-smile.gif)
+12-29 15:43:30.677  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875502
+12-29 15:43:30.685  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875503
+12-29 15:43:30.795  6220  6872 D abkp    : Starting download: https://c.tenor.com/ZG6-t5u8DDgAAAAk/hey-hello.gif
+12-29 15:43:30.795  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/ZG6-t5u8DDgAAAAk/hey-hello.gif)
+12-29 15:43:30.797  6220  6843 D abkp    : Starting download: https://c.tenor.com/Zz5yHlMacSAAAAAk/hey-hello.gif
+12-29 15:43:30.797  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/Zz5yHlMacSAAAAAk/hey-hello.gif)
+12-29 15:43:30.811  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875504
+12-29 15:43:30.812  6220  6844 D abkp    : Starting download: https://c.tenor.com/3jT6INWMG9IAAAAk/sweet-dreams-goodnight.gif
+12-29 15:43:30.812  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/3jT6INWMG9IAAAAk/sweet-dreams-goodnight.gif)
+12-29 15:43:30.813  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875505
+12-29 15:43:30.831  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875506
+12-29 15:43:30.832  6220  6872 D abkp    : Starting download: https://c.tenor.com/4_JoGgHyajMAAAAk/sweet-dreams-goodnight.gif
+12-29 15:43:30.832  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/4_JoGgHyajMAAAAk/sweet-dreams-goodnight.gif)
+12-29 15:43:30.841  6220  6843 D abkp    : Starting download: https://c.tenor.com/uP5K0bDKVmQAAAAk/night-night-goodnight.gif
+12-29 15:43:30.841  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/uP5K0bDKVmQAAAAk/night-night-goodnight.gif)
+12-29 15:43:30.853  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875508
+12-29 15:43:30.854  6220  6844 D abkp    : Starting download: https://c.tenor.com/TNJpGq2142QAAAAk/snow-globe-travel.gif
+12-29 15:43:30.854  6220  6844 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/TNJpGq2142QAAAAk/snow-globe-travel.gif)
+12-29 15:43:30.855  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875507
+12-29 15:43:30.857  6220  6843 D abkp    : Starting download: https://c.tenor.com/_rP7fvDOV2AAAAAk/the-sims-the-sims4.gif
+12-29 15:43:30.857  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/_rP7fvDOV2AAAAAk/the-sims-the-sims4.gif)
+12-29 15:43:30.936   379  5464 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-29 15:43:30.936   379  5464 D AudioFlinger: Client defaulted notificationFrames to 882 for frameCount 1956
+12-29 15:43:30.940   379  5464 D AF::TrackHandle: OpPlayAudio: track:86 usage:1 not muted
+12-29 15:43:30.945  5874  5874 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 882 -> 1956
+12-29 15:43:30.945   379  5464 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:30.945   379  5464 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:30.949   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:43:30.949   495  1737 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:30.949   495  1737 I chatty  : uid=1000(system) Binder:495_16 identical 1 line
+12-29 15:43:30.950   495  1737 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:30.950   336   336 I android.hardware.vibrator-service.example: Vibrator on for timeoutMs: 60
+12-29 15:43:30.950   336   336 I android.hardware.vibrator-service.example: Vibrator set amplitude: 1
+12-29 15:43:30.978  5874  7051 D AudioTrack: stop(46): called with 2048 frames delivered
+12-29 15:43:31.017   336   336 I android.hardware.vibrator-service.example: Vibrator off
+12-29 15:43:31.115  1452  1452 I ShortcutsDataManager: ShortcutsDataManager.onContentChanged():89 onContentChanged()
+12-29 15:43:31.131   495  1640 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:31.138   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(22)
+12-29 15:43:31.166  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875510
+12-29 15:43:31.226  6220  6872 D abkp    : Starting download: https://c.tenor.com/OLs6cg5675cAAAAk/im-thankful-for-happy-thanksgiving.gif
+12-29 15:43:31.226  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/OLs6cg5675cAAAAk/im-thankful-for-happy-thanksgiving.gif)
+12-29 15:43:31.260  6220  6844 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875509
+12-29 15:43:31.294  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875511
+12-29 15:43:31.296   418   418 I perfetto: probes_producer.cc:329  Producer stop (id=25)
+12-29 15:43:31.298  6220  7035 D abkp    : Starting download: https://c.tenor.com/QPjF0-82sgQAAAAk/happy-hanukkah-menorah.gif
+12-29 15:43:31.298  6220  7035 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/QPjF0-82sgQAAAAk/happy-hanukkah-menorah.gif)
+12-29 15:43:31.363   420   420 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-29 15:43:31.376   420   420 I perfetto: ng_service_impl.cc:1948 Tracing session 25 ended, total sessions:0
+12-29 15:43:31.406  6220  6843 D abkp    : Starting download: https://c.tenor.com/o8Fg8s-74XUAAAAk/cheers-merry-christmas-eve.gif
+12-29 15:43:31.406  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/o8Fg8s-74XUAAAAk/cheers-merry-christmas-eve.gif)
+12-29 15:43:31.413   379   457 D AudioFlinger: mixer(0x780bc9fc2040) throttle end: throttle time(11)
+12-29 15:43:31.431  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875512
+12-29 15:43:31.547   418   418 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-29 15:43:31.583  6220  6872 D abkp    : Starting download: https://c.tenor.com/pLKpB7goR7wAAAAk/merry-christmas-dancing.gif
+12-29 15:43:31.583  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/pLKpB7goR7wAAAAk/merry-christmas-dancing.gif)
+12-29 15:43:31.648  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875513
+12-29 15:43:31.658  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875514
+12-29 15:43:31.661   495   530 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-29 15:43:31.679   420   420 I perfetto: ing_service_impl.cc:758 Configured tracing session 26, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-29 15:43:31.689  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@c301405 in: PAUSED
+12-29 15:43:31.689  5874  5874 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=pl.magazyn.skaner.MainActivity@c301405
+12-29 15:43:31.689  6220  7035 D abkp    : Starting download: https://c.tenor.com/Z_ddd7u8q0cAAAAk/merry-christmas-dancing.gif
+12-29 15:43:31.689  6220  7035 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/Z_ddd7u8q0cAAAAk/merry-christmas-dancing.gif)
+12-29 15:43:31.706  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875515
+12-29 15:43:31.715   418   418 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=26)
+12-29 15:43:31.753   418   418 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-29 15:43:31.904   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:31.904   379   449 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 15:43:31.904   495  1737 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:32.005   495   530 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-29 15:43:32.058  5964  5976 I gazyn.foto.tes: CollectorTransition concurrent copying GC freed 3241(220KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1994KB/3988KB, paused 21us total 401.636ms
+12-29 15:43:32.067  6220  6872 D abkp    : Starting download: https://c.tenor.com/t784Fy203h4AAAAk/merry-christmas-snow.gif
+12-29 15:43:32.067  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/t784Fy203h4AAAAk/merry-christmas-snow.gif)
+12-29 15:43:32.142  6220  7035 D abkp    : Starting download: https://c.tenor.com/BqjGdBESSY0AAAAk/happy-thanksgiving-thanksgiving.gif
+12-29 15:43:32.142  6220  7035 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/BqjGdBESSY0AAAAk/happy-thanksgiving-thanksgiving.gif)
+12-29 15:43:32.158  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875516
+12-29 15:43:32.172  6220  6843 D abkp    : Starting download: https://c.tenor.com/1Kqhr0EyU2cAAAAk/thanksgiving-happy-thanksgiving.gif
+12-29 15:43:32.172  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/1Kqhr0EyU2cAAAAk/thanksgiving-happy-thanksgiving.gif)
+12-29 15:43:32.218   495   531 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-29 15:43:32.220  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875518
+12-29 15:43:32.315  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875517
+12-29 15:43:32.359  6220  6872 D abkp    : Starting download: https://c.tenor.com/2cqZUvCW_HIAAAAk/happy-thankgiving-thanksgiving-dinner.gif
+12-29 15:43:32.359  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/2cqZUvCW_HIAAAAk/happy-thankgiving-thanksgiving-dinner.gif)
+12-29 15:43:32.360  1900  2226 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 15:43:32.367  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875519
+12-29 15:43:32.385  6220  7035 D abkp    : Starting download: https://c.tenor.com/dX8a-NhL_48AAAAk/food-coma-youtube.gif
+12-29 15:43:32.385  6220  7035 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/dX8a-NhL_48AAAAk/food-coma-youtube.gif)
+12-29 15:43:32.473   495  1720 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 15:43:32.474  6220  6872 D abkp    : Starting download: https://c.tenor.com/-cyCXLhWsLMAAAAk/dance-dancing.gif
+12-29 15:43:32.474  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/-cyCXLhWsLMAAAAk/dance-dancing.gif)
+12-29 15:43:32.548   495  1640 W system_server: Long monitor contention with owner android.anim (531) at void com.android.server.wm.TaskChangeNotificationController.forAllLocalListeners(com.android.server.wm.TaskChangeNotificationController$TaskStackConsumer, android.os.Message)(TaskChangeNotificationController.java:351) waiters=1 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, int, android.view.WindowManager$LayoutParams, int, int, int, int, long, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.view.DisplayCutout$ParcelableWrapper, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState, android.view.InsetsSourceControl[], android.graphics.Point, android.view.SurfaceControl) for 206ms
+12-29 15:43:32.555  1900  2232 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-29 15:43:32.588   495  5990 D HostConnection: HostConnection::get() New Host Connection established 0x7bf97e173350, tid 5990
+12-29 15:43:32.592  1900  1900 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-29 15:43:32.599  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Use cases [androidx.camera.core.Preview-5c2a8105-e8a0-4cb1-8bb7-db27acbf2bcd44148048, androidx.camera.core.ImageAnalysis-25cf316c-a0a9-4331-9c44-c02b46c252b3185725769] now DETACHED for camera
+12-29 15:43:32.599  5874  5917 D UseCaseAttachState: All use case: [] for camera: 1
+12-29 15:43:32.600  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:43:32.602  1900  2226 I TngMinusOneSync: Syncing TNG:-1
+12-29 15:43:32.640  1452  1452 I ShortcutsDataManager: AbstractContentDataManager.startImportContentTask():208 startImportContentTask()
+12-29 15:43:32.644  1452  1728 I ShortcutsDataManager: AbstractContentDataManager$ImportContentTask.doInBackground():222 doInBackground()
+12-29 15:43:32.644  1452  1728 I PersonalDictionaryDataHandler: PersonalDictionaryDataHandler.beginProcess():111 LanguageTags = [en-US]
+12-29 15:43:32.674  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state OPENED
+12-29 15:43:32.674  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:32.674  5874  5917 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 15:43:32.675  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Closing camera.
+12-29 15:43:32.675  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Transitioning camera internal state: OPENED --> CLOSING
+12-29 15:43:32.675  5874  5917 D CameraStateRegistry: Recalculating open cameras:
+12-29 15:43:32.675  5874  5917 D CameraStateRegistry: Camera                                       State
+12-29 15:43:32.675  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:32.675  5874  5917 D CameraStateRegistry: Camera@d131171[id=1]                         CLOSING
+12-29 15:43:32.675  5874  5917 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 15:43:32.675  5874  5917 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 15:43:32.675  5874  5917 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-29 15:43:32.675  5874  5917 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-29 15:43:32.675  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Resetting Capture Session
+12-29 15:43:32.675  5874  5917 D Camera2CameraImpl: {Camera@d131171[id=1]} Releasing session in state CLOSING
+12-29 15:43:32.675  5874  5917 D CaptureSession: onSessionFinished()
+12-29 15:43:32.675   495  5990 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 15:43:32.677   355   355 E Layer   : [Surface(name=Task=1)/@0xff31e78 - animation-leash#0] No local sync point found
+12-29 15:43:32.677   355   355 E Layer   : [Surface(name=Task=1)/@0xff31e78 - animation-leash#0] No local sync point found
+12-29 15:43:32.677   355   355 E Layer   : [Surface(name=Task=67)/@0x8958251 - animation-leash#0] No local sync point found
+12-29 15:43:32.677   355   355 E Layer   : [Surface(name=Task=67)/@0x8958251 - animation-leash#0] No local sync point found
+12-29 15:43:32.735   297   297 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-29 15:43:32.748  6220  7035 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875520
+12-29 15:43:32.756  6220  6872 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875521
+12-29 15:43:32.773   919   936 W System  : A resource failed to call release.
+12-29 15:43:32.773   919   936 I chatty  : uid=10153(com.google.android.apps.nexuslauncher) FinalizerDaemon identical 2 lines
+12-29 15:43:32.773   919   936 W System  : A resource failed to call release.
+12-29 15:43:32.791   297  5984 I GCH_CameraDeviceSession: NotifyErrorMessage: [sbc] Request 37 with stream (-1), return error code (2)
+12-29 15:43:32.796   297  5984 I GCH_CameraDeviceSession: NotifyBufferError: [sbc] Return Buffer Error Status for frame 37
+12-29 15:43:32.796   421  7047 E Camera3-Device: processCaptureResult_3_4: callback overlapped! waiting 1s...
+12-29 15:43:32.797  5874  5874 D SurfaceViewImpl: Surface destroyed.
+12-29 15:43:32.797  5874  5874 D SurfaceViewImpl: Surface closed androidx.camera.core.SurfaceRequest@dfe8d8b
+12-29 15:43:32.797  5874  5874 D DeferrableSurface: surface closed,  useCount=2 closed=true androidx.camera.core.SurfaceRequest$2@904ce68
+12-29 15:43:32.798  1452  1728 I ShortcutsDataManager: AbstractContentDataManager.importRecords():312 importRecords() : Success : Count = 0
+12-29 15:43:32.803  6220  6843 D abkp    : Starting download: https://c.tenor.com/uO7brRaIL1sAAAAk/happy-holidays-ho-ho-ho.gif
+12-29 15:43:32.803  6220  6843 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/uO7brRaIL1sAAAAk/happy-holidays-ho-ho-ho.gif)
+12-29 15:43:32.812  6220  6843 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798558875522
+12-29 15:43:32.835   495  5990 D EGL_emulation: eglCreateContext: 0x7bf96e254a20: maj 3 min 0 rcv 3
+12-29 15:43:32.869  6220  6872 D abkp    : Starting download: https://c.tenor.com/-bogOnQa-HgAAAAk/hanukkah-happy-hanukkah.gif
+12-29 15:43:32.869  6220  6872 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/-bogOnQa-HgAAAAk/hanukkah-happy-hanukkah.gif)
+12-29 15:43:32.889  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@c301405 in: STOPPED
+12-29 15:43:32.900  5874  5874 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=pl.magazyn.skaner.MainActivity@c301405
+12-29 15:43:32.901  5874  5874 D DeferrableSurface: surface closed,  useCount=0 closed=true androidx.camera.core.processing.SurfaceEdge$SettableSurface@403c67c
+12-29 15:43:32.901  5874  5874 D DeferrableSurface: Surface terminated[total_surfaces=2, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@403c67c}
+12-29 15:43:32.901  5874  5874 D DeferrableSurface: use count-1,  useCount=1 closed=true androidx.camera.core.SurfaceRequest$2@904ce68
+12-29 15:43:32.901  5874  5874 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@54505bd
+12-29 15:43:32.930  1452  1728 I ShortcutsDataManager: AbstractContentDataManager.importContentData():262 importContentData() : Ending import process
+12-29 15:43:32.947   495  5990 D EGL_emulation: eglMakeCurrent: 0x7bf96e254a20: ver 3 0 (tinfo 0x7bf90e2bfca0) (first time)
+12-29 15:43:32.986  6220  7035 D abkp    : Starting download: https://c.tenor.com/onl8zh2_RVQAAAAk/hanukkah-happy-hanukkah.gif
+12-29 15:43:32.986  6220  7035 V abkp    : Is http uri, downloading (uri: https://c.tenor.com/onl8zh2_RVQAAAAk/hanukkah-happy-hanukkah.gif)
+12-29 15:43:33.018  5874  5874 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@c301405 in: DESTROYED
+12-29 15:43:33.018  5874  5874 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-29 15:43:33.018  5874  5894 I TestRunner: finished: za_edycja_bez_zmian_i_blad_pobrania_danych(pl.magazyn.skaner.FlowTest)
