@@ -1,5 +1,89 @@
-﻿SKANER DO EXCELA v3.3.2 - INSTRUKCJA
+﻿SKANER 4 (aplikacja 4.0.0) - INSTRUKCJA
 
+CO NOWEGO: SKANER 4, NOWY WYGLĄD I SZYBSZA PRACA (aplikacja 4.0.0)
+====================================================================
+Odbiornik zostaje 3.3.3 (Odbiornik_PC_v3.3.3.zip) i skoroszyt v21 - NIC na komputerze nie trzeba wymieniać.
+Cała zmiana jest w aplikacji na telefonie. Wszystkie dotychczasowe funkcje są (skanowanie, Dodawanie / Usuwanie /
+Nowy produkt, Szukaj, Edytuj, Cofnij, przypisanie kodu, zerowanie stanów, Zapisz teraz, znajdź komputer w sieci).
+
+ 1. TO OSOBNA APLIKACJA "Skaner 4". Instaluje się OBOK starej "Skaner do Excela 3.3.2", niczego nie zastępuje.
+    Stara zostaje na telefonie (na wypadek problemów, np. przy spisie z natury). Używaj w danej chwili jednej z nich.
+    Przy pierwszym uruchomieniu Skanera 4 zezwól na aparat i wpisz od nowa: adres komputera ("Znajdź komputer w sieci"),
+    port 5599 i PIN (ustawienia starej aplikacji nie przechodzą do nowej).
+    Instalacja: otwórz plik Skaner_4.0.0.apk na telefonie, zezwól na instalację z tego źródła, przy ostrzeżeniu
+    Play Protect wybierz "Zainstaluj mimo to".
+
+ 2. KARTA PRODUKTU POKAZUJE SIĘ OD RAZU. Po zeskanowaniu kodu telefon bierze nazwę, stan, cenę i VAT ze swojej listy
+    produktów (tej samej, której używa Szukaj) i pokazuje kartę w ułamku sekundy. W tym czasie w tle pyta Excela
+    ("Sprawdzam w Excelu…"), czy to na pewno ten sam produkt, i poprawia stan na aktualny z Excela.
+    Karta od razu jest dostępna, ale ilość trafia do Excela dopiero po potwierdzeniu z komputera, że to DOKŁADNIE ten sam
+    produkt (ten sam wiersz, nazwa, jednostka i ten sam tryb). Jeśli lista na telefonie była nieaktualna (np. ktoś
+    zmienił bazę ręcznie) albo komputer wskazuje inny produkt, telefon pokazuje dane z Excela z dopiskiem
+    "Lista na telefonie była nieaktualna" i niczego nie zapisuje z poprzedniej karty.
+    Jeśli dotkniesz DODAJ, zanim Excel potwierdzi, telefon czeka ("Czekam na potwierdzenie z Excela…") i wyśle ilość dopiero po
+    potwierdzeniu.
+    Szybka karta działa, gdy: ilość wpisujesz na telefonie, Excel jest w trybie Dodawanie lub Usuwanie, komputer odpowiada
+    (zielone "Połączono") i telefon ma pobraną listę produktów. W innych sytuacjach (np. brak listy, nowy produkt)
+    działa jak dotąd: karta pojawia się po odpowiedzi komputera.
+
+ 3. ZAPIS W TLE. Po dotknięciu DODAJ / USUŃ karta od razu znika i można skanować następny produkt. Zapis w Excelu
+    trwa w tle, a wynik widać na liście "Ostatnie operacje" (u dołu ekranu) i w pasku nad kartą następnego produktu:
+      ⏳ zapisuję...      ✔ zapisano (z czasem, np. "· 0,3 s")      ⚠ nie zapisano / nie wiadomo, czy zapisano
+    Polecenia do komputera idą po kolei (jedno po drugim), więc kolejność jest zawsze zachowana.
+    Gdy Excel jest chwilowo zajęty (edycja komórki, okno), telefon sam ponawia zapis do 3 razy (co 0,7 s) -
+    to bezpieczne, bo przy "Excel zajęty" nic nie zostało wpisane.
+
+ 4. BŁĄD ZAPISU: OSOBNA KARTA, SKANOWANIE JEST WSTRZYMANE. Żeby nigdy nie pomylić produktów ani nie dopisać ilości
+    dwa razy, nieudany zapis pokazuje kartę, którą trzeba rozstrzygnąć:
+      - "NIE ZAPISANO" (czerwona): Excel odrzucił ilość albo był zajęty. Nic nie zostało wpisane. Przycisk
+        "PONÓW ZAPIS" ustawia ten sam produkt w Excelu od nowa (czyści stary kod, skanuje ponownie, sprawdza,
+        że to ten sam wiersz) i dopiero wtedy wysyła ilość. "Odrzuć" zamyka kartę i czyści kod w Excelu.
+      - "NIE WIEM, CZY ZAPISANO" (żółta): komputer nie odpowiedział na czas (np. Excel pokazał okno z pytaniem).
+        Telefon NIGDY nie ponawia takiego zapisu sam. Dotknij "SPRAWDŹ STAN W EXCELU": telefon pobiera świeży stan
+        produktu i porównuje go ze stanem sprzed operacji. Wyniki:
+          * stan = przed + ilość (albo przed - ilość): "Zapisano (po sprawdzeniu stanu...)" - nic więcej nie robisz;
+          * stan bez zmian: "Ilość NIE została zapisana" - można ponowić zapis;
+          * stan inny, niż powinien (ktoś zmienił go w międzyczasie): telefon NIE ponawia, prosi o sprawdzenie
+            Historii w Excelu i ewentualną poprawkę ręczną (Edytuj produkt).
+      - Brak odpowiedzi na sam skan (przed ilością): karta "BŁĄD", nic nie zapisano, kod jest czyszczony w Excelu.
+    Przycisk Wstecz nie zamyka karty błędu - trzeba ją rozstrzygnąć przyciskami.
+
+ 5. SZYBKIE ILOŚCI. Pod polem ilości są przyciski: dla sztuk 1, 2, 3, 5, 10, 12, 24; dla kg, g, l, m: 0,5, 1, 2, 5, 10.
+    Dotknięcie wpisuje ilość (nadal można użyć - / + albo klawiatury). Ułamki tylko dla kg, g, l, m, mb, jak dotąd.
+
+ 6. NOWY WYGLĄD. Ciemny motyw, duże przyciski, wyraźny przełącznik trybu (Dodawanie / Usuwanie / Nowy produkt),
+    dolny panel z ostatnimi operacjami, pasek postępu przy zapisie, dotknięcie obrazu ustawia ostrość.
+    Tryb przełącza się na ekranie od razu; wraca, jeśli komputer go nie przełączy.
+
+ 7. POMIAR CZASÓW (żebyśmy wiedzieli, co naprawdę trwa). Ustawienia > pod komunikatem połączenia: "Czas odpowiedzi
+    komputera (średnia)", np. "SCAN 210 ms (z 5)  ·  QTY 340 ms (z 4)  ·  PING 50 ms (z 12)" (średnia z ostatnich poleceń każdego rodzaju, w nawiasie liczba pomiarów) oraz numer wersji.
+    Przy każdej zapisanej operacji jest czas od dotknięcia DODAJ do potwierdzenia z Excela.
+    Jeśli coś nadal wydaje Ci się wolne, prześlij mi te liczby i czasy z okna odbiornika.
+
+CZEGO NIE ZROBIŁEM (celowo):
+ - Stałego połączenia telefon-komputer ani parowania kodem QR: przy obecnym protokole otwarcie połączenia trwa
+   milisekundy, a zmiana wymagałaby przebudowy odbiornika, której nie da się tu przetestować. Wrócimy do tego, gdy będą
+   liczby z punktu 7.
+ - Trybu szybkiego skanowania (automatyczne +1 po skanie) - tak ustaliliśmy.
+
+CO BYŁO, A CZEGO NIE SPRAWDZIŁEM:
+ - Sprawdzone automatycznie w chmurze: aplikacja się buduje; 53 testy jednostkowe (protokół, wyszukiwanie po kodzie, kolejka
+   poleceń z atrapą komputera) i 64 testy na emulatorze Androida z atrapą odbiornika (w tym: karta z listy, inny produkt niż
+   na liście, zatwierdzenie przed potwierdzeniem Excela, zajęty Excel i ponawianie, brak odpowiedzi, sprawdzanie stanu po
+   niepewnym zapisie, anulowanie, skanowanie następnego produktu w czasie zapisu) przeszły.
+ - NIE sprawdzone na prawdziwym telefonie, z prawdziwym Excelem i odbiornikiem na Twoim komputerze. Atrapa odbiornika
+   jest zbudowana na podstawie kodu odbiornika, ale to nie to samo. Makra VBA nadal nigdy nie były uruchomione w
+   prawdziwym Excelu.
+ - Szybkość: spodziewam się, że karta pojawia się natychmiast, ale ile trwa sam zapis w Excelu, zależy od Twojego
+   komputera. To jest niezmierzone, patrz punkt 7.
+ - Przed spisem z natury (31.12) wypróbuj Skaner 4 na kilku produktach (najlepiej na kopii pliku) i dopiero wtedy używaj
+   go do spisu. Gdyby cokolwiek budziło wątpliwości, wróć do starej aplikacji 3.3.2 - nadal jest na telefonie.
+ - Ta aplikacja jest podpisana kluczem zapisanym w publicznym repozytorium (jak poprzednie), czyli nie jest to
+   zabezpieczenie przed kimś, kto chciałby podstawić własną wersję - instaluj tylko plik od nas.
+
+
+POPRZEDNIE WERSJE (nadal obowiązują: odbiornik, skoroszyt, część techniczna)
+=====================================================================
 CO NOWEGO: SZYBKI WYBÓR PRODUKTU (aplikacja 3.3.2, odbiornik 3.3.3, skoroszyt v20)
 =================================================================================
 Wymień wszystkie trzy części: Skaner_do_Excela_v3.3.2.apk, Odbiornik_PC_v3.3.3.zip i Szablon_magazyn_skaner_v20.xlsm.
