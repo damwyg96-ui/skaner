@@ -1,4 +1,4 @@
-﻿SKANER FOTO 2.0.0 - cały Skaner 4 + rozpoznawanie produktu po zdjęciu opakowania
+﻿SKANER FOTO 2.1.0 - cały Skaner 4 + rozpoznawanie produktu po zdjęciu opakowania
 =================================================================================
 
 Co to jest
@@ -17,9 +17,9 @@ i NIE dodaje ilości sama. Po dotknięciu produktu dzieje się dokładnie to sam
 
 Instalacja i pierwsze uruchomienie
 ----------------------------------
-1. Zainstaluj Skaner_Foto_2.0.0.apk (Android może poprosić o zgodę na instalację z nieznanych źródeł).
+1. Zainstaluj Skaner_Foto_2.1.0.apk (Android może poprosić o zgodę na instalację z nieznanych źródeł).
    Aplikacja nazywa się „Skaner Foto”, ma niebieską ikonę i instaluje się OBOK Skanera 4 (nie zastępuje go).
-   Jeśli masz już „Skaner Foto 1.0.0” (uproszczoną wersję z poprzedniej paczki), ta wersja zainstaluje się na jej miejscu.
+   Jeśli masz już „Skaner Foto” w wersji 1.0.0 albo 2.0.0, ta wersja zainstaluje się na jej miejscu (ustawienia powinny zostać).
 2. Pozwól na użycie aparatu.
 3. Ustawienia (prawy górny róg): aplikacja ma WŁASNE ustawienia, wpisz adres IP komputera, port (zwykle 5599) i PIN
    z okna odbiornika albo użyj „ZNAJDŹ KOMPUTER W SIECI” (PIN wpisz sam). Jeśli nic nie ma, wpisz je jeszcze raz.
@@ -35,10 +35,21 @@ Jak używać
   Nowy produkt”: to arkusz, który jest teraz aktywny w Excelu, więc wiesz, co zrobi wybranie produktu.
 - Kropki przy propozycji: ●●● bardzo prawdopodobne, ●●○ prawdopodobne, ●○○ słabe dopasowanie. To tylko podpowiedź: zawsze
   porównaj nazwę z opakowaniem (smak, gramatura, wariant). Produkty bez kodu mają pomarańczowy napis „BEZ KODU”.
+- Pod obrazem jest linijka „Odczytano: …”: to napisy, które aplikacja widzi w tej chwili (największe najpierw). Jeśli
+  propozycje są złe, zobaczysz od razu, czy aplikacja w ogóle przeczytała markę i nazwę. Gdy nic nie czyta, napisze to.
 - Aplikacja czyta TYLKO to, co widzisz w oknie z aparatem (u góry). Napisy muszą być ostre i dobrze oświetlone;
   ustaw opakowanie tak, żeby duże napisy (marka, nazwa) były w oknie. Dotknij obrazu, żeby ustawić ostrość.
-- „Zatrzymaj” zamraża podgląd (propozycje przestają się zmieniać), „Wznów” czyta dalej. „Latarka” włącza światło.
+- LISTA NIE ZNIKA: gdy produkt wyjdzie z kadru (np. telefon ruszy się przy dotykaniu listy), propozycje zostają na
+  ekranie z żółtym napisem „Przytrzymane: to ostatni odczyt…”. Zmieniają się dopiero wtedy, gdy aparat wyraźnie zobaczy INNY
+  produkt (wynik co najmniej ●●○ i wyraźnie lepszy od poprzedniego) albo gdy dotkniesz „Wyczyść”. Uwaga: gdy zmieniasz
+  produkt, stara lista może stać chwilę (1-2 s), aż nowy zostanie przeczytany. Sprawdź nazwę przed dotknięciem.
+- Trzy duże przyciski pod obrazem: „Wyczyść” (zaczyna od zera), „Zatrzymaj” (zamraża podgląd, propozycje się nie zmieniają;
+  „Wznów” czyta dalej), „Latarka”.
 - „Tylko bez kodu” zawęża propozycje do produktów bez kodu kreskowego.
+- Kolorowe i stylizowane napisy: oprócz zwykłego obrazu aplikacja czyta jeszcze dwie poprawione wersje okna (kontrast
+  wzmocniony oraz kanał koloru, w którym litery najmocniej odcinają się od tła), a wyniki łączy. Pomaga to przy literach
+  o podobnej jasności co tło (np. czerwone na zielonym). Nie pomoże przy bardzo ozdobnych, zniekształconych albo
+  zasłoniętych napisach. Jeśli odczyt na Twoim telefonie trwałby zbyt długo, aplikacja sama wraca do zwykłego obrazu.
 - Pole szukania działa obok aparatu: gdy coś wpiszesz (nazwa, kod albo końcówka kodu), pokazują się zwykłe wyniki
   szukania; po wyczyszczeniu pola wracają propozycje z aparatu.
 - Foto można włączyć też w innych oknach szukania: „Edytuj” (wybrany produkt idzie do edycji) i „Przypisz do istniejącego
@@ -63,12 +74,18 @@ Czego ta wersja NIE robi
 Co zostało sprawdzone, a co NIE
 -------------------------------
 Sprawdzone:
-- 83 testy jednostkowe (63 ze Skanera 4 + 20 dla rozpoznawania: dopasowanie napisów do nazw, wycinanie widocznego okna).
-- 76 testów na emulatorze Androida z atrapą odbiornika: 68 dotychczasowych testów Skanera 4 (wszystkie przechodzą także w tej
-  aplikacji, więc nic z dotychczasowych funkcji nie zostało zepsute) i 8 nowych: przycisk Foto i propozycje, wybór produktu
-  i dodanie ilości, Foto w Edytuj, Foto przy przypisaniu kodu, wpisywanie obok aparatu, Zatrzymaj/Wznów, brak listy,
-  prawdziwy odczyt napisów przez ML Kit z obrazka narysowanego w teście (odczytał markę, nazwę i gramaturę
-  i dopasował właściwy produkt).
+- 96 testów jednostkowych (63 ze Skanera 4 + 33 dla rozpoznawania: dopasowanie napisów do nazw, wycinanie widocznego okna,
+  przytrzymywanie listy, poprawa obrazu, łączenie odczytów).
+- 80 testów na emulatorze Androida z atrapą odbiornika: 68 dotychczasowych testów Skanera 4 (wszystkie przechodzą także w tej
+  aplikacji, więc nic z dotychczasowych funkcji nie zostało zepsute) i 12 dla Foto: przycisk Foto i propozycje, wybór
+  produktu i dodanie ilości, Foto w Edytuj, Foto przy przypisaniu kodu, wpisywanie obok aparatu, Zatrzymaj/Wznów, brak listy,
+  lista przytrzymana po wyjściu produktu z kadru i zastępowana innym produktem, „Wyczyść”, linijka „Odczytano”
+  oraz prawdziwy odczyt napisów przez ML Kit z obrazków narysowanych w teście.
+- Pomiar poprawy obrazu na 6 narysowanych stylach napisów (czarne na białym, czerwone na zielonym o tej samej jasności,
+  żółte na białym, niebieskie na fioletowym, białe z obrysem na gradiencie, tęczowa kursywa): sam zwykły obraz przeczytał
+  10 z 12 słów (marka i nazwa), z poprawionymi wersjami 12 z 12. Jedyny styl, który zwykły obraz przeczytał wcale, to
+  czerwone litery na zielonym tle o tej samej jasności: tu pomógł kanał koloru. To testy na obrazkach z komputera,
+  nie na prawdziwych opakowaniach, więc nie wiadomo, ile to da w sklepie.
 - Symulacja dopasowania na nazwach z Bazy: gdy napisy są odczytane poprawnie, właściwy produkt jest w pierwszej piątce
   prawie zawsze; z błędami odczytu i szumem ok. 94%. To symulacja na tekście, nie na prawdziwych opakowaniach.
 NIE sprawdzone:
@@ -78,7 +95,9 @@ NIE sprawdzone:
   nieznane jest, jak często;
 - połączenie z prawdziwym odbiornikiem i Excelem na laptopie (atrapa odbiornika zachowuje się jak odbiornik 3.4.0,
   ale to nie jest prawdziwy Excel);
-- szybkość na Twoim telefonie oraz wygoda okna aparatu (wysokość ok. 250 dp).
+- szybkość i nagrzewanie się telefonu: odczyt trzech wersji obrazu zamiast jednej jest wolniejszy; w testach emulatora
+  nie da się tego zmierzyć rzetelnie;
+- wygoda okna aparatu (wysokość ok. 250 dp) i trzech dużych przycisków przy obsłudze jedną ręką.
 Makra w Excelu i odbiornik nie były zmieniane (odbiornik 3.4.0 i skoroszyt v23 działają z tą aplikacją bez zmian).
 
 Zalecenie przed remanentem 31.12
