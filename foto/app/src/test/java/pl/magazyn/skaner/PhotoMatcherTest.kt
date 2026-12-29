@@ -1,4 +1,4 @@
-package pl.magazyn.foto
+package pl.magazyn.skaner
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -204,5 +204,51 @@ class PhotoMatcherTest {
         assertEquals("KAMIS CURRY 20G", curry.first().product.name)
         val drobny = m.suggest(OcrText.evidence(listOf(OcrLine("KAMIS", 150f), OcrLine("CURRY", 120f), OcrLine("20 g", 70f), OcrLine("Skład: kurkuma, kolendra, pieprz, papryka, czosnek, imbir", 22f))), 3)
         assertEquals("KAMIS CURRY 20G", drobny.first().product.name)
+    }
+}
+
+class PhotoRegionTest {
+    @Test
+    fun widokOTymSamymKadrzeCoObrazPokazujeCalyObrazDoWysokosciOkna() {
+        // widok 360x640 pokazuje obraz 1080x1920 w skali 1/3; okno = górne 320 pikseli widoku = górna połowa obrazu
+        val r = PhotoRegion.visible(1080, 1920, 360, 640, 320)!!
+        assertEquals(0f, r.left, 0.5f)
+        assertEquals(1080f, r.right, 0.5f)
+        assertEquals(0f, r.top, 0.5f)
+        assertEquals(960f, r.bottom, 0.5f)
+    }
+
+    @Test
+    fun wezszyWidokUcinaBokiObrazu() {
+        // widok 360x780 (węższy niż kadr 9:16): obraz jest skalowany do wysokości, boki są obcięte
+        val r = PhotoRegion.visible(1080, 1920, 360, 780, 250)!!
+        assertTrue("lewy brzeg obciety: ${r.left}", r.left > 40f && r.left < 120f)
+        assertTrue("prawy brzeg obciety: ${r.right}", r.right < 1040f && r.right > 960f)
+        assertEquals(0f, r.top, 0.5f)
+        assertTrue("dol okna ok. 250/780 wysokosci: ${r.bottom}", r.bottom > 580f && r.bottom < 640f)
+    }
+
+    @Test
+    fun szerszyWidokUcinaGoreIDolObrazu() {
+        // widok 400x300 pokazuje środek obrazu 1080x1920; okno = cały widok
+        val r = PhotoRegion.visible(1080, 1920, 400, 300, 300)!!
+        assertEquals(0f, r.left, 0.5f)
+        assertEquals(1080f, r.right, 0.5f)
+        assertTrue(r.top > 400f && r.bottom < 1500f)
+        assertEquals(810f, r.bottom - r.top, 2f)
+    }
+
+    @Test
+    fun nieznaneRozmiaryNieFiltruja() {
+        assertEquals(null, PhotoRegion.visible(0, 1920, 360, 640, 300))
+        assertEquals(null, PhotoRegion.visible(1080, 1920, 0, 640, 300))
+        assertEquals(null, PhotoRegion.visible(1080, 1920, 360, 640, 0))
+    }
+
+    @Test
+    fun prostokatSprawdzaSrodekLinii() {
+        val r = PhotoRegion.Rect(0f, 0f, 100f, 50f)
+        assertTrue(r.contains(10f, 10f))
+        assertFalse(r.contains(10f, 60f))
     }
 }

@@ -1,4 +1,4 @@
-package pl.magazyn.foto
+package pl.magazyn.skaner
 
 import org.junit.After
 import org.junit.Assert.assertEquals

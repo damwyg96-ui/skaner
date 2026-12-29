@@ -1,4 +1,4 @@
-package pl.magazyn.foto
+package pl.magazyn.skaner
 
 import kotlin.math.ln
 import kotlin.math.min
@@ -285,5 +285,34 @@ class PhotoMatcher(products: List<Product>) {
             }
             return prev[b.length] <= maxD
         }
+    }
+}
+
+
+/**
+ * Które miejsce obrazu z kamery widać w oknie podglądu. Analiza czyta napisy tylko stamtąd, więc "co widzisz, to jest czytane"
+ * (napisy z części obrazu schowanej pod listą propozycji nie wpływają na wynik).
+ */
+object PhotoRegion {
+    class Rect(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+        fun contains(x: Float, y: Float): Boolean = x >= left && x <= right && y >= top && y <= bottom
+    }
+
+    /**
+     * [imgW] x [imgH] - obraz z kamery po obrocie (tak jak go widzi człowiek); widok podglądu [viewW] x [viewH] pokazuje go
+     * skalą "wypełnij i wyśrodkuj" (FILL_CENTER), a okno z aparatem to górne [windowH] pikseli widoku.
+     * Zwraca prostokąt w pikselach obrazu albo null, gdy rozmiary są nieznane (wtedy nie filtrujemy).
+     */
+    fun visible(imgW: Int, imgH: Int, viewW: Int, viewH: Int, windowH: Int): Rect? {
+        if (imgW <= 0 || imgH <= 0 || viewW <= 0 || viewH <= 0 || windowH <= 0) return null
+        val scale = maxOf(viewW.toFloat() / imgW, viewH.toFloat() / imgH)
+        val ox = (viewW - imgW * scale) / 2f
+        val oy = (viewH - imgH * scale) / 2f
+        val left = maxOf(0f, (0f - ox) / scale)
+        val right = minOf(imgW.toFloat(), (viewW - ox) / scale)
+        val top = maxOf(0f, (0f - oy) / scale)
+        val bottom = minOf(imgH.toFloat(), (minOf(windowH, viewH) - oy) / scale)
+        if (right <= left || bottom <= top) return null
+        return Rect(left, top, right, bottom)
     }
 }

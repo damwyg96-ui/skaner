@@ -1,4 +1,4 @@
-package pl.magazyn.foto
+package pl.magazyn.skaner
 
 /**
  * Ostatnie operacje pokazywane na dole ekranu. Każda ma stan: w toku (zapis w Excelu jeszcze trwa), zrobiona, nieudana

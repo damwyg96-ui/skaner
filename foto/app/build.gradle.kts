@@ -4,16 +4,16 @@ plugins {
 }
 
 android {
-    namespace = "pl.magazyn.foto"
+    namespace = "pl.magazyn.skaner"
     compileSdk = 34
 
     defaultConfig {
-        // Osobna aplikacja: instaluje się OBOK Skanera 4 i niczego w nim nie zmienia (własne ustawienia, własna lista produktów).
+        // Osobna aplikacja: instaluje się OBOK Skanera 4 (i obok starszych) i niczego w nich nie zmienia - własne ustawienia, własna lista produktów.
         applicationId = "pl.magazyn.foto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -33,6 +33,10 @@ android {
         }
     }
 
+    buildFeatures {
+        viewBinding = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -49,7 +53,8 @@ dependencies {
     implementation("androidx.camera:camera-camera2:1.3.4")
     implementation("androidx.camera:camera-lifecycle:1.3.4")
     implementation("androidx.camera:camera-view:1.3.4")
-    // Odczyt napisów z obrazu: model wbudowany w aplikację (działa bez internetu i bez Usług Google Play).
+    implementation("com.google.mlkit:barcode-scanning:17.2.0")
+    // Rozpoznawanie napisów z opakowania (model wbudowany w aplikację, działa bez internetu).
     implementation("com.google.mlkit:text-recognition:16.0.0")
 
     testImplementation("junit:junit:4.13.2")

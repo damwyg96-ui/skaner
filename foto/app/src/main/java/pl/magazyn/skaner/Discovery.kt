@@ -1,4 +1,4 @@
-package pl.magazyn.foto
+package pl.magazyn.skaner
 
 import java.net.DatagramPacket
 import java.net.DatagramSocket

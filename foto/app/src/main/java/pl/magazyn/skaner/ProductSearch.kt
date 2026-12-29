@@ -1,4 +1,4 @@
-package pl.magazyn.foto
+package pl.magazyn.skaner
 
 import java.text.Normalizer
 
@@ -130,6 +130,12 @@ class ProductIndex(products: List<Product>) {
             if (best == null || ip.p.row < best.p.row) best = ip
         }
         return best?.p
+    }
+
+    /** Aktualny produkt z listy o danym numerze wiersza (ze stanem po własnych operacjach) albo null. */
+    fun byRow(row: Int): Product? {
+        for (ip in items) if (ip.p.row == row) return ip.p
+        return null
     }
 
     /** Zmienia stan jednego produktu (po własnej operacji z telefonu) bez przebudowy indeksu; false = nie ma takiego wiersza. */

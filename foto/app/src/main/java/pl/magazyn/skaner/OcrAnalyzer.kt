@@ -1,4 +1,4 @@
-package pl.magazyn.foto
+package pl.magazyn.skaner
 
 import android.graphics.Bitmap
 import android.os.SystemClock
@@ -23,6 +23,10 @@ class OcrAnalyzer(
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     private var lastAt = 0L
 
+    /** Zwraca fragment obrazu (w pikselach obrazu po obrocie), z którego czytamy napisy, albo null = cały obraz. Wołane z wątku analizy. */
+    @Volatile
+    var region: ((Int, Int) -> PhotoRegion.Rect?)? = null
+
     /** Gdy false, klatki są tylko zwalniane (np. gdy otwarta jest karta produktu albo podgląd jest zatrzymany). */
     @Volatile
     var enabled: Boolean = true
@@ -36,9 +40,12 @@ class OcrAnalyzer(
             return
         }
         lastAt = now
-        val image = InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees)
+        val rotation = proxy.imageInfo.rotationDegrees
+        val upright = rotation == 90 || rotation == 270
+        val area = region?.invoke(if (upright) proxy.height else proxy.width, if (upright) proxy.width else proxy.height)
+        val image = InputImage.fromMediaImage(media, rotation)
         recognizer.process(image)
-            .addOnSuccessListener { text -> onFrame(lines(text)) }
+            .addOnSuccessListener { text -> onFrame(lines(text, area)) }
             .addOnCompleteListener { proxy.close() }
     }
 
@@ -48,11 +55,12 @@ class OcrAnalyzer(
 
     companion object {
         /** Linie tekstu z wysokością znaków (krótszy bok ramki linii: dla poziomego tekstu to wysokość). */
-        fun lines(text: Text): List<OcrLine> {
+        fun lines(text: Text, area: PhotoRegion.Rect? = null): List<OcrLine> {
             val out = ArrayList<OcrLine>()
             for (block in text.textBlocks) {
                 for (line in block.lines) {
                     val r = line.boundingBox
+                    if (area != null && r != null && !area.contains(r.exactCenterX(), r.exactCenterY())) continue
                     val h = if (r == null) 0f else minOf(r.width(), r.height()).toFloat()
                     out.add(OcrLine(line.text, h))
                 }
