@@ -1,85 +1,94 @@
-﻿SKANER FOTO 1.0.0 - rozpoznawanie produktu po zdjęciu opakowania
-=================================================================
+﻿SKANER FOTO 2.0.0 - cały Skaner 4 + rozpoznawanie produktu po zdjęciu opakowania
+=================================================================================
 
 Co to jest
 ----------
-Osobna aplikacja na telefon (Android). Nie zastępuje i nie zmienia „Skanera 4” - możesz mieć obie obok siebie.
-Kierujesz aparat na przód opakowania, aplikacja czyta napisy (nazwa, gramatura) i pokazuje listę produktów z Bazy,
-które mogą pasować. Ty dotykasz właściwy produkt. Aplikacja NIE wybiera niczego sama i NIE dodaje ilości sama.
+Osobna aplikacja na telefon (Android), obok „Skanera 4”. Skaner 4 zostaje bez zmian i dalej działa tak jak dotąd.
+„Skaner Foto” ma WSZYSTKO, co ma Skaner 4.1.0 (skanowanie kodów, tryby Dodawanie / Usuwanie / Nowy produkt, szukanie,
+edycja, przypisanie kodu, dopisanie kodu dodatkowego, Cofnij, zerowanie, kilka telefonów naraz, kolejka i ponawianie
+po utracie połączenia) i DODATKOWO jedną funkcję: rozpoznawanie produktu po zdjęciu.
+Wszystko, co jest w instrukcji Skanera 4 (Skaner_instrukcja.txt), działa tu tak samo. Poniżej tylko to, co nowe.
 
-Po wybraniu produktu możesz: DODAĆ ILOŚĆ albo EDYTOWAĆ PRODUKT (nazwa, kod, stan, j.m., cena, VAT).
+Jak działa rozpoznawanie
+------------------------
+Kierujesz aparat na przód opakowania. Aplikacja czyta napisy (marka, nazwa, gramatura) i pokazuje listę produktów z Bazy,
+które mogą pasować (najlepsze na górze, do 8 sztuk). Ty dotykasz właściwy produkt. Aplikacja NIE wybiera niczego sama
+i NIE dodaje ilości sama. Po dotknięciu produktu dzieje się dokładnie to samo, co po wyborze ze zwykłego szukania.
 
 Instalacja i pierwsze uruchomienie
 ----------------------------------
-1. Zainstaluj Skaner_Foto_1.0.0.apk (Android może poprosić o zgodę na instalację z nieznanych źródeł).
-   Aplikacja nazywa się „Skaner Foto” i ma własną ikonę. Skaner 4 zostaje bez zmian.
+1. Zainstaluj Skaner_Foto_2.0.0.apk (Android może poprosić o zgodę na instalację z nieznanych źródeł).
+   Aplikacja nazywa się „Skaner Foto”, ma niebieską ikonę i instaluje się OBOK Skanera 4 (nie zastępuje go).
+   Jeśli masz już „Skaner Foto 1.0.0” (uproszczoną wersję z poprzedniej paczki), ta wersja zainstaluje się na jej miejscu.
 2. Pozwól na użycie aparatu.
-3. Ustawienia (prawy górny róg). Aplikacja ma WŁASNE ustawienia - wpisz je jeszcze raz:
-   - adres IP komputera, port (zwykle 5599), PIN z okna odbiornika;
-   - „ZNAJDŹ KOMPUTER W SIECI” wpisze adres IP i port; PIN wpisz sam.
-4. Lista produktów (potrzebna do rozpoznawania):
-   a) „POBIERZ LISTĘ Z KOMPUTERA” - na komputerze musi działać odbiornik 3.3 lub nowszy (zalecany 3.4.0)
-      i otwarty plik z Bazą. Pobranie trwa kilka sekund. Kopia zostaje na telefonie.
-      Lista odświeża się sama, gdy jesteś połączony, a jest starsza niż 5 minut.
-   b) „WCZYTAJ PLIK CSV Z EXCELA” - gdy nie ma połączenia: w Excelu arkusz Baza > Plik > Zapisz jako > CSV (UTF-8),
-      przenieś plik na telefon i wybierz go. Numery wierszy biorą się z pliku: jeśli Baza była potem zmieniana albo
-      sortowana, komputer odrzuci operację komunikatem „LISTA NIEAKTUALNA” (nic nie zostanie zapisane).
-      Przy liście z pliku ilość i edycja nadal wymagają połączenia z komputerem.
+3. Ustawienia (prawy górny róg): aplikacja ma WŁASNE ustawienia, wpisz adres IP komputera, port (zwykle 5599) i PIN
+   z okna odbiornika albo użyj „ZNAJDŹ KOMPUTER W SIECI” (PIN wpisz sam). Jeśli nic nie ma, wpisz je jeszcze raz.
+4. Lista produktów: rozpoznawanie potrzebuje listy z komputera (odbiornik 3.3 lub nowszy, zalecany 3.4.0, i otwarty plik
+   z Bazą). Pobiera się sama po połączeniu; przycisk „Odśwież” w oknie szukania (podpisany „Odśwież · lista z godz.”) pobiera ją od nowa.
+   Bez listy przycisk Foto pokaże komunikat i nie włączy rozpoznawania. Jeśli listę pobierasz w tej chwili,
+   Foto włączy się samo, gdy lista będzie gotowa.
 
 Jak używać
 ----------
-- Aparat działa na żywo. Pod obrazem pojawiają się propozycje, najlepsza na górze.
-  Kropki przy propozycji: ●●● - bardzo prawdopodobne, ●●○ - prawdopodobne, ●○○ - słabe dopasowanie. To tylko podpowiedź:
-  zawsze porównaj nazwę z opakowaniem (smak, gramatura, wariant).
-- Napisy muszą być ostre i dobrze oświetlone. Ustaw opakowanie tak, żeby duże napisy (marka, nazwa) były widoczne.
-  „Zatrzymaj” zamraża podgląd (propozycje przestają się zmieniać), „Wznów” czyta dalej. „Latarka” włącza światło.
-- Pole „Szukaj ręcznie” działa obok aparatu: nazwa, kod albo końcówka kodu. Gdy coś wpisano, aparat nie zmienia listy.
-- Dotknij produktu: karta z nazwą, stanem, ceną i kodami.
+- Ekran główny ma teraz przyciski: Szukaj | FOTO | Edytuj | Cofnij.
+- FOTO otwiera okno z aparatem u góry i propozycjami pod spodem. Na górze widać też napis „Excel: Dodawanie / Usuwanie /
+  Nowy produkt”: to arkusz, który jest teraz aktywny w Excelu, więc wiesz, co zrobi wybranie produktu.
+- Kropki przy propozycji: ●●● bardzo prawdopodobne, ●●○ prawdopodobne, ●○○ słabe dopasowanie. To tylko podpowiedź: zawsze
+  porównaj nazwę z opakowaniem (smak, gramatura, wariant). Produkty bez kodu mają pomarańczowy napis „BEZ KODU”.
+- Aplikacja czyta TYLKO to, co widzisz w oknie z aparatem (u góry). Napisy muszą być ostre i dobrze oświetlone;
+  ustaw opakowanie tak, żeby duże napisy (marka, nazwa) były w oknie. Dotknij obrazu, żeby ustawić ostrość.
+- „Zatrzymaj” zamraża podgląd (propozycje przestają się zmieniać), „Wznów” czyta dalej. „Latarka” włącza światło.
+- „Tylko bez kodu” zawęża propozycje do produktów bez kodu kreskowego.
+- Pole szukania działa obok aparatu: gdy coś wpiszesz (nazwa, kod albo końcówka kodu), pokazują się zwykłe wyniki
+  szukania; po wyczyszczeniu pola wracają propozycje z aparatu.
+- Foto można włączyć też w innych oknach szukania: „Edytuj” (wybrany produkt idzie do edycji) i „Przypisz do istniejącego
+  produktu” (po zeskanowaniu nieznanego kodu): w oknie szukania jest przycisk „Foto” w prawym górnym rogu.
+  Dzięki temu możesz zeskanować kod z towaru, którego nie ma w bazie, i rozpoznać po zdjęciu, do którego produktu należy.
+  Przypisanie kodu nadal wymaga Twojego potwierdzenia w okienku.
+- WAŻNE: gdy Foto jest włączone, aparat czyta napisy, a NIE kody kreskowe. Po wybraniu produktu, po „Zamknij” albo
+  po wyłączeniu przełącznika Foto aparat znowu czyta kody kreskowe.
+- Lista produktów jest na telefonie, więc propozycje pokazują się od razu, bez pytania komputera. Dopiero wybranie produktu
+  (dodanie ilości, edycja, przypisanie) idzie do komputera, z tymi samymi zabezpieczeniami co w Skanerze 4
+  (zgodność nazwy w wierszu, „LISTA NIEAKTUALNA”, brak ponawiania niepewnego zapisu itd.).
 
-Dodawanie ilości
-----------------
-- DODAJ ILOŚĆ pobiera aktualny stan z Excela, pokazuje go i pyta o ilość. W Excelu musi być włączony arkusz SKANOWANIE
-  (tryb dodawania). Gdy Excel jest w arkuszu Usuwanie albo Nowy produkt, aplikacja odmawia - ta aplikacja tylko dodaje
-  ilość i nic nie odejmuje.
-- Komputer sprawdza, czy wiersz w Excelu ma TAKĄ SAMĄ nazwę jak na telefonie. Jeśli nie - „LISTA NIEAKTUALNA”, nic nie
-  zapisuje, a telefon odświeża listę.
-- Gdy nie wiadomo, czy ilość trafiła do Excela (urwane połączenie), aplikacja NIGDY nie powtarza zapisu sama.
-  Pokazuje „NIE WIEM, CZY ZAPISANO” i przycisk „SPRAWDŹ STAN W EXCELU”: porównuje stan przed i po i mówi, czy zapisano.
-- Gdy zamkniesz kartę albo zminimalizujesz aplikację w trakcie dodawania, aplikacja zwalnia komputer (CANCEL),
-  żeby Excel nie czekał na ilość.
-- Nie używaj w tej samej chwili dwóch telefonów/aplikacji do dodawania na tym samym komputerze.
-
-Edycja produktu
----------------
-EDYTUJ PRODUKT pobiera dane z Excela i pozwala zmienić nazwę, kod, stan, j.m., cenę netto i VAT (0/5/8/23).
-Te same zabezpieczenia co w Skanerze 4: zmiana idzie tylko, gdy nazwa w wierszu się zgadza.
-
-Czego aplikacja NIE robi
+Czego ta wersja NIE robi
 ------------------------
-- Nie czyta kodów kreskowych (od tego jest Skaner 4) i nie przypisuje kodów.
-- Nie rozpozna produktu bez napisów (warzywa luzem, nieopisane opakowania) ani nie odróżni dwóch smaków, jeśli napis
-  smaku jest słabo widoczny - dlatego zawsze dotykasz właściwy wariant sam.
-- Nie odejmuje ilości i nie zeruje stanów.
-- Nie pamięta wyglądu produktów (rozpoznaje tylko po napisach).
+- Nie ma ręcznego wczytania listy z pliku CSV (to było w uproszczonym Foto 1.0.0): lista pochodzi tylko z komputera.
+- Nie rozpozna produktu bez napisów (warzywa luzem, nieopisane opakowania), nie odróżni dwóch smaków, jeśli napis smaku
+  jest słabo widoczny. Dlatego zawsze dotykasz właściwy wariant sam.
+- Nie pamięta wyglądu produktów (rozpoznaje tylko po napisach). To jedyny pomysł, którego nie zrobiłem i który
+  mógłby jeszcze poprawić trafność.
+- Szybkie skanowanie z automatycznym +1 nadal nie istnieje (tak jak ustaliliśmy).
 
 Co zostało sprawdzone, a co NIE
 -------------------------------
-Sprawdzone: 95 testów jednostkowych (dopasowanie napisów do nazw, import CSV, protokół z komputerem); 11 testów na
-emulatorze Androida z atrapą odbiornika (dodanie ilości, odmowa w arkuszu Usuwanie, niepewny zapis bez ponawiania,
-sprawdzanie stanu, edycja, nieaktualna lista, pobranie listy, import CSV) oraz prawdziwy odczyt napisów przez ML Kit
-z obrazka narysowanego w teście. Symulacja dopasowania na nazwach z Bazy: właściwy produkt w pierwszej piątce
-w ok. 96% (czysty odczyt) i ok. 94% (odczyt z błędami i szumem).
-NIE sprawdzone: działanie na prawdziwym telefonie i prawdziwych opakowaniach (jak często napis zostanie dobrze odczytany
-w sklepie, przy odblaskach i zagiętej folii - nie wiem), połączenie z prawdziwym odbiornikiem i Excelem na laptopie,
-szybkość na Twoim telefonie. Makra w Excelu nie były zmieniane.
+Sprawdzone:
+- 83 testy jednostkowe (63 ze Skanera 4 + 20 dla rozpoznawania: dopasowanie napisów do nazw, wycinanie widocznego okna).
+- 76 testów na emulatorze Androida z atrapą odbiornika: 68 dotychczasowych testów Skanera 4 (wszystkie przechodzą także w tej
+  aplikacji, więc nic z dotychczasowych funkcji nie zostało zepsute) i 8 nowych: przycisk Foto i propozycje, wybór produktu
+  i dodanie ilości, Foto w Edytuj, Foto przy przypisaniu kodu, wpisywanie obok aparatu, Zatrzymaj/Wznów, brak listy,
+  prawdziwy odczyt napisów przez ML Kit z obrazka narysowanego w teście (odczytał markę, nazwę i gramaturę
+  i dopasował właściwy produkt).
+- Symulacja dopasowania na nazwach z Bazy: gdy napisy są odczytane poprawnie, właściwy produkt jest w pierwszej piątce
+  prawie zawsze; z błędami odczytu i szumem ok. 94%. To symulacja na tekście, nie na prawdziwych opakowaniach.
+NIE sprawdzone:
+- działanie na prawdziwym telefonie i prawdziwych opakowaniach: jak często napisy zostaną dobrze odczytane w sklepie
+  (odblaski, zagięta folia, mała czcionka) - nie wiem; nazwy w Bazie są skrócone (np. „PRZYPR.DO GULASZU”), a na opakowaniu
+  jest pełna nazwa, więc dopasowanie opiera się na skrótach i liczbach (gramatura), co w tekstach działa, ale w sklepie
+  nieznane jest, jak często;
+- połączenie z prawdziwym odbiornikiem i Excelem na laptopie (atrapa odbiornika zachowuje się jak odbiornik 3.4.0,
+  ale to nie jest prawdziwy Excel);
+- szybkość na Twoim telefonie oraz wygoda okna aparatu (wysokość ok. 250 dp).
+Makra w Excelu i odbiornik nie były zmieniane (odbiornik 3.4.0 i skoroszyt v23 działają z tą aplikacją bez zmian).
+
+Zalecenie przed remanentem 31.12
+--------------------------------
+Remanent rób nadal w Skanerze 4. Skaner Foto najpierw wypróbuj na KOPII skoroszytu.
 
 Jak to sprawdzić w 10 minut (na KOPII skoroszytu)
 -------------------------------------------------
-1. Zrób kopię skoroszytu, otwórz ją, uruchom odbiornik. W Foto: Ustawienia > Pobierz listę.
-2. Skieruj aparat na 10 różnych produktów z półki. Zapisz, ile razy właściwy produkt był w pierwszych 3 propozycjach.
-3. Na jednym produkcie: DODAJ ILOŚĆ 1, sprawdź w Excelu (arkusz Skanowanie) i w Historii, potem popraw stan.
-4. Spisu z natury (remanent 31.12) nie rób w tej aplikacji, dopóki nie sprawdzisz jej w sklepie. Zostaje Skaner 4.
-
-Pomysły, których jeszcze nie ma
--------------------------------
-- Filtr „tylko produkty bez kodu”, przypisywanie kodu kreskowego w Foto, zapamiętywanie wyglądu produktu (miniatury).
+1. Zrób kopię skoroszytu, otwórz ją, uruchom odbiornik. W Skanerze Foto: Ustawienia > połącz, poczekaj na listę.
+2. Dotknij FOTO i skieruj aparat na 10 różnych produktów z półki. Zapisz, ile razy właściwy produkt był w pierwszych
+   3 propozycjach i czy kropki ●●● zgadzały się z rzeczywistością.
+3. Na jednym produkcie wybierz propozycję i dodaj ilość 1: sprawdź w Excelu (arkusz Skanowanie) i w Historii, potem Cofnij.
+4. Zeskanuj zwykły kod kreskowy i sprawdź, że skanowanie działa jak w Skanerze 4.
