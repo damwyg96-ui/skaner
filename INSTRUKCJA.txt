@@ -70,8 +70,8 @@ CO SPRAWDZIŁEM I CZEGO NIE
  - Sprawdzone automatycznie: makra VBA kolumny K w silniku VBA programu LibreOffice (31 sprawdzeń: szukanie po C i K, warianty
    UPC/EAN, odrzucanie błędnych kodów, formuły wyboru produktu po kodzie z K) - wszystkie przeszły; struktura i formuły pliku
    v22 (Baza A:J bez zmian względem v21, jedyne zmiany poza Bazą, Makro i nowym arkuszem to formuła B12 w Skanowaniu i Usuwaniu);
-   testy odbiornika na Windows PowerShell 5.1 (atrapa Excela, w tym nowy zestaw dla kolumny K, kodów dodatkowych i
-   dopisywania); testy jednostkowe aplikacji (63) i testy na emulatorze Androida z atrapą odbiornika (w tym: karta po kodzie
+   testy odbiornika na Windows PowerShell 5.1 (512 sprawdzeń na atrapie Excela, w tym nowy zestaw dla kolumny K, kodów
+   dodatkowych i dopisywania); 63 testy jednostkowe aplikacji i 68 testów na emulatorze Androida z atrapą odbiornika (w tym: karta po kodzie
    dodatkowym, produkt tylko z kodem dodatkowym, dopisanie kodu do produktu z kodem, blokada przy starym odbiorniku).
  - NIE sprawdzone na prawdziwym Excelu, telefonie i komputerze. Makra VBA nadal nigdy nie były uruchomione w prawdziwym
    Excelu (LibreOffice to nie to samo). Zanim użyjesz tego do spisu, wypróbuj na KOPII pliku: dopisz kod dodatkowy do
