@@ -1,0 +1,272 @@
+12-29 10:46:46.777  5896  5916 I TestRunner: started: zt_blad_zapisu_pokazuje_komunikat(pl.magazyn.skaner.FlowTest)
+12-29 10:46:46.778  5896  5896 D SurfaceViewImpl: Safe to release surface.
+12-29 10:46:46.778  5896  5896 D StreamStateObserver: Update Preview stream state to IDLE
+12-29 10:46:46.780  5896  5916 I GrantPermissionCallable: Permission: android.permission.CAMERA is already granted!
+12-29 10:46:46.792  5896  5916 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 10:46:46.797  2020  2435 W LocationOracle: No location history returned by ContextManager
+12-29 10:46:46.819  1195  2847 W GCoreFlp: No location to return for getLastLocation()
+12-29 10:46:46.830   355   355 E Layer   : [Surface(name=Task=120)/@0x4f2bf86 - animation-leash#0] No local sync point found
+12-29 10:46:46.830   355   355 E Layer   : [Surface(name=Task=1)/@0x83e49f - animation-leash#0] No local sync point found
+12-29 10:46:46.867   502   544 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-29 10:46:46.875   502   544 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-29 10:46:47.014   355   355 E Layer   : [Surface(name=Task=120)/@0x4f2bf86 - animation-leash#0] No local sync point found
+12-29 10:46:47.014   355   355 E Layer   : [Surface(name=Task=1)/@0x83e49f - animation-leash#0] No local sync point found
+12-29 10:46:47.158   355   355 E Layer   : [Surface(name=Task=120)/@0x4f2bf86 - animation-leash#0] No local sync point found
+12-29 10:46:47.158   355   355 E Layer   : [Surface(name=Task=1)/@0x83e49f - animation-leash#0] No local sync point found
+12-29 10:46:47.225  5896  5896 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@783b062 in: PRE_ON_CREATE
+12-29 10:46:47.225  5896  5896 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-29 10:46:47.266   502   544 W system_server: Long monitor contention with owner android.bg (549) at void com.android.server.usage.UsageStatsService.reportEvent(android.app.usage.UsageEvents$Event, int)(UsageStatsService.java:917) waiters=0 in void com.android.server.usage.UsageStatsService.reportEventOrAddToQueue(int, android.app.usage.UsageEvents$Event) for 122ms
+12-29 10:46:47.314  2020  2429 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-29 10:46:47.321  2020  2020 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-29 10:46:47.323  2020  2416 I TngMinusOneSync: Syncing TNG:-1
+12-29 10:46:47.493  5896  5896 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@783b062 in: CREATED
+12-29 10:46:47.493  5896  5896 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=pl.magazyn.skaner.MainActivity@783b062
+12-29 10:46:47.494  5896  5896 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@783b062 in: STARTED
+12-29 10:46:47.494  5896  5896 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=pl.magazyn.skaner.MainActivity@783b062
+12-29 10:46:47.495  5896  5896 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@783b062 in: RESUMED
+12-29 10:46:47.495  5896  5896 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=pl.magazyn.skaner.MainActivity@783b062
+12-29 10:46:47.510  5896  5896 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 10:46:47.511  5896  5896 I chatty  : uid=10167(pl.magazyn.skaner.v4) identical 2 lines
+12-29 10:46:47.511  5896  5896 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 10:46:47.512  5896  5896 D DynamicRangeResolver: Resolved dynamic range for use case androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c to no compatible HDR dynamic ranges.
+12-29 10:46:47.512  5896  5896 D DynamicRangeResolver: DynamicRange@4f34623{encoding=UNSPECIFIED, bitDepth=0}
+12-29 10:46:47.512  5896  5896 D DynamicRangeResolver: ->
+12-29 10:46:47.512  5896  5896 D DynamicRangeResolver: DynamicRange@b1f7352{encoding=SDR, bitDepth=8}
+12-29 10:46:47.513  5896  5896 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 10:46:47.513  5896  5896 D DeferrableSurface: Surface created[total_surfaces=1, used_surfaces=0](androidx.camera.core.processing.SurfaceEdge$SettableSurface@7bc8113}
+12-29 10:46:47.513  5896  5896 D DeferrableSurface: Surface created[total_surfaces=2, used_surfaces=0](androidx.camera.core.SurfaceRequest$2@e641b6f}
+12-29 10:46:47.514  5896  5896 D DeferrableSurface: New surface in use[total_surfaces=2, used_surfaces=1](androidx.camera.core.SurfaceRequest$2@e641b6f}
+12-29 10:46:47.514  5896  5896 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.SurfaceRequest$2@e641b6f
+12-29 10:46:47.514  5896  5896 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 10:46:47.520  5896  5896 I chatty  : uid=10167(pl.magazyn.skaner.v4) identical 1 line
+12-29 10:46:47.521  5896  5896 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 10:46:47.521  5896  5896 D DeferrableSurface: Surface created[total_surfaces=3, used_surfaces=1](androidx.camera.core.impl.ImmediateSurface@90b5868}
+12-29 10:46:47.525  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Use case androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519 ACTIVE
+12-29 10:46:47.525  5896  5936 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 10:46:47.526  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Use case androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068 ACTIVE
+12-29 10:46:47.526  5896  5936 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 10:46:47.526  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Use cases [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] now ATTACHED
+12-29 10:46:47.526  5896  5936 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] for camera: 1
+12-29 10:46:47.527  5896  5936 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] for camera: 1
+12-29 10:46:47.527  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Resetting Capture Session
+12-29 10:46:47.527  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Releasing session in state INITIALIZED
+12-29 10:46:47.527  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Attempting to force open the camera.
+12-29 10:46:47.527  5896  5936 D CameraStateRegistry: tryOpenCamera(Camera@658c0ec[id=1]) [Available Cameras: 1, Already Open: false (Previous state: CLOSED)] --> SUCCESS
+12-29 10:46:47.528  5896  5936 D CameraStateRegistry: Recalculating open cameras:
+12-29 10:46:47.528  5896  5936 D CameraStateRegistry: Camera                                       State
+12-29 10:46:47.528  5896  5936 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 10:46:47.528  5896  5936 D CameraStateRegistry: Camera@658c0ec[id=1]                         OPENING
+12-29 10:46:47.528  5896  5936 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 10:46:47.528  5896  5936 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 10:46:47.528  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Opening camera.
+12-29 10:46:47.528  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Transitioning camera internal state: INITIALIZED --> OPENING
+12-29 10:46:47.528  5896  5936 D CameraStateMachine: New public camera state CameraState{type=OPENING, error=null} from OPENING and null
+12-29 10:46:47.528  5896  5936 D CameraStateMachine: Publishing new public camera state CameraState{type=OPENING, error=null}
+12-29 10:46:47.528  5896  5936 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] for camera: 1
+12-29 10:46:47.542   502   545 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-29 10:46:47.565   425   425 I CameraService: CameraService::connect call (PID -1 "pl.magazyn.skaner.v4", camera ID 1) for HAL version default and Camera API version 2
+12-29 10:46:47.565   425   425 I Camera2ClientBase: Camera 1: Opened. Client: pl.magazyn.skaner.v4 (PID 5896, UID 10167)
+12-29 10:46:47.565   425   425 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-29 10:46:47.635   425   425 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 10:46:47.635   296  6141 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-29 10:46:47.706   502  1029 E JavaBinder: *** Uncaught remote exception!  (Exceptions are not yet supported across processes.)
+12-29 10:46:47.706   502  1029 E JavaBinder: java.lang.RuntimeException: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-29 10:46:47.706   502  1029 E JavaBinder: 	at android.os.Parcel.writeException(Parcel.java:2158)
+12-29 10:46:47.706   502  1029 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1178)
+12-29 10:46:47.706   502  1029 E JavaBinder: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-29 10:46:47.706   502  1029 E JavaBinder: Caused by: android.os.RemoteException: Couldn't get ApplicationInfo for package android.frameworks.sensorservice@1.0::ISensorManager
+12-29 10:46:47.706   502  1029 E JavaBinder: 	at com.android.server.pm.PackageManagerService$PackageManagerNative.getTargetSdkVersionForPackage(PackageManagerService.java:23980)
+12-29 10:46:47.706   502  1029 E JavaBinder: 	at android.content.pm.IPackageManagerNative$Stub.onTransact(IPackageManagerNative.java:255)
+12-29 10:46:47.706   502  1029 E JavaBinder: 	at android.os.Binder.execTransactInternal(Binder.java:1159)
+12-29 10:46:47.706   502  1029 E JavaBinder: 	... 1 more
+12-29 10:46:47.707   296  6141 W EmulatedRequestState: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-29 10:46:47.707   425   425 I CameraProviderManager: Camera device device@3.5/internal/1 torch status is now NOT_AVAILABLE
+12-29 10:46:47.707   425   425 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-29 10:46:47.715   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 10:46:47.719   296  6141 D HostConnection: createUnique: call
+12-29 10:46:47.724   296  6141 D HostConnection: HostConnection::get() New Host Connection established 0x77d911c33610, tid 6141
+12-29 10:46:47.741   502   628 W system_server: Long monitor contention with owner android.anim (545) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:59) waiters=3 in boolean com.android.server.wm.InputManagerCallback.notifyFocusChanged(android.os.IBinder, android.os.IBinder) for 182ms
+12-29 10:46:47.745   296  6141 D GCH_CameraDeviceSession: FindLibraryPaths: Unable to open directory /vendor/lib64/camera/capture_sessions/ (No such file or directory)
+12-29 10:46:47.745   296  6141 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 0 physical cameras
+12-29 10:46:47.745   296  6141 E FMQ     : grantorIdx must be less than 3
+12-29 10:46:47.745   296  6141 E FMQ     : grantorIdx must be less than 3
+12-29 10:46:47.747   502   544 W system_server: Long monitor contention with owner android.anim (545) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:59) waiters=2 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 202ms
+12-29 10:46:47.749   502   615 W system_server: Long monitor contention with owner android.anim (545) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:59) waiters=0 in boolean com.android.server.wm.ActivityTaskManagerService$LocalService.isSleeping() for 207ms
+12-29 10:46:47.779   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 10:46:47.813   296  6141 D HostConnection: createUnique: call
+12-29 10:46:47.841   296  6141 D HostConnection: HostConnection::get() New Host Connection established 0x77d911c34090, tid 6141
+12-29 10:46:47.842  5896  5896 D PreviewView: Surface requested by Preview.
+12-29 10:46:47.862   502   549 D ArtManagerInternalImpl: /data/misc/iorapd/pl.magazyn.skaner.v4/11/pl.magazyn.skaner.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-29 10:46:47.863   162   162 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=296 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-29 10:46:47.863   502   544 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-29 10:46:47.868   296  6141 E GCH_HidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-29 10:46:47.868   296  6141 E GCH_HidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-29 10:46:47.868   296  6141 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-29 10:46:47.868   425   425 E FMQ     : grantorIdx must be less than 3
+12-29 10:46:47.868   425   425 E FMQ     : grantorIdx must be less than 3
+12-29 10:46:47.871  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Use case androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519 ACTIVE
+12-29 10:46:47.872  5896  5936 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] for camera: 1
+12-29 10:46:47.873  5896  5896 D SurfaceViewImpl: Surface created.
+12-29 10:46:47.873  5896  5896 D SurfaceViewImpl: Surface changed. Size: 640x480
+12-29 10:46:47.874  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Use case androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068 ACTIVE
+12-29 10:46:47.874  5896  5936 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] for camera: 1
+12-29 10:46:47.876  5896  5896 D PreviewView: Preview transformation info updated. TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false}
+12-29 10:46:47.876  5896  5896 D PreviewTransform: Transformation info set: TransformationInfo{getCropRect=Rect(0, 0 - 640, 480), getRotationDegrees=90, getTargetRotation=-1, hasCameraTransform=true, getSensorToBufferTransform=Matrix{[1.0, 0.0, 0.0][0.0, 1.0, 0.0][0.0, 0.0, 1.0]}, getMirroring=false} 640x480 false
+12-29 10:46:47.877  5896  5896 D CameraOrientationUtil: getRelativeImageRotation: destRotationDegrees=0, sourceRotationDegrees=90, isOppositeFacing=true, result=90
+12-29 10:46:47.877  5896  5896 D SurfaceViewImpl: Surface set on Preview.
+12-29 10:46:47.632   296   296 W HwBinder:296_5: type=1400 audit(0.0:420): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=172 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 10:46:47.924   502   549 I ActivityTaskManager: Displayed pl.magazyn.skaner.v4/pl.magazyn.skaner.MainActivity: +994ms
+12-29 10:46:47.940  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} CameraDevice.onOpened()
+12-29 10:46:48.017  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Transitioning camera internal state: OPENING --> OPENED
+12-29 10:46:48.017  5896  5936 D CameraStateRegistry: Recalculating open cameras:
+12-29 10:46:48.017  5896  5936 D CameraStateRegistry: Camera                                       State
+12-29 10:46:48.017  5896  5936 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 10:46:48.017  5896  5936 D CameraStateRegistry: Camera@658c0ec[id=1]                         OPEN
+12-29 10:46:48.017  5896  5936 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 10:46:48.017  5896  5936 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 10:46:48.017  5896  5936 D CameraStateMachine: New public camera state CameraState{type=OPEN, error=null} from OPEN and null
+12-29 10:46:48.017  5896  5936 D CameraStateMachine: Publishing new public camera state CameraState{type=OPEN, error=null}
+12-29 10:46:48.018  5896  5936 D UseCaseAttachState: All use case: [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] for camera: 1
+12-29 10:46:48.018  5896  5936 D UseCaseAttachState: Active and attached use case: [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] for camera: 1
+12-29 10:46:48.019  5896  5936 D SyncCaptureSessionBase: [androidx.camera.camera2.internal.SynchronizedCaptureSessionBaseImpl@d921a5d] getSurface...done
+12-29 10:46:48.019  5896  5936 D CaptureSession: Opening capture session.
+12-29 10:46:48.053  2020  3062 I PBSessionCacheImpl: Deleted sessionId[8885852493066758] from persistence.
+12-29 10:46:48.056  2020  2416 W SearchServiceCore: Abort, client detached.
+12-29 10:46:48.056  5896  5936 D DeferrableSurface: use count+1, useCount=2 androidx.camera.core.SurfaceRequest$2@e641b6f
+12-29 10:46:48.056  5896  5936 D DeferrableSurface: New surface in use[total_surfaces=3, used_surfaces=2](androidx.camera.core.impl.ImmediateSurface@90b5868}
+12-29 10:46:48.056  5896  5936 D DeferrableSurface: use count+1, useCount=1 androidx.camera.core.impl.ImmediateSurface@90b5868
+12-29 10:46:48.060   425   425 W CameraDeviceClient: createSurfaceFromGbp: Camera 1 with consumer usage flag: 2304: Forcing asynchronous mode for stream
+12-29 10:46:48.061   425   425 W CameraDeviceClient: createSurfaceFromGbp: Camera 1: Overriding format 0x4 to IMPLEMENTATION_DEFINED
+12-29 10:46:48.062   296  6141 I GCH_HalUtils: ======== App stream configuration ========
+12-29 10:46:48.062   296  6141 I GCH_HalUtils: == stream num: 2, operation_mode:0
+12-29 10:46:48.062   296  6141 I GCH_HalUtils: ==== [0]stream_id 0, format 34, res 640x480, usage 2304, is_phy 0, phy_cam_id 0
+12-29 10:46:48.062   296  6141 I GCH_HalUtils: ==== [1]stream_id 1, format 35, res 1280x720, usage 3, is_phy 0, phy_cam_id 0
+12-29 10:46:48.062   296  6141 I GCH_HalUtils: ======== App stream configuration ========
+12-29 10:46:48.062   296  6141 E libc    : Access denied finding property "persist.camera.hdrplus.disable"
+12-29 10:46:48.062   296  6141 W GCH_HalUtils: IsStreamHdrplusCompatible: Getting kHdrplusPayloadFrames failed or number <= 0
+12-29 10:46:48.062   296  6141 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 0 physical cameras
+12-29 10:46:48.062   296  6141 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: Only support two IR cameras but there are 0 cameras.
+12-29 10:46:48.062   296  6141 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 10:46:48.062   296  6141 D GCH_BasicCaptureSession: IsStreamConfigurationSupported: BasicCaptureSession supports the stream config
+12-29 10:46:48.155   425   425 D Camera3-Device: Set real time priority for request queue thread (tid 7614)
+12-29 10:46:48.060   296   296 W HwBinder:296_5: type=1400 audit(0.0:421): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=172 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 10:46:48.157  5896  5936 D CaptureSession: Attempting to send capture request onConfigured
+12-29 10:46:48.157  5896  5936 D CaptureSession: Issuing request for session.
+12-29 10:46:48.157  5896  5936 D Camera2CaptureRequestBuilder: createCaptureRequest
+12-29 10:46:48.159  5896  5936 D CaptureSession: CameraCaptureSession.onConfigured() mState=OPENED
+12-29 10:46:48.159  5896  5936 D CaptureSession: CameraCaptureSession.onReady() OPENED
+12-29 10:46:48.180   296  6141 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 10:46:48.184   502   512 I system_server: NativeAlloc concurrent copying GC freed 157242(6830KB) AllocSpace objects, 37(1316KB) LOS objects, 49% free, 15MB/30MB, paused 54us total 877.925ms
+12-29 10:46:48.184   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 10:46:48.188   296  6141 D HostConnection: createUnique: call
+12-29 10:46:48.189   296  6141 D HostConnection: HostConnection::get() New Host Connection established 0x77d911c35110, tid 6141
+12-29 10:46:48.191  5896  5976 D TransportRuntime.SQLiteEventStore: Storing event with priority=VERY_LOW, name=FIREBASE_ML_SDK for destination cct
+12-29 10:46:48.202   502   513 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-29 10:46:48.202   502   513 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 10:46:48.204   296  6141 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 10:46:48.206   502   513 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-29 10:46:48.206   502   513 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 10:46:48.207   502   513 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-29 10:46:48.207   502   513 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-29 10:46:48.208  5896  5976 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, VERY_LOW, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 10:46:48.230   355  1178 E SurfaceFlinger: setDesiredDisplayConfigSpecs: failed to call setDesiredDisplayConfigSpecs: -22
+12-29 10:46:48.236   502   544 E SurfaceFlinger: setDesiredDisplayConfigSpecs failed to transact: -22
+12-29 10:46:48.333  5896  5998 I DynamiteModule: Considering local module com.google.mlkit.dynamite.barcode:10000 and remote module com.google.mlkit.dynamite.barcode:0
+12-29 10:46:48.333  5896  5998 I DynamiteModule: Selected local version of com.google.mlkit.dynamite.barcode
+12-29 10:46:48.355  5896  5976 D TransportRuntime.SQLiteEventStore: Storing event with priority=DEFAULT, name=FIREBASE_ML_SDK for destination cct
+12-29 10:46:48.356   502  5999 D HostConnection: HostConnection::get() New Host Connection established 0x7e390f7f1910, tid 5999
+12-29 10:46:48.391  5896  6017 I tflite  : Replacing 43 out of 43 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for the whole graph.
+12-29 10:46:48.392  5896  6017 I tflite  : Replacing 42 out of 47 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 11 partitions for the whole graph.
+12-29 10:46:48.392  5896  6017 I native  : I0000 00:00:1798541208.392586    6017 oned_decoder_client.cc:695] barhopper::deep_learning::OnedDecoderClient is created successfully.
+12-29 10:46:48.393  5896  5976 D TransportRuntime.JobInfoScheduler: Upload for context TransportContext(cct, DEFAULT, MSRodHRwczovL2ZpcmViYXNlbG9nZ2luZy5nb29nbGVhcGlzLmNvbS92MGNjL2xvZy9iYXRjaD9mb3JtYXQ9anNvbl9wcm90bzNc) is already scheduled. Returning...
+12-29 10:46:48.426  5896  5936 D StreamStateObserver: Update Preview stream state to STREAMING
+12-29 10:46:48.428   502  5999 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 10:46:48.447   502  5999 D EGL_emulation: eglCreateContext: 0x7e38ff8a4590: maj 3 min 0 rcv 3
+12-29 10:46:48.462   502  5999 D EGL_emulation: eglMakeCurrent: 0x7e38ff8a4590: ver 3 0 (tinfo 0x7e389f942990) (first time)
+12-29 10:46:49.566   502   535 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 10:46:49.566   502   535 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 10:46:49.573   502  1456 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 10:46:49.577   379   458 D AudioFlinger: mixer(0x70ebbbeb2040) throttle end: throttle time(36)
+12-29 10:46:49.594   379  1465 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-29 10:46:49.595   379  1465 D AudioFlinger: Client defaulted notificationFrames to 882 for frameCount 1956
+12-29 10:46:49.595   379  1465 D AF::TrackHandle: OpPlayAudio: track:114 usage:1 not muted
+12-29 10:46:49.596  5896  5896 D AudioTrack: createTrack_l(-1): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 882 -> 1956
+12-29 10:46:49.600   379   930 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 10:46:49.600   379   930 W APM::AudioPolicyEngine: getDevicesForStrategy() unknown strategy: -1
+12-29 10:46:49.601   502   535 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 10:46:49.628   379   458 D AudioFlinger: mixer(0x70ebbbeb2040) throttle end: throttle time(22)
+12-29 10:46:49.654   324   324 I android.hardware.vibrator-service.example: Vibrator off
+12-29 10:46:49.654   324   324 I android.hardware.vibrator-service.example: Vibrator on for timeoutMs: 280
+12-29 10:46:49.654   324   324 I android.hardware.vibrator-service.example: Vibrator set amplitude: 1
+12-29 10:46:49.853   379   458 D AudioFlinger: mixer(0x70ebbbeb2040) throttle end: throttle time(6)
+12-29 10:46:49.864   502   544 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-29 10:46:49.872   424   424 I perfetto: ing_service_impl.cc:758 Configured tracing session 43, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:2, uid:1071 session name: ""
+12-29 10:46:49.893   423   423 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=43)
+12-29 10:46:49.904   379   458 D AudioFlinger: mixer(0x70ebbbeb2040) throttle end: throttle time(10)
+12-29 10:46:49.907   502   544 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-29 10:46:49.937   324   324 I android.hardware.vibrator-service.example: Vibrator off
+12-29 10:46:50.008  5896  5896 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@783b062 in: PAUSED
+12-29 10:46:50.008  5896  5896 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=pl.magazyn.skaner.MainActivity@783b062
+12-29 10:46:50.131  1489  7627 I GmscoreIpa: Starting mediastore instant index
+12-29 10:46:50.176   379   458 D AudioFlinger: mixer(0x70ebbbeb2040) throttle end: throttle time(48)
+12-29 10:46:50.216  5896  7619 D AudioTrack: stop(74): called with 17572 frames delivered
+12-29 10:46:50.350   502   542 W system_server: Long monitor contention with owner Binder:502_1A (1882) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int)(ActivityManagerService.java:15036) waiters=1 in void com.android.server.am.ActivityManagerService.dispatchProcessesChanged() for 131ms
+12-29 10:46:50.584   502   545 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-29 10:46:50.674   502  1412 W system_server: Long monitor contention with owner android.display (544) at void com.android.server.am.ActivityManagerService$LocalService.updateOomAdj()(ActivityManagerService.java:19274) waiters=0 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 133ms
+12-29 10:46:50.785   502   544 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_CANCELLED
+12-29 10:46:50.818   423   423 I perfetto: probes_producer.cc:329  Producer stop (id=42)
+12-29 10:46:50.818   424   424 E libc    : The property "ro.build.fingerprint" has a value with length 92 that is too large for __system_property_get()/__system_property_read(); use __system_property_read_callback() instead.
+12-29 10:46:50.818   424   424 I perfetto: ng_service_impl.cc:1948 Tracing session 42 ended, total sessions:1
+12-29 10:46:50.859   502  1880 D WifiNl80211Manager: Scan result ready event
+12-29 10:46:50.859   502  1880 D WifiNative: Scan result ready event
+12-29 10:46:51.124   502   544 W system_server: Long monitor contention with owner android.anim (545) at void com.android.server.wm.WindowSurfacePlacer$Traverser.run()(WindowSurfacePlacer.java:59) waiters=0 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 171ms
+12-29 10:46:51.125   502  1412 W system_server: Long monitor contention with owner Binder:502_18 (1880) at void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder)(ActivityManagerService.java:15211) waiters=0 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 161ms
+12-29 10:46:51.153  5896  5896 D SurfaceViewImpl: Surface destroyed.
+12-29 10:46:51.153  5896  5896 D SurfaceViewImpl: Surface closed androidx.camera.core.SurfaceRequest@45c5e4e
+12-29 10:46:51.153  5896  5896 D DeferrableSurface: surface closed,  useCount=2 closed=true androidx.camera.core.SurfaceRequest$2@e641b6f
+12-29 10:46:51.290   502  5999 D HostConnection: HostConnection::get() New Host Connection established 0x7e390f7f1910, tid 5999
+12-29 10:46:51.377   502  5999 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-29 10:46:51.430   355   355 E Layer   : [Surface(name=Task=121)/@0xd91b21b - animation-leash#0] No local sync point found
+12-29 10:46:51.430   355   355 I chatty  : uid=1000(system) /system/bin/surfaceflinger identical 1 line
+12-29 10:46:51.430   355   355 E Layer   : [Surface(name=Task=121)/@0xd91b21b - animation-leash#0] No local sync point found
+12-29 10:46:51.430   355   355 E Layer   : [Surface(name=Task=1)/@0x83e49f - animation-leash#0] No local sync point found
+12-29 10:46:51.430   355   355 I chatty  : uid=1000(system) /system/bin/surfaceflinger identical 1 line
+12-29 10:46:51.430   355   355 E Layer   : [Surface(name=Task=1)/@0x83e49f - animation-leash#0] No local sync point found
+12-29 10:46:51.494  2020  2020 I BgTaskExecutorImpl: Starting EXCLUSIVE background task TNG_MINUS_ONE_SYNC.
+12-29 10:46:51.517   355   355 E Layer   : [Surface(name=Task=121)/@0xd91b21b - animation-leash#0] No local sync point found
+12-29 10:46:51.517   355   355 E Layer   : [Surface(name=Task=1)/@0x83e49f - animation-leash#0] No local sync point found
+12-29 10:46:51.549  5896  5896 D DeferrableSurface: surface closed,  useCount=0 closed=true androidx.camera.core.processing.SurfaceEdge$SettableSurface@7bc8113
+12-29 10:46:51.549  5896  5896 D DeferrableSurface: Surface terminated[total_surfaces=2, used_surfaces=2](androidx.camera.core.processing.SurfaceEdge$SettableSurface@7bc8113}
+12-29 10:46:51.549  5896  5896 D DeferrableSurface: use count-1,  useCount=1 closed=true androidx.camera.core.SurfaceRequest$2@e641b6f
+12-29 10:46:51.552  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Use cases [androidx.camera.core.Preview-66dba9aa-b202-4f55-a7ea-a3fbf262613c236262519, androidx.camera.core.ImageAnalysis-b8a0331b-f083-4449-880c-ff1223bb2acf104868068] now DETACHED for camera
+12-29 10:46:51.552  5896  5936 D UseCaseAttachState: All use case: [] for camera: 1
+12-29 10:46:51.552  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Resetting Capture Session
+12-29 10:46:51.563  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Releasing session in state OPENED
+12-29 10:46:51.563  5896  5936 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 10:46:51.563  5896  5936 D UseCaseAttachState: Active and attached use case: [] for camera: 1
+12-29 10:46:51.566  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Closing camera.
+12-29 10:46:51.566  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Transitioning camera internal state: OPENED --> CLOSING
+12-29 10:46:51.566  5896  5936 D CameraStateRegistry: Recalculating open cameras:
+12-29 10:46:51.566  5896  5936 D CameraStateRegistry: Camera                                       State
+12-29 10:46:51.566  5896  5936 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 10:46:51.566  5896  5936 D CameraStateRegistry: Camera@658c0ec[id=1]                         CLOSING
+12-29 10:46:51.566  5896  5936 D CameraStateRegistry: -------------------------------------------------------------------
+12-29 10:46:51.566  5896  5936 D CameraStateRegistry: Open count: 1 (Max allowed: 1)
+12-29 10:46:51.566  5896  5936 D CameraStateMachine: New public camera state CameraState{type=CLOSING, error=null} from CLOSING and null
+12-29 10:46:51.566  5896  5936 D CameraStateMachine: Publishing new public camera state CameraState{type=CLOSING, error=null}
+12-29 10:46:51.567  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Resetting Capture Session
+12-29 10:46:51.567  5896  5936 D Camera2CameraImpl: {Camera@658c0ec[id=1]} Releasing session in state CLOSING
+12-29 10:46:51.567  5896  5936 D CaptureSession: onSessionFinished()
+12-29 10:46:51.607  5896  5896 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@783b062 in: STOPPED
+12-29 10:46:51.607  5896  5896 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=pl.magazyn.skaner.MainActivity@783b062
+12-29 10:46:51.608   296   358 E libc    : Access denied finding property "persist.camera.profiler.open_close"
+12-29 10:46:51.616   502  5999 D EGL_emulation: eglCreateContext: 0x7e38ff8e5300: maj 3 min 0 rcv 3
+12-29 10:46:51.617   502  5999 D EGL_emulation: eglMakeCurrent: 0x7e38ff8e5300: ver 3 0 (tinfo 0x7e389f942990) (first time)
+12-29 10:46:51.621  2020  2416 I TngMinusOneSync: Syncing TNG:-1
+12-29 10:46:51.622  2020  2425 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/sharedminusonemodule/shared/SharedMinusOneData.pb.tmp
+12-29 10:46:51.623  5896  5896 D DeferrableSurface: surface closed,  useCount=1 closed=true androidx.camera.core.impl.ImmediateSurface@90b5868
+12-29 10:46:51.608   296   296 W HwBinder:296_1: type=1400 audit(0.0:422): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=172 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-29 10:46:51.656   502  1456 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 10:46:51.658  5896  5896 D LifecycleMonitor: Lifecycle status change: pl.magazyn.skaner.MainActivity@783b062 in: DESTROYED
+12-29 10:46:51.659  5896  5896 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-29 10:46:51.659  5896  5916 I TestRunner: finished: zt_blad_zapisu_pokazuje_komunikat(pl.magazyn.skaner.FlowTest)

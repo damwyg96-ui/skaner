@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="pl.magazyn.skaner.FlowTest" tests="68" failures="0" errors="0" skipped="0" time="487.032" timestamp="2026-12-29T10:48:19" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 11" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="k_przelacznik_trybu_wysyla_mode_i_podswietla_przycisk" classname="pl.magazyn.skaner.FlowTest" time="6.155" />
+  <testcase name="l_okresowy_ping_pokazuje_tryb_z_komputera" classname="pl.magazyn.skaner.FlowTest" time="3.449" />
+  <testcase name="a_ustawienia_ping_pokazuje_polaczono" classname="pl.magazyn.skaner.FlowTest" time="7.048" />
+  <testcase name="zb_edycja_gdy_produktu_nie_ma_juz_w_bazie" classname="pl.magazyn.skaner.FlowTest" time="5.369" />
+  <testcase name="zzp_nieznany_kod_mozna_dopisac_jako_dodatkowy_do_produktu_ktory_juz_ma_kod" classname="pl.magazyn.skaner.FlowTest" time="11.719" />
+  <testcase name="zzd_gdy_excel_nie_zna_kodu_z_listy_telefonu_karta_zamienia_sie_na_nie_ma_w_bazie" classname="pl.magazyn.skaner.FlowTest" time="5.984" />
+  <testcase name="zzc_gdy_komputer_wskazuje_inny_produkt_niz_lista_telefonu_nic_sie_nie_zapisuje" classname="pl.magazyn.skaner.FlowTest" time="9.411" />
+  <testcase name="g_bez_ilosci_na_telefonie_tylko_informacja" classname="pl.magazyn.skaner.FlowTest" time="3.373" />
+  <testcase name="z_edycja_nietypowy_vat_i_blad_z_komputera" classname="pl.magazyn.skaner.FlowTest" time="6.918" />
+  <testcase name="s_znajdz_komputer_w_sieci" classname="pl.magazyn.skaner.FlowTest" time="9.179" />
+  <testcase name="zl_przypisanie_odrzucone_przez_komputer_zostaje_w_oknie_z_komunikatem" classname="pl.magazyn.skaner.FlowTest" time="10.11" />
+  <testcase name="w_ulamki_tylko_dla_kg_i_innych_miar_ulamkowych" classname="pl.magazyn.skaner.FlowTest" time="8.648" />
+  <testcase name="d_kursor_czeka_w_polu_ilosc" classname="pl.magazyn.skaner.FlowTest" time="5.476" />
+  <testcase name="zk_przypisanie_zeskanowanego_kodu_do_istniejacego_produktu" classname="pl.magazyn.skaner.FlowTest" time="13.912" />
+  <testcase name="zm_produkt_z_kodem_nie_da_sie_wybrac_do_przypisania" classname="pl.magazyn.skaner.FlowTest" time="8.321" />
+  <testcase name="r_cofnij_gdy_nie_ma_czego_cofac" classname="pl.magazyn.skaner.FlowTest" time="4.016" />
+  <testcase name="zzb_zatwierdzenie_przed_odpowiedzia_komputera_czeka_na_potwierdzenie_produktu" classname="pl.magazyn.skaner.FlowTest" time="7.404" />
+  <testcase name="zn_stary_odbiornik_nie_oferuje_przypisania_kodu" classname="pl.magazyn.skaner.FlowTest" time="3.981" />
+  <testcase name="u_stary_odbiornik_ostrzezenie_i_stary_komunikat_o_nieznanym_kodzie" classname="pl.magazyn.skaner.FlowTest" time="5.627" />
+  <testcase name="zf_szukanie_w_trybie_nowy_produkt_podpowiada_inny_tryb" classname="pl.magazyn.skaner.FlowTest" time="4.531" />
+  <testcase name="zzk_szybkie_ilosci_ustawiaja_pole_dla_sztuk_i_dla_kilogramow" classname="pl.magazyn.skaner.FlowTest" time="8.937" />
+  <testcase name="zzg_stale_zajety_excel_pokazuje_karte_bledu_a_ponowienie_ustawia_produkt_od_nowa" classname="pl.magazyn.skaner.FlowTest" time="6.797" />
+  <testcase name="zzf_zajety_excel_jest_ponawiany_i_zapis_sie_udaje" classname="pl.magazyn.skaner.FlowTest" time="6.05" />
+  <testcase name="zi_lista_w_kilku_porcjach_zapisuje_sie_na_telefonie" classname="pl.magazyn.skaner.FlowTest" time="9.128" />
+  <testcase name="zh_szukanie_na_zywo_dziala_na_liscie_z_telefonu_bez_pytania_komputera" classname="pl.magazyn.skaner.FlowTest" time="11.427" />
+  <testcase name="zo_zerowanie_stanow_z_potwierdzeniem" classname="pl.magazyn.skaner.FlowTest" time="10.263" />
+  <testcase name="zu_starszy_odbiornik_nie_ma_wiersza_zapisu" classname="pl.magazyn.skaner.FlowTest" time="4.521" />
+  <testcase name="zj_nieaktualna_lista_wybor_odrzucony_i_lista_odswiezona" classname="pl.magazyn.skaner.FlowTest" time="5.672" />
+  <testcase name="za_edycja_bez_zmian_i_blad_pobrania_danych" classname="pl.magazyn.skaner.FlowTest" time="5.498" />
+  <testcase name="t_znajdz_komputer_gdy_nikt_nie_odpowiada" classname="pl.magazyn.skaner.FlowTest" time="7.883" />
+  <testcase name="o_szukanie_po_nazwie_wybor_i_dodanie_ilosci" classname="pl.magazyn.skaner.FlowTest" time="8.339" />
+  <testcase name="ze_w_trybie_nowy_produkt_znany_kod_pokazuje_ze_jest_w_bazie_i_pozwala_edytowac" classname="pl.magazyn.skaner.FlowTest" time="7.995" />
+  <testcase name="zze_brak_odpowiedzi_na_skan_zamienia_karte_na_blad_i_czysci_excela" classname="pl.magazyn.skaner.FlowTest" time="7.147" />
+  <testcase name="b_skan_znaleziony_karta_ilosc_i_zapis" classname="pl.magazyn.skaner.FlowTest" time="11.249" />
+  <testcase name="zzl_anulowanie_karty_z_listy_telefonu_wysyla_cancel_po_skanie" classname="pl.magazyn.skaner.FlowTest" time="7.55" />
+  <testcase name="zp_zerowanie_wymaga_nowego_pliku_i_nowego_odbiornika" classname="pl.magazyn.skaner.FlowTest" time="4.33" />
+  <testcase name="zc_tryb_nowy_produkt_przelacza_excela_i_otwiera_formularz" classname="pl.magazyn.skaner.FlowTest" time="7.14" />
+  <testcase name="zzq_odbiornik_sprzed_3_4_nie_dopisuje_kodu_do_produktu_z_kodem" classname="pl.magazyn.skaner.FlowTest" time="7.486" />
+  <testcase name="y_edytuj_produkt_przez_wyszukiwanie_i_anuluj" classname="pl.magazyn.skaner.FlowTest" time="6.648" />
+  <testcase name="zd_w_trybie_nowy_produkt_nieznany_kod_od_razu_otwiera_formularz_a_skan_wypelnia_tylko_puste_pole" classname="pl.magazyn.skaner.FlowTest" time="8.377" />
+  <testcase name="i_blad_zapisu_ilosci_pokazuje_karte_bledu_z_powodem_i_blokuje_skanowanie" classname="pl.magazyn.skaner.FlowTest" time="6.623" />
+  <testcase name="e_brak_polaczenia_z_komputerem" classname="pl.magazyn.skaner.FlowTest" time="5.45" />
+  <testcase name="zx_cofniecie_odswieza_liste_od_razu" classname="pl.magazyn.skaner.FlowTest" time="4.935" />
+  <testcase name="q_cofnij_ostatnia_operacje" classname="pl.magazyn.skaner.FlowTest" time="7.068" />
+  <testcase name="zw_potwierdzenie_bez_nowego_stanu_odswieza_liste_przy_otwarciu_szukania" classname="pl.magazyn.skaner.FlowTest" time="7.925" />
+  <testcase name="zzi_sprawdzenie_stanu_gdy_nic_sie_nie_zapisalo_pozwala_ponowic" classname="pl.magazyn.skaner.FlowTest" time="8.215" />
+  <testcase name="r2_cofnij_gdy_brak_modulu_makr" classname="pl.magazyn.skaner.FlowTest" time="4.514" />
+  <testcase name="zg_starszy_odbiornik_bez_trybu_nowy_produkt_ostrzezenie_i_komunikat" classname="pl.magazyn.skaner.FlowTest" time="5.383" />
+  <testcase name="f_anuluj_wysyla_cancel_i_chowa_karte" classname="pl.magazyn.skaner.FlowTest" time="4.241" />
+  <testcase name="h_minus_nie_schodzi_ponizej_jednego_a_zero_jest_odrzucone" classname="pl.magazyn.skaner.FlowTest" time="4.649" />
+  <testcase name="v_brak_modulu_makr_jest_zgloszony_w_ustawieniach" classname="pl.magazyn.skaner.FlowTest" time="5.09" />
+  <testcase name="zza_karta_pokazuje_sie_od_razu_z_listy_a_excel_potwierdza_w_tle" classname="pl.magazyn.skaner.FlowTest" time="7.694" />
+  <testcase name="zs_zapisany_plik_pokazuje_godzine_zapisu" classname="pl.magazyn.skaner.FlowTest" time="4.33" />
+  <testcase name="m_nowy_produkt_z_telefonu" classname="pl.magazyn.skaner.FlowTest" time="9.738" />
+  <testcase name="zzm_kolejny_produkt_mozna_skanowac_gdy_poprzedni_zapis_trwa_w_tle" classname="pl.magazyn.skaner.FlowTest" time="8.561" />
+  <testcase name="zt_blad_zapisu_pokazuje_komunikat" classname="pl.magazyn.skaner.FlowTest" time="4.999" />
+  <testcase name="p_szukanie_bez_wynikow_i_za_krotki_tekst" classname="pl.magazyn.skaner.FlowTest" time="6.462" />
+  <testcase name="zzh_brak_odpowiedzi_na_ilosc_nie_wiadomo_czy_zapisano_i_sprawdzenie_stanu_potwierdza_zapis" classname="pl.magazyn.skaner.FlowTest" time="8.4" />
+  <testcase name="zq_zerowanie_gdy_wszystkie_stany_sa_zerowe" classname="pl.magazyn.skaner.FlowTest" time="5.912" />
+  <testcase name="zzo_produkt_tylko_z_kodem_dodatkowym_jest_znajdowany_i_zapisywany" classname="pl.magazyn.skaner.FlowTest" time="4.473" />
+  <testcase name="zv_ilosc_poprawia_stan_na_liscie_bez_ponownego_pobierania" classname="pl.magazyn.skaner.FlowTest" time="11.184" />
+  <testcase name="j_brak_adresu_otwiera_ustawienia" classname="pl.magazyn.skaner.FlowTest" time="5.846" />
+  <testcase name="x_edytuj_produkt_z_karty" classname="pl.magazyn.skaner.FlowTest" time="7.953" />
+  <testcase name="zzj_sprawdzenie_stanu_gdy_stan_jest_inny_niz_oczekiwany_nie_pozwala_ponawiac" classname="pl.magazyn.skaner.FlowTest" time="5.716" />
+  <testcase name="zr_niezapisane_operacje_i_przycisk_zapisz_teraz" classname="pl.magazyn.skaner.FlowTest" time="7.254" />
+  <testcase name="zzn_kod_dodatkowy_pokazuje_karte_od_razu_z_listy_telefonu" classname="pl.magazyn.skaner.FlowTest" time="7.143" />
+  <testcase name="n_nowy_produkt_blad_z_komputera_zostaje_w_formularzu" classname="pl.magazyn.skaner.FlowTest" time="6.379" />
+  <testcase name="c_skan_nieznany_kod" classname="pl.magazyn.skaner.FlowTest" time="6.697" />
+</testsuite>
